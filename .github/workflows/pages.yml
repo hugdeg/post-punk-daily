@@ -26,6 +26,65 @@ jobs:
           python-version: "3.12"
       - name: Install image validation
         run: python -m pip install Pillow
+      - name: Resolve Bandcamp players before deployment
+        shell: python
+        run: |
+          import json, pathlib, re, urllib.request, html
+          from html.parser import HTMLParser
+          class Metadata(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.meta = {}
+                  self.tralbum = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'meta':
+                      self.meta[a.get('property') or a.get('name')] = a.get('content','')
+                  if a.get('data-tralbum'):
+                      self.tralbum.append(a['data-tralbum'])
+          urls = {
+              'bureau-de-change':'https://bureaudechange.bandcamp.com/track/itll-pass',
+              'the-sick-man-of-europe':'https://thesickmanofeurope.bandcamp.com/track/apathy',
+              'glittering-insects':'https://totalpunkrecords.bandcamp.com/track/wanderers'
+          }
+          for obj in re.findall(r'\{[^{}]+\}',pathlib.Path('index.html').read_text()):
+              try:
+                  b=json.loads(obj)
+                  if b.get('id') and b.get('bandcamp'): urls[b['id']]=b['bandcamp']
+              except (ValueError,TypeError): pass
+          target=pathlib.Path('data/players.json')
+          players=json.loads(target.read_text())
+          for key,url in urls.items():
+              try:
+                  if not re.fullmatch(r'https://[a-z0-9-]+\.bandcamp\.com/(track|album)/[^?#]+',url): raise ValueError('Invalid source')
+                  req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (compatible; PostPunkDaily/1.0)'})
+                  with urllib.request.urlopen(req,timeout=30) as resp: raw=resp.read().decode('utf-8','replace')
+                  parser=Metadata(); parser.feed(raw)
+                  kind='track' if '/track/' in url else 'album'
+                  ident=None
+                  for prop in ['og:video:secure_url','og:video','twitter:player']:
+                      value=parser.meta.get(prop,'')
+                      match=re.search(r'/'+kind+r'=(\d+)',value)
+                      if match: ident=match.group(1); break
+                  if not ident:
+                      for value in parser.tralbum:
+                          current=json.loads(value).get('current') or {}
+                          if current.get('id') and current.get('type') in (kind,kind[0]):
+                              ident=str(current['id']); break
+                  if not ident:
+                      match=re.search(r'https://bandcamp\.com/EmbeddedPlayer/[^"\s<>]*?'+kind+r'=(\d+)',html.unescape(raw))
+                      if match: ident=match.group(1)
+                  if not ident or not ident.isdigit(): raise ValueError('Official ID not found')
+                  embed=f'https://bandcamp.com/EmbeddedPlayer/{kind}={ident}/size=small/bgcol=333333/linkcol=ffffff/transparent=true/'
+                  with urllib.request.urlopen(urllib.request.Request(embed,headers={'User-Agent':'Mozilla/5.0'}),timeout=20) as resp:
+                      if resp.status!=200: raise ValueError('Embed HTTP '+str(resp.status))
+                  players[key]=embed
+                  print(key,embed)
+              except Exception as e:
+                  print('::warning::'+key+': '+str(e))
+          target.write_text(json.dumps(players,indent=2,sort_keys=True)+'\n')
+          missing=set(urls)-set(players)
+          if missing: raise SystemExit('Missing Bandcamp embeds: '+', '.join(sorted(missing)))
       - name: Prepare site
         run: |
           mkdir -p public
