@@ -29,3 +29,11 @@ jobs:
           path: public
       - uses: actions/deploy-pages@v4
         id: deploy
+      - name: Install browser verification dependencies
+        run: |
+          python3 -m pip install --user playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Verify published photos
+        env:
+          SITE_URL: ${{ steps.deploy.outputs.page_url }}
+        run: python3 scripts/check_photos.py "$SITE_URL"
