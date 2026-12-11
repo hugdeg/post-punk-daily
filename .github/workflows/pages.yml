@@ -30,6 +30,7 @@ jobs:
         run: |
           mkdir -p public
           cp index.html public/
+          cp -r data public/
           python3 scripts/prepare_photos.py
       - uses: actions/upload-pages-artifact@v3
         with:
