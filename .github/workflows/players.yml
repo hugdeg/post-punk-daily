@@ -1,0 +1,56 @@
+name: Resolve compact Bandcamp players
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - index.html
+      - .github/workflows/players.yml
+permissions:
+  contents: write
+jobs:
+  players:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve official embed links
+        shell: python
+        run: |
+          import json, pathlib, re, urllib.request, html
+          root=pathlib.Path("data")
+          root.mkdir(exist_ok=True)
+          target=root/"players.json"
+          old=json.loads(target.read_text()) if target.exists() else {}
+          urls={
+            "bureau-de-change":"https://bureaudechange.bandcamp.com/track/itll-pass",
+            "the-sick-man-of-europe":"https://thesickmanofeurope.bandcamp.com/track/apathy",
+            "glittering-insects":"https://totalpunkrecords.bandcamp.com/track/wanderers"
+          }
+          source=pathlib.Path("index.html").read_text()
+          for obj in re.findall(r'\{[^{}]+\}',source):
+            try:
+              b=json.loads(obj)
+              if b.get("id") and b.get("bandcamp"): urls[b["id"]]=b["bandcamp"]
+            except (ValueError,TypeError): pass
+          for key,url in urls.items():
+            try:
+              if not re.match(r'^https://[a-z0-9-]+\.bandcamp\.com/(track|album)/',url): continue
+              req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"})
+              with urllib.request.urlopen(req,timeout=20) as res: page=html.unescape(res.read().decode("utf-8","replace"))
+              kind="track" if "/track/" in url else "album"
+              m=re.search(r'https://bandcamp\.com/EmbeddedPlayer/[^"\s<>]+',page)
+              pattern=r'(?:'+kind+r'_id|'+kind+r'id)["\s]*[:=]\s*["\s]*(\d+)'
+              ident=re.search(pattern,page)
+              if m:
+                em=re.search(r'/'+kind+r'=(\d+)',m.group())
+                if em: ident=em
+              if not ident: raise ValueError("ID absent")
+              old[key]="https://bandcamp.com/EmbeddedPlayer/"+kind+"="+ident.group(1)+"/size=small/bgcol=333333/linkcol=ffffff/transparent=true/"
+              print(key,old[key])
+            except Exception as e: print(key, str(e))
+          target.write_text(json.dumps(old,indent=2,sort_keys=True)+"\n")
+      - name: Save embed links
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/players.json
+          git diff --cached --quiet || (git commit -m "Refresh compact Bandcamp players" && git push)
