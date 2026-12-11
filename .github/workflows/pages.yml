@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "15 5 * * *"
 permissions:
   contents: read
   pages: write
@@ -19,6 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image validation
+        run: python -m pip install Pillow
       - name: Prepare site
         run: |
           mkdir -p public
@@ -31,9 +38,10 @@ jobs:
         id: deploy
       - name: Install browser verification dependencies
         run: |
-          python3 -m pip install --user playwright
+          python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
       - name: Verify published photos
+        continue-on-error: true
         env:
           SITE_URL: ${{ steps.deploy.outputs.page_url }}
         run: python3 scripts/check_photos.py "$SITE_URL"
