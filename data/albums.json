@@ -7,6 +7,43 @@
     "venue": "",
     "url": "https://schonwald.bandcamp.com/album/absolute",
     "source": "https://www.manicdepression.fr/en/artists/schonwald/",
-    "description": "Nouvel album de huit titres chez Manic Depression Records, deuxième volet de la trilogie ouverte par Abstraction."
+    "description": "Album de huit titres paru le 18 décembre 2026 chez Manic Depression Records, deuxième volet de la trilogie ouverte par Abstraction.",
+    "verification": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "artist": "SCHONWALD",
+        "title": "Absolute",
+        "date": "2026-12-18",
+        "city": "Ravenne, Italie",
+        "venue": "",
+        "url": "https://schonwald.bandcamp.com/album/absolute",
+        "source": "https://www.manicdepression.fr/en/artists/schonwald/",
+        "description": "Album de huit titres paru le 18 décembre 2026 chez Manic Depression Records, deuxième volet de la trilogie ouverte par Abstraction.",
+        "status": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://schonwald.bandcamp.com/album/absolute",
+          "supports": "Album, huit pistes, date du 18 décembre 2026, concept et crédits du duo."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.side-line.com/schonwald-everything-video/",
+          "supports": "Origine Ravenne, duo et style; contexte de la sortie."
+        },
+        {
+          "type": "primary",
+          "url": "https://manicdepressionrecords.bandcamp.com/album/md182-schonwald-absolute",
+          "supports": "Label et date de sortie."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.manicdepression.fr/en/artists/schonwald/",
+          "supports": "Page artiste du label Manic Depression."
+        }
+      ],
+      "note": "Sortie confirmée sur le Bandcamp de l'artiste."
+    }
   }
 ]

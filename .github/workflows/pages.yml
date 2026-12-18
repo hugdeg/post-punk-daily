@@ -20,6 +20,16 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Verify editorial quality
+        run: node scripts/check_editorial.mjs
+      - name: Upload editorial report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppd-editorial
+          path: monitoring/editorial.json
+          retention-days: 14
+          if-no-files-found: warn
       - uses: actions/configure-pages@v5
       - uses: actions/setup-python@v5
         with:

@@ -6,7 +6,39 @@
     "city": "Malestroit",
     "venue": "Espace Maurice Mélois – Au Pont du Rock",
     "url": "https://aupontdurock.com/billetterie/?direct=true",
-    "source": "https://www.jds.fr/actu/au-pont-du-rock-2027-thiefaine-bernard-lavilliers-tagada-jones-les-huit-premiers-artistes-devoiles-1893258_A",
-    "description": "Post-punk de Rotterdam. Annonce du 12 décembre 2026 corroborée par la presse locale. Pass 2 jours annoncé à 56 € hors frais, disponibilité non vérifiée. Clip officiel : https://www.youtube.com/watch?v=wR0wm78Fjfo"
+    "source": "https://aupontdurock.com/premiers-artistes-apdr-2027/",
+    "description": "Le festival Au Pont du Rock a annoncé Tramhaus parmi ses premiers artistes 2027. La date du samedi 31 juillet est indiquée par InfoConcert ; horaire de passage et tarif à consulter auprès de la billetterie officielle.",
+    "verification": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "artist": "Tramhaus",
+        "title": "Au Pont du Rock 2027",
+        "date": "2027-07-31",
+        "city": "Malestroit",
+        "venue": "Espace Maurice Mélois – Au Pont du Rock",
+        "url": "https://aupontdurock.com/billetterie/?direct=true",
+        "source": "https://aupontdurock.com/premiers-artistes-apdr-2027/",
+        "description": "Le festival Au Pont du Rock a annoncé Tramhaus parmi ses premiers artistes 2027. La date du samedi 31 juillet est indiquée par InfoConcert ; horaire de passage et tarif à consulter auprès de la billetterie officielle.",
+        "status": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://aupontdurock.com/premiers-artistes-apdr-2027/",
+          "supports": "Confirmation de Tramhaus au festival 2027 par l'organisateur."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.infoconcert.com/concerts/concert-bernard-lavilliers-ben-plg-dominique-a-tramhaus-malestroit-1986983",
+          "supports": "Jour du 31 juillet 2027, lieu et programmation."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.jds.fr/actu/au-pont-du-rock-2027-thiefaine-bernard-lavilliers-tagada-jones-les-huit-premiers-artistes-devoiles-1893258_A",
+          "supports": "Annonce de la programmation du festival."
+        }
+      ],
+      "note": "Jour confirmé par un agenda spécialisé, présence confirmée par le festival; horaire de passage non confirmé."
+    }
   }
 ]

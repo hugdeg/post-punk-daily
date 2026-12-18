@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "artists": {
+    "schonwald": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "name": "SCHONWALD",
+        "date": "2026-12-18",
+        "city": "Ravenne",
+        "country": "Italie",
+        "genres": [
+          "Dark wave",
+          "Cold wave",
+          "Shoegaze"
+        ],
+        "desc": "Une découverte à écouter de préférence après la tombée de la nuit ! Le duo italien *SCHONWALD* mêle pulsations électroniques, guitares brumeuses et voix hypnotiques. Son album Absolute est sorti le 18 décembre 2026. De quoi ravir les amateurs de cold wave et de dark wave.",
+        "whatsappMessage": "Une découverte à écouter de préférence après la tombée de la nuit ! Le duo italien *SCHONWALD* mêle pulsations électroniques, guitares brumeuses et voix hypnotiques. Son album Absolute est sorti le 18 décembre 2026. De quoi ravir les amateurs de cold wave et de dark wave.\n\n🎧 https://schonwald.bandcamp.com/album/absolute",
+        "source": "https://www.manicdepression.fr/en/artists/schonwald/",
+        "bandcamp": "https://schonwald.bandcamp.com/album/absolute",
+        "youtubeId": "8fQ_5s0HzRQ",
+        "albumUrl": "https://schonwald.bandcamp.com/album/absolute",
+        "infoUrl": "https://www.manicdepression.fr/en/artists/schonwald/"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://schonwald.bandcamp.com/album/absolute",
+          "supports": "Album, huit pistes, date du 18 décembre 2026, concept et crédits du duo."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.side-line.com/schonwald-everything-video/",
+          "supports": "Origine Ravenne, duo et style; contexte de la sortie."
+        },
+        {
+          "type": "primary",
+          "url": "https://manicdepressionrecords.bandcamp.com/album/md182-schonwald-absolute",
+          "supports": "Label et date de sortie."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.manicdepression.fr/en/artists/schonwald/",
+          "supports": "Page du label consacrée au duo."
+        }
+      ],
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    },
+    "position-nuit": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "name": "POSITION NUIT",
+        "date": "2026-12-17",
+        "city": "Los Angeles",
+        "country": "États-Unis",
+        "genres": [
+          "Garage punk",
+          "Post-punk",
+          "Punk blues"
+        ],
+        "desc": "Et si on remettait un peu de blues dans le punk ? C'est ce que propose *POSITION NUIT*, un quintette de Los Angeles qui puise notamment dans l'univers de The Birthday Party et de Jon Spencer Blues Explosion. Leur single Collection of Crosses, paru le 1er décembre 2026, mérite une écoute !",
+        "whatsappMessage": "Et si on remettait un peu de blues dans le punk ? C'est ce que propose *POSITION NUIT*, un quintette de Los Angeles qui puise notamment dans l'univers de The Birthday Party et de Jon Spencer Blues Explosion. Leur single Collection of Crosses, paru le 1er décembre 2026, mérite une écoute !\n\n🎧 https://positionnuit.bandcamp.com/album/collection-of-crosses-3-33",
+        "source": "https://positionnuit.com/bio",
+        "bandcamp": "https://positionnuit.bandcamp.com/album/collection-of-crosses-3-33",
+        "youtubeId": null,
+        "albumUrl": "https://positionnuit.bandcamp.com/album/collection-of-crosses-3-33",
+        "infoUrl": "https://positionnuit.com/bio"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://positionnuit.com/bio",
+          "supports": "Origine Los Angeles, influences revendiquées, premier 45 tours."
+        },
+        {
+          "type": "primary",
+          "url": "https://positionnuit.bandcamp.com/album/collection-of-crosses-3-33",
+          "supports": "Titre, deux pistes et date numérique du 1er décembre."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.analoguetrash.com/blog/position-nuit-collection-of-crosses",
+          "supports": "Quintette, esthétique et sortie."
+        }
+      ],
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    },
+    "zipper-melbourne": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "name": "ZIPPER",
+        "date": "2026-12-16",
+        "city": "Melbourne",
+        "country": "Australie",
+        "genres": [
+          "Art punk",
+          "New wave",
+          "Post-punk"
+        ],
+        "desc": "Une jolie surprise de Melbourne : *ZIPPER*. Le chant navigue entre japonais et anglais, sur des rythmiques post-punk teintées de new wave, avec une belle sensibilité mélodique. Une découverte qui change un peu de registre !",
+        "whatsappMessage": "Une jolie surprise de Melbourne : *ZIPPER*. Le chant navigue entre japonais et anglais, sur des rythmiques post-punk teintées de new wave, avec une belle sensibilité mélodique. Une découverte qui change un peu de registre !\n\n🎧 https://zipperunzipped.bandcamp.com/track/ear",
+        "source": "https://www.backseatmafia.com/track-zipper-reveals-stunning-post-punk-new-single-hiko/",
+        "bandcamp": "https://zipperunzipped.bandcamp.com/track/ear",
+        "youtubeId": null,
+        "albumUrl": "https://zipperunzipped.bandcamp.com/album/shooting-star-is-in-the-water",
+        "infoUrl": "https://www.backseatmafia.com/track-zipper-reveals-stunning-post-punk-new-single-hiko/"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://zipperunzipped.bandcamp.com/album/shooting-star-is-in-the-water",
+          "supports": "Label, Melbourne actuel, album annoncé au 22 janvier 2027, singles."
+        },
+        {
+          "type": "primary",
+          "url": "https://zipperunzipped.bandcamp.com/track/ear",
+          "supports": "Titre et identité."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.abc.net.au/triplejunearthed/artist/zipper",
+          "supports": "Origine initiale Sydney, regroupement à Melbourne; chant japonais et anglais."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.backseatmafia.com/track-zipper-reveals-stunning-post-punk-new-single-hiko/",
+          "supports": "Article sur le single Hiko."
+        }
+      ],
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    },
+    "agatha-is-dead-berlin": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "name": "Agatha Is Dead!",
+        "date": "2026-12-15",
+        "city": "Berlin",
+        "country": "Allemagne",
+        "genres": [
+          "Post-punk",
+          "Rock alternatif",
+          "Grunge"
+        ],
+        "desc": "Le post-punk sait aussi se faire mélodique sans perdre de sa nervosité. Les Berlinois d'*Agatha Is Dead!* en sont un bel exemple, avec une tension permanente entre fragilité et énergie. Leur premier album, Concrete, est sorti le 11 septembre 2026. À découvrir avec Kind Regards !",
+        "whatsappMessage": "Le post-punk sait aussi se faire mélodique sans perdre de sa nervosité. Les Berlinois d'*Agatha Is Dead!* en sont un bel exemple, avec une tension permanente entre fragilité et énergie. Leur premier album, Concrete, est sorti le 11 septembre 2026. À découvrir avec Kind Regards !\n\n🎧 https://agathaiisdeadberlin.bandcamp.com/track/kind-regards",
+        "source": "https://agathaiisdeadberlin.bandcamp.com/album/concrete",
+        "bandcamp": "https://agathaiisdeadberlin.bandcamp.com/track/kind-regards",
+        "youtubeId": "v9e_wxboHCc",
+        "albumUrl": "https://agathaiisdeadberlin.bandcamp.com/album/concrete",
+        "infoUrl": "https://www.agathaisdead.com/releases"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://agathaiisdeadberlin.bandcamp.com/album/concrete",
+          "supports": "Berlin, premier album et date du 11 septembre 2026; Kind Regards."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.agathaisdead.com/releases",
+          "supports": "Clip officiel Kind Regards."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.qobuz.com/fr-fr/album/concrete-agatha-is-dead/o5ai6572vh533",
+          "supports": "Date, label et titres."
+        },
+        {
+          "type": "primary",
+          "url": "https://agathaiisdeadberlin.bandcamp.com/track/kind-regards",
+          "supports": "Titre Kind Regards, lien d’écoute officiel du groupe et de Duchess Box Records."
+        }
+      ],
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    },
+    "turquoise-bruxelles": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "name": "Turquoise",
+        "date": "2026-12-14",
+        "city": "Bruxelles",
+        "country": "Belgique",
+        "genres": [
+          "Post-punk",
+          "Shoegaze",
+          "Dream pop",
+          "New wave"
+        ],
+        "desc": "Des synthés qui dansent, des guitares qui s'envolent et une voix en français : *Turquoise* propose depuis Bruxelles une rencontre entre post-punk, shoegaze et dream pop. Le 2 décembre 2026, le groupe a dévoilé écoute ta peine.",
+        "whatsappMessage": "Des synthés qui dansent, des guitares qui s'envolent et une voix en français : *Turquoise* propose depuis Bruxelles une rencontre entre post-punk, shoegaze et dream pop. Le 2 décembre 2026, le groupe a dévoilé écoute ta peine.\n\n🎧 https://turquoisemusique.bandcamp.com/track/coute-ta-peine",
+        "source": "https://intersection.be/fr/artists/turquoise",
+        "bandcamp": "https://turquoisemusique.bandcamp.com/track/coute-ta-peine",
+        "youtubeId": "e4Z27d9YzgA",
+        "albumUrl": null,
+        "infoUrl": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://turquoisemusique.bandcamp.com/track/coute-ta-peine",
+          "supports": "Bruxelles, titre, langue française, date du 2 décembre 2026."
+        },
+        {
+          "type": "secondary",
+          "url": "https://intersection.be/fr/artists/turquoise",
+          "supports": "Origine et esthétique; agence professionnelle."
+        }
+      ],
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    },
+    "bart-and-the-brats": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "name": "Bart & the Brats",
+        "date": "2026-12-13",
+        "city": "La Rochelle",
+        "country": "France",
+        "genres": [
+          "Garage punk",
+          "Budget rock",
+          "Punk 77"
+        ],
+        "desc": "Pas besoin d'en faire trop pour faire du bruit ! *Bart & the Brats*, de La Rochelle, propose un garage punk nerveux, mélodique et délicieusement lo-fi. Du punk sans fioritures, dans l'esprit des Ramones, comme on l'aime !",
+        "whatsappMessage": "Pas besoin d'en faire trop pour faire du bruit ! *Bart & the Brats*, de La Rochelle, propose un garage punk nerveux, mélodique et délicieusement lo-fi. Du punk sans fioritures, dans l'esprit des Ramones, comme on l'aime !\n\n🎧 https://bartandthebrats.bandcamp.com/track/this-is-a-hold-up",
+        "source": "https://bartandthebrats.bandcamp.com/album/brats-being-brats-7-big-neck-records-2026",
+        "bandcamp": "https://bartandthebrats.bandcamp.com/track/this-is-a-hold-up",
+        "youtubeId": "N9sRN7ZAZxg",
+        "albumUrl": null,
+        "infoUrl": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://bartandthebrats.bandcamp.com/track/this-is-a-hold-up",
+          "supports": "La Rochelle et titre; EP Brats Being Brats."
+        },
+        {
+          "type": "primary",
+          "url": "https://bartandthebrats.bandcamp.com/",
+          "supports": "Discographie et identité."
+        },
+        {
+          "type": "primary",
+          "url": "https://bartandthebrats.bandcamp.com/album/brats-being-brats-7-big-neck-records-2026",
+          "supports": "EP et identité."
+        }
+      ],
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    },
+    "necklace-johannesburg": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "name": "NECKLACE",
+        "date": "2026-12-12",
+        "city": "Johannesburg",
+        "country": "Afrique du Sud",
+        "genres": [
+          "Art punk",
+          "Garage punk",
+          "Noise rock"
+        ],
+        "desc": "Les guitares abrasives de *NECKLACE*, quatuor de Johannesburg, évoquent aussi bien The Stooges que Suicide. Leur premier album Manual Breather, chez Slovenly Recordings, est disponible en numérique depuis le 13 novembre 2026. À écouter : Idol.",
+        "whatsappMessage": "Les guitares abrasives de *NECKLACE*, quatuor de Johannesburg, évoquent aussi bien The Stooges que Suicide. Leur premier album Manual Breather, chez Slovenly Recordings, est disponible en numérique depuis le 13 novembre 2026. À écouter : Idol.\n\n🎧 https://slovenly.bandcamp.com/track/idol",
+        "source": "https://slovenly.bandcamp.com/album/necklace-manual-breather-lp",
+        "bandcamp": "https://slovenly.bandcamp.com/track/idol",
+        "youtubeId": "TrElpOZxa9w",
+        "albumUrl": null,
+        "infoUrl": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://www.slovenly.com/artist/necklace/",
+          "supports": "Origine, quatre membres, influences et label."
+        },
+        {
+          "type": "primary",
+          "url": "https://slovenly.bandcamp.com/album/necklace-manual-breather-lp",
+          "supports": "Premier album, sortie numérique 13 novembre; vinyle distinct."
+        },
+        {
+          "type": "primary",
+          "url": "https://slovenly.bandcamp.com/track/idol",
+          "supports": "Morceau Idol et identité."
+        }
+      ],
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    },
+    "glittering-insects": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "name": "Glittering Insects",
+        "date": "2026-12-11",
+        "city": "Atlanta",
+        "country": "États-Unis",
+        "genres": [
+          "Garage punk",
+          "Post-punk",
+          "Noise rock"
+        ],
+        "desc": "Les morceaux de *Glittering Insects* se déploient entre garage punk et noise rock, avec des guitares abrasives et des compositions imprévisibles. Le groupe d'Atlanta a publié son deuxième album éponyme le 11 décembre 2026 chez Total Punk Records. À découvrir avec Wanderers.",
+        "whatsappMessage": "Les morceaux de *Glittering Insects* se déploient entre garage punk et noise rock, avec des guitares abrasives et des compositions imprévisibles. Le groupe d'Atlanta a publié son deuxième album éponyme le 11 décembre 2026 chez Total Punk Records. À découvrir avec Wanderers.\n\n🎧 https://totalpunkrecords.bandcamp.com/track/wanderers",
+        "source": "https://totalpunkrecords.bandcamp.com/album/glittering-insects",
+        "bandcamp": "https://totalpunkrecords.bandcamp.com/track/wanderers",
+        "youtubeId": null,
+        "albumUrl": null,
+        "infoUrl": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://totalpunkrecords.bandcamp.com/album/glittering-insects",
+          "supports": "Atlanta, deuxième album, date du 11 décembre, label."
+        },
+        {
+          "type": "primary",
+          "url": "https://totalpunkrecords.bandcamp.com/track/wanderers",
+          "supports": "Morceau et artiste."
+        },
+        {
+          "type": "primary",
+          "url": "https://totalpunkrecords.com/products/glittering-insects-glittering-insects-lp-preorder",
+          "supports": "Origine et deuxième album confirmés par le label."
+        }
+      ],
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    },
+    "bureau-de-change": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "name": "Bureau de Change",
+        "date": "2026-12-10",
+        "city": "Bath",
+        "country": "Royaume-Uni",
+        "genres": [
+          "Post-punk",
+          "Art punk"
+        ],
+        "desc": "Un groupe de Bath qui joue avec les angles et les contrastes : *Bureau de Change* mêle art punk et post-punk nerveux. Le single It'll Pass, paru le 26 novembre 2026, donne un bon aperçu de leur énergie décalée.",
+        "whatsappMessage": "Un groupe de Bath qui joue avec les angles et les contrastes : *Bureau de Change* mêle art punk et post-punk nerveux. Le single It'll Pass, paru le 26 novembre 2026, donne un bon aperçu de leur énergie décalée.\n\n🎧 https://bureaudechange.bandcamp.com/track/itll-pass",
+        "source": "https://bureaudechange.bandcamp.com/album/itll-pass",
+        "bandcamp": "https://bureaudechange.bandcamp.com/track/itll-pass",
+        "youtubeId": null,
+        "albumUrl": null,
+        "infoUrl": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://bureaudechange.bandcamp.com/album/itll-pass",
+          "supports": "Bath, titre et date du 26 novembre."
+        },
+        {
+          "type": "primary",
+          "url": "https://bureaudechange.bandcamp.com/track/itll-pass",
+          "supports": "Morceau et identité."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.threesongsandout.com/single-post/bureau-de-change-release-new-single-it-ll-pass",
+          "supports": "Origine, style et single."
+        }
+      ],
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    },
+    "the-sick-man-of-europe": {
+      "checkedOn": "2026-12-18",
+      "reviewed": {
+        "name": "The Sick Man Of Europe",
+        "date": "2026-12-07",
+        "city": "Londres",
+        "country": "Royaume-Uni",
+        "genres": [
+          "Post-punk",
+          "Électronique"
+        ],
+        "desc": "Place aux rythmes mécaniques et aux textures électroniques de *The Sick Man Of Europe*, projet londonien aux accents post-punk et synth punk. The Intermittent Signal, paru le 25 septembre 2026, prolonge cet univers à la fois minimaliste et hypnotique.",
+        "whatsappMessage": "Place aux rythmes mécaniques et aux textures électroniques de *The Sick Man Of Europe*, projet londonien aux accents post-punk et synth punk. The Intermittent Signal, paru le 25 septembre 2026, prolonge cet univers à la fois minimaliste et hypnotique.\n\n🎧 https://thesickmanofeurope.bandcamp.com/track/apathy",
+        "source": "https://thesickmanofeurope.bandcamp.com/album/the-intermittent-signal",
+        "bandcamp": "https://thesickmanofeurope.bandcamp.com/track/apathy",
+        "youtubeId": null,
+        "albumUrl": "https://thesickmanofeurope.bandcamp.com/album/the-intermittent-signal",
+        "infoUrl": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://thesickmanofeurope.bandcamp.com/album/the-intermittent-signal",
+          "supports": "London, titre de l'album, date du 25 septembre et esthétique."
+        },
+        {
+          "type": "primary",
+          "url": "https://thesickmanofeurope.bandcamp.com/track/apathy",
+          "supports": "Morceau, date et localisation."
+        }
+      ],
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    }
+  }
+}
