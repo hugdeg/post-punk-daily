@@ -45,3 +45,5 @@ for (const b of bands) {
 console.log('Generated '+seen.size+' artist pages.');
 
 writeFileSync(join(root,"data","artists.json"),JSON.stringify([...seen],null,2)+"\n");
+
+writeFileSync(join(root,"data","artists-meta.json"),JSON.stringify(bands.map(b=>({id:b.id,name:b.name,genres:Array.isArray(b.genres)?b.genres:[],country:b.country||""})),null,2)+"\n");

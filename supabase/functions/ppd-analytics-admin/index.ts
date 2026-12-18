@@ -1,0 +1,47 @@
+// Private Post-Punk Daily analytics. Auth is verified server-side for every request.
+const base=Deno.env.get("SUPABASE_URL")||"";
+function envKey(name,fallback){try{return JSON.parse(Deno.env.get(name)||"{}").default||Deno.env.get(fallback)||""}catch{return Deno.env.get(fallback)||""}}
+const key=envKey("SUPABASE_SECRET_KEYS","SUPABASE_SERVICE_ROLE_KEY"),pub=envKey("SUPABASE_PUBLISHABLE_KEYS","SUPABASE_ANON_KEY");
+const origin="https://hugdeg.github.io",headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Vary":"Origin","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Content-Type":"application/json"};
+const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
+async function db(path,method="GET",body,prefer){const r=await fetch(base+"/rest/v1/"+path,{method,headers:{apikey:key,...(key.startsWith("eyJ")?{Authorization:"Bearer "+key}:{}),"Content-Type":"application/json",...(prefer?{Prefer:prefer}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error("database "+r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function authenticate(req){
+ const auth=req.headers.get("authorization")||"";
+ if(!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(auth))return false;
+ const r=await fetch(base+"/auth/v1/user",{headers:{apikey:pub,Authorization:auth}});
+ if(!r.ok)return false;
+ const user=await r.json();if(!user.email||!user.email_confirmed_at||user.is_anonymous===true)return false;
+ const allowed=await db("ppd_admins?"+new URLSearchParams({email:"eq."+String(user.email).toLowerCase(),select:"email",limit:"1"}));
+ return allowed.length===1;
+}
+const isDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+const validId=x=>typeof x==="string"&&x.length<=100&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(x);
+Deno.serve(async req=>{
+ if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
+ if(req.headers.get("origin")&&req.headers.get("origin")!==origin)return reply({error:"forbidden"},403);
+ if(req.method!=="POST")return reply({error:"method"},405);
+ try{
+  if(!await authenticate(req))return reply({error:"Accès administrateur requis."},401);
+  if(Number(req.headers.get("content-length")||0)>60000)return reply({error:"size"},413);
+  const raw=await req.text();if(raw.length>60000)return reply({error:"size"},413);
+  let b;try{b=JSON.parse(raw)}catch{return reply({error:"invalid"},400)}
+  if(!b||typeof b!=="object")return reply({error:"invalid"},400);
+  if(b.action==="report"){
+   if(!isDate(b.from)||!isDate(b.to)||b.from>b.to||Date.parse(b.to)-Date.parse(b.from)>365*86400000||!(b.artists===null||Array.isArray(b.artists)&&b.artists.length<=500&&b.artists.every(validId)))return reply({error:"Filtres invalides."},400);
+   const report=await db("rpc/ppd_admin_report","POST",{p_from:b.from,p_to:b.to,p_artists:b.artists});return reply(report)
+  }
+  if(b.action==="comments"){
+   if(!["pending","approved","rejected","all"].includes(b.status))return reply({error:"invalid"},400);
+   const q=new URLSearchParams({select:"moderation_id,artist_id,comment,moderation,updated_at",comment:"not.is.null",order:"updated_at.desc",limit:"200"});
+   if(b.status!=="all")q.set("moderation","eq."+b.status);
+   return reply({comments:await db("ppd_votes?"+q)})
+  }
+  if(b.action==="moderate"){
+   if(typeof b.id!=="string"||!/^[a-f0-9-]{36}$/.test(b.id)||!["approved","rejected","pending"].includes(b.status)||typeof b.updated_at!=="string"||b.updated_at.length>50||!Number.isFinite(Date.parse(b.updated_at)))return reply({error:"invalid"},400);
+   const q=new URLSearchParams({moderation_id:"eq."+b.id,updated_at:"eq."+b.updated_at,comment:"not.is.null",select:"moderation_id,moderation"});
+   const changed=await db("ppd_votes?"+q,"PATCH",{moderation:b.status},"return=representation");
+   return changed.length===1?reply({ok:true}):reply({error:"Le commentaire a changé : actualisez la liste."},409)
+  }
+  return reply({error:"invalid"},400)
+ }catch(e){console.error("PPD admin error",e instanceof Error?e.message:"unknown");return reply({error:"Service momentanément indisponible."},503)}
+});
