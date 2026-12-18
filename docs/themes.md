@@ -1,0 +1,8 @@
+# Thèmes saisonniers et festivals
+
+- La page publique et les permaliens artistes appliquent automatiquement le thème dans l’en-tête, selon le calendrier Europe/Paris. Pas de modification des fiches, lecteurs, votes, statistiques ou aperçus WhatsApp.
+- Configuration : `data/theme-calendar.json`. Les thèmes annuels sont récurrents (y compris les plages franchissant le 31 décembre). Le thème normal revient hors période.
+- Les festivals ont priorité sur les thèmes annuels, de sept jours avant leur ouverture jusqu’à leur dernier jour inclus. En cas de chevauchement, une manifestation déjà commencée prime ; toutes les manifestations concernées sont liées dans l’en-tête. Les couleurs et illustrations originales résident dans `data/themes.css`.
+- Seules les dates confirmées par un organisateur ou un agenda institutionnel sont renseignées. Les dates inconnues restent `null` et ne déclenchent rien. Ne jamais reconduire automatiquement les dates d’une édition passée. Vérifier les sites officiels et actualiser les dates et sources du JSON pour chaque nouvelle édition.
+- La liste de veille comprend Route du Rock (hiver et été), Binic Folks Blues, Pies Pala Pop, Very Rock Trip, God Save The Kouign, Trans Musicales et Bars en Trans. Ajouter les festivals rock/post-punk bretons pertinents avec une source officielle et une palette CSS adaptée.
+- Les thèmes ne font appel à aucun service tiers, aucune donnée personnelle et aucune animation. Le site conserve son thème normal si le calendrier n'est pas disponible.

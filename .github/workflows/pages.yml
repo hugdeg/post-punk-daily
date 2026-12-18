@@ -95,6 +95,7 @@ jobs:
           node scripts/generate_artist_pages.mjs
       - name: Verify community API
         run: |
+          node scripts/check_themes.mjs
           node scripts/check_community.mjs
           node scripts/check_analytics.mjs
       - uses: actions/upload-pages-artifact@v3

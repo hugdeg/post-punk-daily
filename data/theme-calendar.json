@@ -1,0 +1,111 @@
+{
+  "timezone": "Europe/Paris",
+  "festivalLeadDays": 7,
+  "annual": [
+    {
+      "id": "christmas",
+      "name": "Punk Christmas",
+      "start": "12-01",
+      "end": "12-25"
+    },
+    {
+      "id": "new-year",
+      "name": "New Year · New Noise",
+      "start": "12-26",
+      "end": "01-05"
+    },
+    {
+      "id": "halloween",
+      "name": "Halloween",
+      "start": "10-24",
+      "end": "11-01"
+    },
+    {
+      "id": "music-day",
+      "name": "Fête de la musique",
+      "start": "06-20",
+      "end": "06-21"
+    },
+    {
+      "id": "summer",
+      "name": "Festival season",
+      "start": "06-21",
+      "end": "08-31"
+    }
+  ],
+  "festivals": [
+    {
+      "id": "route-hiver",
+      "name": "La Route du Rock · Hiver",
+      "city": "Rennes & Saint-Malo",
+      "url": "https://www.laroutedurock.com/",
+      "start": "2027-03-10",
+      "end": "2027-03-13",
+      "palette": "route-hiver"
+    },
+    {
+      "id": "kouign",
+      "name": "God Save The Kouign",
+      "city": "Penmarc’h",
+      "url": "https://www.godsavethekouign.bzh/",
+      "start": "2027-06-11",
+      "end": "2027-06-13",
+      "palette": "kouign"
+    },
+    {
+      "id": "pies",
+      "name": "Pies Pala Pop",
+      "city": "Rennes",
+      "url": "https://www.despieschicaillent.com/",
+      "start": null,
+      "end": null,
+      "palette": "pies"
+    },
+    {
+      "id": "very-rock-trip",
+      "name": "Very Rock Trip",
+      "city": "Pocé-les-Bois",
+      "url": "https://very-rock-trip-festival.fr/",
+      "start": null,
+      "end": null,
+      "palette": "very-rock-trip"
+    },
+    {
+      "id": "binic",
+      "name": "Binic Folks Blues Festival",
+      "city": "Binic-Étables-sur-Mer",
+      "url": "https://lanefdfous.fr/",
+      "dateSource": "https://www.tourismebretagne.com/preparer-mon-sejour/agenda/binic-folks-blues-festival-2027-binic-etables-sur-mer-fr-6923625/",
+      "start": "2027-07-22",
+      "end": "2027-07-25",
+      "palette": "binic"
+    },
+    {
+      "id": "route-ete",
+      "name": "La Route du Rock · Été",
+      "city": "Saint-Malo",
+      "url": "https://www.laroutedurock.com/",
+      "start": "2027-08-11",
+      "end": "2027-08-14",
+      "palette": "route-ete"
+    },
+    {
+      "id": "trans",
+      "name": "Trans Musicales",
+      "city": "Rennes",
+      "url": "https://www.lestrans.com/",
+      "start": null,
+      "end": null,
+      "palette": "trans"
+    },
+    {
+      "id": "bars-en-trans",
+      "name": "Bars en Trans",
+      "city": "Rennes",
+      "url": "https://www.barsentrans.com/",
+      "start": null,
+      "end": null,
+      "palette": "trans"
+    }
+  ]
+}
