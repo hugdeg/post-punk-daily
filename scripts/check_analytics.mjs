@@ -1,5 +1,6 @@
 import {readFileSync} from "node:fs";
 const html=readFileSync("public/analytics/index.html","utf8");
+if(!html.includes('id="mfaPanel" class="login panel" hidden')||html.includes('id="signup"'))throw Error("MFA interface missing or public signup present");
 if(!html.includes('id="dash" hidden')||!html.includes('id="loginForm"')||!html.includes('noindex,nofollow'))throw Error("Analytics login gate missing");
 const meta=JSON.parse(readFileSync("public/data/artists-meta.json","utf8"));
 if(!meta.length||meta.some(x=>!x.id||!x.name||!Array.isArray(x.genres)))throw Error("Artist filter metadata missing");
@@ -10,3 +11,31 @@ const r=await fetch(endpoint,{method:"POST",headers:{apikey:key,"Content-Type":"
 if(r.status!==401&&r.status!==403)throw Error("Admin API failed closed test: "+r.status+" action "+body.action);
 }
 console.log("Analytics HTML, metadata and private API access checks passed.");
+
+// Exercise the exact server source with synthetic Auth responses, without touching live data.
+import vm from "node:vm";
+import assert from "node:assert/strict";
+const edge=readFileSync("supabase/functions/ppd-analytics-admin/index.ts","utf8");
+const uid="00000000-0000-4000-8000-000000000001",fixtureEmail="admin@example.invalid";
+const makeToken=claims=>["e30",Buffer.from(JSON.stringify(claims)).toString("base64url"),"fixture-signature"].join(".");
+const claimBase={sub:uid,role:"authenticated",is_anonymous:false};
+const one=makeToken({...claimBase,aal:"aal1"}),two=makeToken({...claimBase,aal:"aal2"}),bad=makeToken({...claimBase,aal:"aal2",other:true});
+let handler,privateReads=0;
+const Deno={env:{get:k=>k==="SUPABASE_URL"?"https://mock.invalid":k==="SUPABASE_SERVICE_ROLE_KEY"?"server-fixture":k==="SUPABASE_ANON_KEY"?"public-fixture":undefined},serve:f=>handler=f};
+const mockFetch=async (url,options)=>{
+ if(url.endsWith("/auth/v1/user"))return options.headers.Authorization==="Bearer "+one||options.headers.Authorization==="Bearer "+two?Response.json({id:uid,email:fixtureEmail,email_confirmed_at:"2026-12-18T00:00:00Z",factors:[{id:uid,status:"verified",factor_type:"totp",friendly_name:"Fixture"}]}):new Response("",{status:401});
+ if(url.includes("/rest/v1/ppd_admins?"))return Response.json([{email:fixtureEmail}]);
+ if(url.includes("/rest/v1/rpc/ppd_admin_report")){privateReads++;return Response.json({totals:{sessions:0}})}
+ throw new Error("Unexpected request");
+};
+vm.runInNewContext(edge,{Deno,fetch:mockFetch,Response,URLSearchParams,TextDecoder,Uint8Array,atob,console,Date});
+const mockCall=(jwt,action)=>handler(new Request("https://mock.invalid",{method:"POST",headers:{authorization:"Bearer "+jwt,"content-type":"application/json"},body:JSON.stringify({action,from:"2026-12-01",to:"2026-12-18",artists:null})}));
+assert.equal((await mockCall(one,"report")).status,403);
+assert.equal((await mockCall(one,"comments")).status,403);
+assert.equal((await mockCall(one,"moderate")).status,403);
+assert.equal((await mockCall(bad,"report")).status,401);
+assert.equal(privateReads,0);
+const first=await (await mockCall(one,"auth-status")).json();assert.equal(first.aal2,false);assert.equal(first.factors.length,1);
+assert.equal((await mockCall(two,"report")).status,200);assert.equal(privateReads,1);
+assert.equal((await (await mockCall(two,"auth-status")).json()).aal2,true);
+console.log("MFA server gate: password-only and unverified tokens denied; verified AAL2 fixture allowed.");

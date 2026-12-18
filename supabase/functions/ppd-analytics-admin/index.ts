@@ -12,7 +12,15 @@ async function authenticate(req){
  if(!r.ok)return false;
  const user=await r.json();if(!user.email||!user.email_confirmed_at||user.is_anonymous===true)return false;
  const allowed=await db("ppd_admins?"+new URLSearchParams({email:"eq."+String(user.email).toLowerCase(),select:"email",limit:"1"}));
- return allowed.length===1;
+ if(allowed.length!==1)return false;
+ // Decode claims only AFTER Auth validates the exact bearer token above.
+ try{
+  const payload=auth.slice(7).split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+  const claims=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(payload.padEnd(Math.ceil(payload.length/4)*4,"=")),c=>c.charCodeAt(0))));
+  if(claims.sub!==user.id||claims.role!=="authenticated"||claims.is_anonymous===true)return false;
+  const factors=Array.isArray(user.factors)?user.factors.filter(f=>f.status==="verified"&&f.factor_type==="totp").map(f=>({id:f.id,factor_type:f.factor_type,friendly_name:f.friendly_name||"Post-Punk Daily"})):[];
+  return {aal2:claims.aal==="aal2",factors};
+ }catch{return false}
 }
 const isDate=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const validId=x=>typeof x==="string"&&x.length<=100&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(x);
@@ -21,11 +29,13 @@ Deno.serve(async req=>{
  if(req.headers.get("origin")&&req.headers.get("origin")!==origin)return reply({error:"forbidden"},403);
  if(req.method!=="POST")return reply({error:"method"},405);
  try{
-  if(!await authenticate(req))return reply({error:"Accès administrateur requis."},401);
+  const identity=await authenticate(req);if(!identity)return reply({error:"Accès administrateur requis."},401);
   if(Number(req.headers.get("content-length")||0)>60000)return reply({error:"size"},413);
   const raw=await req.text();if(raw.length>60000)return reply({error:"size"},413);
   let b;try{b=JSON.parse(raw)}catch{return reply({error:"invalid"},400)}
   if(!b||typeof b!=="object")return reply({error:"invalid"},400);
+  if(b.action==="auth-status")return reply(identity);
+  if(!identity.aal2)return reply({error:"Double authentification requise.",code:"mfa_required"},403);
   if(b.action==="report"){
    if(!isDate(b.from)||!isDate(b.to)||b.from>b.to||Date.parse(b.to)-Date.parse(b.from)>365*86400000||!(b.artists===null||Array.isArray(b.artists)&&b.artists.length<=500&&b.artists.every(validId)))return reply({error:"Filtres invalides."},400);
    const report=await db("rpc/ppd_admin_report","POST",{p_from:b.from,p_to:b.to,p_artists:b.artists});return reply(report)
