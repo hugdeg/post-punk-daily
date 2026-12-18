@@ -1,0 +1,57 @@
+name: Monitor Post-Punk Daily
+on:
+  schedule:
+    - cron: "17 * * * *"
+    - cron: "45 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/monitor.yml"
+      - "scripts/check_live.py"
+      - "scripts/check_live_full.py"
+permissions:
+  contents: read
+concurrency:
+  group: ppd-monitor
+  cancel-in-progress: false
+jobs:
+  availability:
+    name: Disponibilité et performance
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Probe public site and service
+        run: python3 scripts/check_live.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ppd-availability
+          path: monitoring/availability.json
+          retention-days: 14
+          if-no-files-found: warn
+  full:
+    name: Contrôle complet médias et liens
+    if: github.event_name != 'schedule' || github.event.schedule == '45 5 * * *'
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium
+      - run: python3 scripts/check_live_full.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ppd-full
+          path: monitoring/full.json
+          retention-days: 14
+          if-no-files-found: warn
