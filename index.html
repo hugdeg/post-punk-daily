@@ -121,7 +121,7 @@ function moreInfo(b,bc,photo){
 // External media is opt-in per artist/provider, only for this open page.
 const mediaChoices=new Set();
 function player(b,bc){
- const embed=b.embed||verifiedEmbeds[b.id]||embeds[b.id],video=b.youtubeId||({"the-sick-man-of-europe":"MFmZM7AMEUE","bureau-de-change":"lMYkeghqoXI","zipper-melbourne":"BOLGc1qLnIY"}[b.id]||"");
+ const embed=embeds[b.id]||b.embed||verifiedEmbeds[b.id],video=b.youtubeId||({"the-sick-man-of-europe":"MFmZM7AMEUE","bureau-de-change":"lMYkeghqoXI","zipper-melbourne":"BOLGc1qLnIY"}[b.id]||"");
  const audio=typeof embed==="string"&&/^https:\/\/bandcamp\.com\/EmbeddedPlayer\//.test(embed),hasVideo=/^[\w-]{11}$/.test(video);
  if(!audio&&!hasVideo)return null;
  const {wrap,heading,row}=toolRow("Écoutez");heading.prepend((()=>{const span=el("span");span.innerHTML=iconMarkup("phones");return span})());

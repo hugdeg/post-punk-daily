@@ -1,0 +1,42 @@
+name: Monitor Post-Punk Daily
+on:
+  schedule:
+    - cron: "42 */6 * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Publish Post-Punk Daily"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  issues: write
+  actions: write
+concurrency:
+  group: ppd-health
+  cancel-in-progress: false
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Test monitor
+        run: python3 scripts/site_health.py self-test
+      - name: Verify published site and links
+        run: python3 scripts/site_health.py monitor
+      - name: Archive report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppd-health
+          path: monitoring/health.json
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Open or resolve incident and repair verified embeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALLOW_REPAIR: ${{ github.event_name != 'workflow_run' }}
+        run: python3 scripts/report_health.py
