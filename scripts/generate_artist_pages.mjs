@@ -35,7 +35,7 @@ for (const b of bands) {
   ].join('\n');
   const page = html.replace('<title>Post-Punk Daily</title>','<title>'+esc(title)+'</title>\n'+meta)
     .replace('<body>','<body data-artist="'+esc(b.id)+'">')
-    .replace('<div class="eyebrow accent" id="count"','<a class="action artist-return" href="./">← Toutes les découvertes</a><div class="eyebrow accent" id="count"');
+    .replace('<div class="journal-intro">','<a class="action artist-return" href="./">← Toutes les découvertes</a><div class="journal-intro">');
   if (page===html || !page.includes('data-artist="'+b.id+'"') || !page.includes('og:url')) throw new Error('Invalid artist page: '+b.id);
   const dir = join(root,'artistes',b.id);
   mkdirSync(dir,{recursive:true});
