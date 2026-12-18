@@ -43,3 +43,5 @@ for (const b of bands) {
   console.log(b.id+' '+(image?'image configured':'no verified image')+' '+url);
 }
 console.log('Generated '+seen.size+' artist pages.');
+
+writeFileSync(join(root,"data","artists.json"),JSON.stringify([...seen],null,2)+"\n");

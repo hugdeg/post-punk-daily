@@ -92,6 +92,8 @@ jobs:
           cp -r data public/
           python3 scripts/prepare_photos.py
           node scripts/generate_artist_pages.mjs
+      - name: Verify community API
+        run: node scripts/check_community.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
