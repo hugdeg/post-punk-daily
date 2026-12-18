@@ -1,0 +1,31 @@
+# Registre des droits photographiques — Post-Punk Daily
+
+Mise à jour : 18/12/2026. **Le crédit n'est pas une licence.** La décision de l'éditeur de conserver temporairement les photos existantes ne remplace pas l'autorisation des ayants droit. Le fichier photo-rights.json conserve les URLs et les états de suivi.
+
+| Artiste | Crédit/source indiqué | État |
+|---|---|---|
+| agatha-is-dead-berlin | [© Marvin Machler · VISIONS](https://www.visions.de/news/in-zement-gemeisselt/) | À confirmer |
+| bart-and-the-brats | [Source : CoucouFest 2026 · Crédit photographique non identifié](https://www.coucoufest.fr/) | À confirmer |
+| bureau-de-change | [© Better Off Bed (crédit indiqué dans le nom du fichier) · Wall of Sound PR](https://wallofsoundpr.co.uk/bureau-de-change-sign-to-alcopop-records-reveal-new-single-the-gammons-lament/) | À confirmer |
+| glittering-insects | [Pochette officielle du disque · Total Punk Records · crédit graphique non identifié](https://totalpunkrecords.com/products/glittering-insects-glittering-insects-lp-preorder) | À confirmer |
+| necklace-johannesburg | [© Ilze Mari Wessels · Punkinfocus](https://punkinfocus.com/necklace-manual-breather-debut-album-brazil-tour/) | À confirmer |
+| position-nuit | [© Kourosh Erfanian · Dossier de presse officiel](https://positionnuit.com/electronic-press-kit-epk) | À confirmer |
+| schonwald | [Photo officielle · SCHONWALD / Bandcamp · Photographe non identifié](https://schonwald.bandcamp.com/) | À confirmer |
+| the-sick-man-of-europe | [© Bella Keery · The Organ](https://organthing.com/2025/06/04/organ-thing-the-sick-man-of-europes-80s-sounding-slightly-post-punk-flavoured-crisp-clean-alternative-sounding-machine-driven-electronic-debut-album-is-about-to-land/) | À confirmer |
+| turquoise-bruxelles | [© Paul Marique · Intersection](https://intersection.be/fr/artists/turquoise) | À confirmer |
+| zipper-melbourne | [Backseat Mafia · Crédit photographique non identifié](https://www.backseatmafia.com/track-zipper-reveals-stunning-post-punk-new-single-hiko/) | À confirmer |
+
+POSITION NUIT : dossier de presse officiel et crédit Kourosh Erfanian. La présence dans un EPK est un indice du contexte promotionnel, pas une preuve de l'étendue des droits. Pour les autres, vérifier directement artiste, label, attaché de presse ou photographe. Pour les crédits inconnus, demander aussi le nom exact du photographe/graphiste.
+
+## Règles des publications futures
+
+- Identifier le visuel exact, son titulaire, sa licence/autorisation et la portée (journal, aperçu WhatsApp/réseaux, hébergement, adaptations éventuelles). Conserver une preuve datée et le crédit demandé.
+- Les images actuellement présentes sont une exception transitoire demandée par Hugues. Pas de copie locale sans autorisation. Toute nouvelle image doit avoir une preuve vérifiable avant publication ou une décision explicite de l'éditeur si le cas est incertain. Le contrôle automatique exige un enregistrement cohérent, ne prouve pas une autorisation juridique.
+- Ne pas exposer les correspondances privées dans ce dépôt public : noter la référence de preuve, sans publier courriels ni données personnelles.
+- En cas de demande de retrait, retirer rapidement l'image et ses métadonnées de partage, nettoyer les copies locales et demander la purge des caches si possible.
+
+## Demande d’autorisation (modèle, à adresser après accord de l'éditeur)
+
+Bonjour, je tiens Post-Punk Daily, un journal musical indépendant sans publicité, et souhaiterais présenter votre artiste avec ce visuel : [URL exacte]. Pourriez-vous confirmer si vous m'autorisez à l'utiliser sur le site et dans les aperçus de partage (WhatsApp et réseaux sociaux), à titre gratuit, avec le crédit que vous indiquez ? Merci de préciser le titulaire des droits, le crédit exact et les éventuelles restrictions. Si vous préférez, vous pouvez proposer une autre photo de presse expressément autorisée. Merci !
+
+Hello, I run Post-Punk Daily, an independent non-advertising music journal. May I use this specific image [exact URL] on the website and its social/WhatsApp sharing previews, free of charge, with your requested credit? Please confirm the rights holder, exact credit and any restrictions, or suggest an alternative press photo explicitly cleared for this purpose. Thank you!

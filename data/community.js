@@ -4,7 +4,15 @@ const endpoint="https://gyyhspebogiqwberxnid.supabase.co/functions/v1/ppd-commun
 const storage=(s,k,v)=>{try{const st=s==="local"?localStorage:sessionStorage;if(v===undefined)return st.getItem(k);if(v===null)st.removeItem(k);else st.setItem(k,v);return v}catch{return null}};
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),c=>c.toString(16).padStart(2,"0")).join("");
 const valid=t=>typeof t==="string"&&/^[a-f0-9]{64}$/.test(t);
-let voteToken=storage("local","ppd-vote-token"),sessionToken=null,consent=storage("local","ppd-audience"),source="direct";
+const consentWindow=180*86400000;
+function readConsent(){
+ const raw=storage("local","ppd-audience");
+ if(raw==="no"){storage("local","ppd-audience",JSON.stringify({value:"no",version:2,at:Date.now()}));return "no"}
+ try{const x=JSON.parse(raw);if(x?.version===2&&["yes","no"].includes(x.value)&&Number.isFinite(x.at)&&Date.now()>=x.at&&Date.now()-x.at<consentWindow)return x.value}catch{}
+ storage("local","ppd-audience",null);return null;
+}
+let voteToken=storage("local","ppd-vote-token"),sessionToken=null,consent=readConsent(),source="direct";
+if(consent!=="yes"){storage("session","ppd-audience-session",null);storage("session","ppd-audience-source",null)}
 const votes=new Map(),drafts=new Map(),results=new Map(),comments=new Map(),sent=new Set();let ready=!valid(voteToken);
 const params=new URLSearchParams(location.search),originSource=params.get("utm_source");const knownSources=["whatsapp","facebook","x","partage","copie"];
 if(knownSources.includes(originSource))source=originSource;else if(document.referrer&&!document.referrer.startsWith(location.origin))source="external";
@@ -99,8 +107,8 @@ function observe(){if(consent!=="yes")return;track("page",document.body.dataset.
  }}
 function consentUI(){
  const panel=document.getElementById("ppd-audience-panel"),settings=document.getElementById("ppd-audience-settings");if(!panel||!settings)return;
- const sync=()=>{panel.hidden=consent==="yes"||consent==="no";settings.textContent="Mesure d’audience : "+(consent==="yes"?"activée":"désactivée")+" · Modifier"};
- const choose=value=>{consent=value;storage("local","ppd-audience",value);if(value==="yes"){storage("session","ppd-audience-source",source);observe()}else{sessionToken=null;storage("session","ppd-audience-session",null);storage("session","ppd-audience-source",null);if(observer)observer.disconnect();sent.clear()}sync()};
+ const sync=()=>{panel.hidden=consent==="yes"||consent==="no";settings.textContent="Mesure d’audience : "+(consent==="yes"?"activée":consent==="no"?"désactivée":"non définie")+" · Modifier"};
+ const choose=value=>{consent=value;storage("local","ppd-audience",JSON.stringify({value,version:2,at:Date.now()}));if(value==="yes"){storage("session","ppd-audience-source",source);observe()}else{sessionToken=null;storage("session","ppd-audience-session",null);storage("session","ppd-audience-source",null);if(observer)observer.disconnect();sent.clear()}sync()};
  document.getElementById("ppd-audience-yes").onclick=()=>choose("yes");document.getElementById("ppd-audience-no").onclick=()=>choose("no");settings.onclick=()=>{panel.hidden=!panel.hidden;panel.scrollIntoView({block:"nearest"})};sync();
 }
 document.addEventListener("click",e=>{const a=e.target.closest(".discovery-tools .social"),row=a?.closest(".tool-row");if(a&&row){const id=a.closest("article")?.id||"",section=row.querySelector(".tool-heading")?.textContent.trim(),target=["wa","fb","x","bc","yt","spotify","deezer","qobuz","ig","web","links","tt","bsky","sc","apple","page","disc"].find(c=>a.classList.contains(c))||"native";if(section==="Partager")track("share",id,target);else if(section==="Réseaux & plateformes")track("platform",id,target)}const btn=e.target.closest("#nav button");if(btn)track("nav","",btn.dataset.page||"")});

@@ -91,6 +91,8 @@ jobs:
           cp index.html public/
           cp -r data public/
           cp -r analytics public/
+          cp -r confidentialite public/
+          node scripts/check_photo_rights.mjs
           python3 scripts/prepare_photos.py
           node scripts/generate_artist_pages.mjs
       - name: Verify community API

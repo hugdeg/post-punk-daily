@@ -1,0 +1,23 @@
+// Verify rights register consistency; a credit alone is not permission.
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+const html=readFileSync('index.html','utf8');
+const bands=runInNewContext('('+html.match(/const bands=(\[[\s\S]*?\]);/)[1]+')',Object.create(null),{timeout:1000});
+const photos=JSON.parse(html.match(/const photos=(\{[\s\S]*?\});const photo=/)[1]);
+const rights=JSON.parse(readFileSync('docs/photo-rights.json','utf8'));
+const legacy=new Set(["agatha-is-dead-berlin","bart-and-the-brats","bureau-de-change","glittering-insects","necklace-johannesburg","position-nuit","schonwald","the-sick-man-of-europe","turquoise-bruxelles","zipper-melbourne"]);
+const seen=new Set();
+for(const band of bands){
+ const p=band.photo||photos[band.id];
+ if(!p?.url||!p.source||!p.credit)throw Error('Missing source or image: '+band.id);
+ const rows=rights.filter(x=>x.artist===band.id&&x.url===p.url&&x.source===p.source&&x.credit===p.credit);
+ if(rows.length!==1)throw Error('Rights register missing or mismatched: '+band.id);
+ const entry=rows[0];seen.add(band.id);
+ if(entry.status==='pending_existing'&&legacy.has(band.id)&&entry.reviewed_on==='2026-12-18'){
+    console.warn('::warning::'+band.id+' — pending legacy authorization; external-only');
+    if(p.reuse_authorized)throw Error('Unconfirmed photo must not be copied: '+band.id);
+ }else if(entry.status!=='authorized'||typeof entry.permission_evidence!=='string'||!entry.permission_evidence.trim()){
+    throw Error('New photo requires documented permission: '+band.id);
+ }
+}
+console.log('Photo rights register checked: '+seen.size+' artist(s).');
