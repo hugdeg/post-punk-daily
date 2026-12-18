@@ -107,6 +107,18 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: Verify CSP in browser before publishing
         run: python3 scripts/check_csp.py
+      - name: Install accessibility audit dependency
+        run: npm install --prefix "$RUNNER_TEMP/ppd-axe" --ignore-scripts --no-audit --no-fund axe-core@4.10.3
+      - name: Verify accessibility before publishing
+        run: python3 scripts/check_accessibility.py "$RUNNER_TEMP/ppd-axe/node_modules/axe-core/axe.min.js"
+      - name: Upload accessibility report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ppd-accessibility
+          path: monitoring/accessibility.json
+          retention-days: 14
+          if-no-files-found: warn
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

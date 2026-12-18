@@ -1,0 +1,142 @@
+"""WCAG A/AA automated and keyboard regression checks on local deployment.
+All third-party HTTP requests are intercepted; no actual logins, votes or analytics.
+"""
+import base64, json, os, sys
+from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from functools import partial
+from playwright.sync_api import sync_playwright, expect
+AXE = Path(sys.argv[1]).read_text()
+root=Path("public").resolve()
+ids=json.loads((root/"data/artists.json").read_text())
+server=ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,directory=str(root)))
+Thread(target=server.serve_forever,daemon=True).start()
+base=f"http://127.0.0.1:{server.server_port}/"
+png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r9sAAAAASUVORK5CYII=")
+fixture_id="00000000-0000-4000-8000-000000000001"
+results=[]
+def mock(route):
+    req=route.request
+    if "supabase.co" in req.url:
+        headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS"}
+        data={}
+        if req.method=="OPTIONS": return route.fulfill(status=204,headers=headers)
+        try: body=req.post_data_json or {}
+        except: body={}
+        if "/ppd-community" in req.url:
+            data={"results":[{"artist_id":ids[0],"likes":1,"mixed":0,"dislikes":0}],"comments":[],"votes":[]}
+        elif "/auth/v1/token" in req.url:
+            data={"access_token":"synthetic-fixture-not-a-real-token"}
+        elif "/challenge" in req.url:
+            data={"id":fixture_id}
+        elif "/verify" in req.url:
+            data={"access_token":"synthetic-mfa-fixture"}
+        elif "/ppd-analytics-admin" in req.url:
+            action=body.get("action")
+            if action=="auth-status":
+                data={"aal2":req.headers.get("authorization")=="Bearer synthetic-mfa-fixture","factors":[{"id":fixture_id,"factor_type":"totp","friendly_name":"Fixture"}]}
+            elif action=="report":
+                data={"totals":{"sessions":1,"pages":1,"views":1,"votes":1,"likes":1,"pending":0},"daily":[],"artists":[{"id":ids[0],"views":1,"votes":1,"likes":1}],"sources":[{"label":"direct","value":1}],"devices":[],"platforms":[],"shares":[],"navigation":[],"filters":[]}
+            elif action=="comments": data={"comments":[]}
+            else: raise AssertionError("Unexpected synthetic admin operation")
+        return route.fulfill(status=200,headers=headers,content_type="application/json",body=json.dumps(data))
+    if req.resource_type=="document":
+        return route.fulfill(status=200,content_type="text/html",body='<!doctype html><html lang="fr"><head><title>Lecteur simulé</title></head><body><main>Lecteur simulé</main></body></html>')
+    return route.fulfill(status=200,content_type="image/png",body=png)
+def new_page(browser,width):
+    p=browser.new_page(viewport={"width":width,"height":900},locale="fr-FR",timezone_id="Europe/Paris",reduced_motion="reduce")
+    p.route("https://**/*",mock)
+    return p
+def axe(page,name):
+    if not page.evaluate("typeof axe !== 'undefined'"):
+        page.evaluate(AXE)
+    value=page.evaluate("""async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},resultTypes:['violations','incomplete','passes']})""")
+    violations=[{"id":x["id"],"impact":x.get("impact"),"nodes":[{"target":n["target"],"summary":n.get("failureSummary","")} for n in x["nodes"]]} for x in value["violations"]]
+    results.append({"view":name,"passes":len(value["passes"]),"violations":violations,"manual_review":[x["id"] for x in value["incomplete"]]})
+    print("PPD_A11Y",name,"passes",len(value["passes"]),"violations",len(violations),"manual",len(value["incomplete"]),flush=True)
+    for x in violations:
+        print("PPD_A11Y_VIOLATION",name,x["id"],x["impact"],json.dumps(x["nodes"][:3],ensure_ascii=False),flush=True)
+def reflow(p,name):
+    sizes=p.evaluate("()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth})")
+    assert sizes["scroll"]<=sizes["width"]+1, f"Horizontal overflow {name}: {sizes}"
+def press(p,locator,key="Enter"):
+    locator.focus();p.keyboard.press(key)
+def focused(p,selector):
+    assert p.evaluate("(sel)=>document.activeElement.matches(sel)",selector), "Focus missing: "+selector
+try:
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(headless=True)
+        for width in (320,390,1280):
+            p=new_page(browser,width)
+            p.goto(base,wait_until="networkidle")
+            expect(p.locator(".ppd-reaction").first).to_be_visible()
+            reflow(p,f"journal {width}")
+            p.keyboard.press("Tab");focused(p,".skip-link")
+            p.keyboard.press("Enter");focused(p,"#heading")
+            if width<=760:
+                menu=p.locator("#menu-toggle");press(p,menu)
+                expect(menu).to_have_attribute("aria-expanded","true")
+                reflow(p,f"menu {width}")
+                axe(p,f"journal menu {width}")
+                p.keyboard.press("Escape");focused(p,"#menu-toggle")
+                expect(menu).to_have_attribute("aria-expanded","false")
+            else: axe(p,"journal desktop")
+            press(p,p.locator("#ppd-audience-no"));focused(p,"#heading")
+            settings=p.locator("#ppd-audience-settings");press(p,settings);focused(p,"#ppd-audience-panel")
+            press(p,p.locator("#ppd-audience-no"));focused(p,"#ppd-audience-settings")
+            card=p.locator("#"+ids[0])
+            vote=card.locator(".ppd-reaction").first;press(p,vote)
+            expect(vote).to_have_attribute("aria-pressed","true");focused(p,"#"+ids[0]+" .ppd-reaction")
+            expect(card.locator(".ppd-status")).to_contain_text("Réaction enregistrée")
+            details=card.locator(".ppd-details-toggle");press(p,details)
+            expect(details).to_have_attribute("aria-expanded","true")
+            p.keyboard.press("Tab");focused(p,"#"+ids[0]+" .ppd-known input")
+            p.keyboard.press("Space")
+            p.keyboard.press("Tab");focused(p,"#"+ids[0]+" textarea")
+            p.keyboard.type("Commentaire fictif")
+            axe(p,f"avis ouvert {width}")
+            p.keyboard.press("Tab");focused(p,"#"+ids[0]+" .ppd-detail-save")
+            p.keyboard.press("Enter");expect(details).to_have_attribute("aria-expanded","false");focused(p,"#"+ids[0]+" .ppd-details-toggle")
+            gate=card.locator(".ppd-media-control");press(p,gate)
+            expect(gate).to_have_attribute("aria-expanded","true")
+            expect(card.locator("iframe")).to_have_attribute("title",__import__("re").compile(".+"))
+            press(p,gate);expect(gate).to_have_attribute("aria-expanded","false")
+            assert not card.locator("iframe").count()
+            if width<=760: press(p,p.locator("#menu-toggle"))
+            p.locator("#q").fill("ppd-fixture-no-result")
+            expect(p.locator("#count")).to_contain_text("0")
+            p.locator("#q").fill("")
+            expect(p.locator("#cards article")).to_have_count(len(ids))
+            p.close()
+        for path,name in [("artistes/"+ids[0]+"/","fiche artiste"),("confidentialite/","confidentialité"),("analytics/","administration connexion")]:
+            p=new_page(browser,390);p.goto(base+path,wait_until="networkidle")
+            reflow(p,name);axe(p,name)
+            if path=="analytics/":
+                p.locator("#email").fill("fixture@example.invalid");p.locator("#password").fill("synthetic-not-a-password")
+                p.locator("#loginForm button").click();expect(p.locator("#mfaCode")).to_be_visible()
+                focused(p,"#mfaCode");axe(p,"administration MFA simulée")
+                p.locator("#mfaCode").fill("123456");p.locator("#mfaForm button").click()
+                expect(p.locator("#dash")).to_be_visible();focused(p,"#dash h1")
+                reflow(p,"administration tableau de bord");axe(p,"administration tableau de bord simulé")
+            p.close()
+        # Validate all seasonal palettes, not just the current Christmas theme.
+        p=new_page(browser,390);p.goto(base,wait_until="networkidle")
+        palettes=["default","christmas","new-year","halloween","music-day","summer","route-hiver","route-ete","binic","kouign","pies","very-rock-trip","trans"]
+        def lum(rgb):
+            vals=[int(x)/255 for x in __import__("re").findall(r"\d+",rgb)[:3]]
+            return sum(c*w for c,w in zip([v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in vals],[.2126,.7152,.0722]))
+        for palette in palettes:
+            colors=p.evaluate("(theme)=>{document.documentElement.dataset.ppdTheme=theme;return [getComputedStyle(document.querySelector('#count')).color,getComputedStyle(document.body).backgroundColor]}",palette)
+            a,b=sorted(map(lum,colors));assert (b+.05)/(a+.05)>=4.5, "Palette contrast "+palette
+        print("PPD_A11Y palettes",len(palettes),"count contrast checks passed")
+        p.close();browser.close()
+finally:
+    server.shutdown()
+    Path("monitoring").mkdir(exist_ok=True)
+    Path("monitoring/accessibility.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+            out.write("\n## Contrôles d'accessibilité automatisés\n| Vue | Règles réussies | Violations | À vérifier manuellement |\n|---|---:|---:|---:|\n")
+            for r in results: out.write(f"| {r['view']} | {r['passes']} | {len(r['violations'])} | {len(r['manual_review'])} |\n")
+if any(r["violations"] for r in results):sys.exit(1)

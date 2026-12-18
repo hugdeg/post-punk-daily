@@ -57,7 +57,7 @@ function staticCard(b,individual){
   const content=body(b).split(/\*([^*\n]+)\*/g).map((v,i)=>i%2?'<strong>'+esc(v)+'</strong>':esc(v)).join('');
   const pic=image?'<div class="cover has-photo"><img class="artist-photo" src="'+esc(image)+'" alt="'+esc((photo.kind==='album'?'Pochette officielle : ':'Photo de presse : ')+b.name)+'" loading="eager" decoding="async" referrerpolicy="no-referrer"></div>':'<div class="cover">'+name+'</div>';
   const credit=photo?.credit&&https(photo.source)?'<a class="photo-credit" href="'+esc(https(photo.source))+'" target="_blank" rel="noopener noreferrer">'+esc(photo.credit)+'</a>':'';
-  return '<article id="'+esc(b.id)+'">'+pic+credit+'<section><div class="eyebrow muted">'+esc(String(b.date).split('-').reverse().join('/'))+'</div><h2>'+title+'</h2><div class="tags">'+esc(genres(b).join(' / '))+'</div><p class="muted">'+esc([b.city,b.country].filter(Boolean).join(' · '))+'</p><p class="editorial" style="white-space:pre-wrap">'+content+'</p></section></article>';
+  return '<article id="'+esc(b.id)+'" aria-labelledby="title-'+esc(b.id)+'">'+pic+credit+'<section><div class="eyebrow muted">'+esc(String(b.date).split('-').reverse().join('/'))+'</div><h3 id="title-'+esc(b.id)+'">'+title+'</h3><div class="tags">'+esc(genres(b).join(' / '))+'</div><p class="muted">'+esc([b.city,b.country].filter(Boolean).join(' · '))+'</p><p class="editorial" style="white-space:pre-wrap">'+content+'</p></section></article>';
 }
 const website={'@type':'WebSite','@id':base+'#website',url:base,name:'Post-Punk Daily',inLanguage:'fr'};
 function group(b){

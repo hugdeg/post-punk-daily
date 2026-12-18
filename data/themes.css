@@ -31,3 +31,5 @@ html[data-ppd-theme]:not([data-ppd-theme="default"]) header::after{content:"";po
  html[data-ppd-theme]:not([data-ppd-theme="default"]) header::before{mask-image:linear-gradient(90deg,transparent 30%,#000 100%)}
  #ppd-theme-caption{font-size:10px;max-width:80%}
 }
+
+@media(forced-colors:active){html[data-ppd-theme] header::before,html[data-ppd-theme] header::after{display:none}}
