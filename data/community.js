@@ -9,7 +9,7 @@ const votes=new Map(),drafts=new Map(),results=new Map(),comments=new Map(),sent
 const params=new URLSearchParams(location.search),originSource=params.get("utm_source");const knownSources=["whatsapp","facebook","x","partage","copie"];
 if(knownSources.includes(originSource))source=originSource;else if(document.referrer&&!document.referrer.startsWith(location.origin))source="external";
 if(consent==="yes"){source=knownSources.includes(originSource)?originSource:storage("session","ppd-audience-source")||source;storage("session","ppd-audience-source",source)}
-async function call(body){const r=await fetch(endpoint,{method:body?"POST":"GET",headers:{apikey:apiKey,...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
+async function call(body){const r=await fetch(endpoint,{method:body?"POST":"GET",headers:{apikey:apiKey,...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok){const error=Error("HTTP "+r.status);error.status=r.status;throw error;}return r.json()}
 function updateData(x){if(Array.isArray(x.results)){results.clear();for(const row of x.results)results.set(row.artist_id,row)}if(Array.isArray(x.comments)){comments.clear();for(const c of x.comments){if(!comments.has(c.artist_id))comments.set(c.artist_id,[]);comments.get(c.artist_id).push(c.comment)}}}
 function node(tag,text="",cls=""){const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el}
 const labels={like:"J’aime",mixed:"Mitigé",dislike:"Pas mon style"};
@@ -43,7 +43,7 @@ async function submit(id,rating,details,remove=false){
   if(remove){updateData(await call({action:"delete",artist:id,token:voteToken}));votes.delete(id);drafts.delete(id);openDetails.delete(id)}
   else{const record={rating,already_known:!!details.already_known,comment:String(details.comment||"").trim()};updateData(await call({action:"vote",artist:id,token:voteToken,rating:record.rating,known:record.already_known,comment:record.comment}));votes.set(id,record)}
   messages.delete(id);return true;
- }catch{messages.set(id,"Impossible d’enregistrer. Réessaie.");return false}
+ }catch(error){messages.set(id,error.status===429?"Trop de tentatives. Réessaie plus tard.":"Impossible d’enregistrer. Réessaie.");return false}
  finally{pending.delete(id);refresh()}
 }
 function attach(b,article){
@@ -89,7 +89,7 @@ function track(kind,artist="",target=""){
  if(!sessionToken){sessionToken=storage("session","ppd-audience-session");if(!valid(sessionToken)){sessionToken=random();storage("session","ppd-audience-session",sessionToken)}}
  const key=kind+"|"+artist+"|"+target;if(sent.has(key))return;sent.add(key);
  const device=innerWidth<=760?"mobile":innerWidth<=1024?"tablet":"desktop";
- call({action:"event",token:sessionToken,kind,artist,target,source,device}).catch(()=>sent.delete(key));
+ call({action:"event",token:sessionToken,kind,artist,target,source,device}).catch(error=>{if(error.status!==429)sent.delete(key)});
 }
 let observer;
 function observe(){if(consent!=="yes")return;track("page",document.body.dataset.artist||"",document.body.dataset.artist?"artist":"journal");

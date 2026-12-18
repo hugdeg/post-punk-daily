@@ -9,3 +9,18 @@ const privateRead=await fetch(endpoint,{method:"POST",headers:{apikey:key,"Conte
 if(!privateRead.ok)throw Error("Private endpoint "+privateRead.status);
 const mine=await privateRead.json();if(!Array.isArray(mine.votes)||mine.votes.length)throw Error("Unexpected user-specific response");
 console.log("Community summary and private token scoping OK");
+
+const headers={apikey:key,"Content-Type":"application/json",Origin:"https://hugdeg.github.io"};
+const token=randomBytes(32).toString("hex");
+async function reject(body,expected,extra={}){
+  const res=await fetch(endpoint,{method:"POST",headers:{...headers,...extra},body:typeof body==="string"?body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
+  if(res.status!==expected)throw Error("Expected "+expected+", received "+res.status);
+}
+await reject({action:"vote",artist:"schonwald",token,rating:"invalid",known:false,comment:""},400);
+await reject({action:"event",token,kind:"page",artist:"schonwald",target:"journal",source:"direct",device:"desktop"},400);
+await reject({action:"event",token,kind:"platform",artist:"schonwald",target:"unrecognised",source:"direct",device:"desktop"},400);
+await reject({action:"mine",token:"invalid"},400);
+await reject({action:"mine",token},415,{"Content-Type":"text/plain"});
+await reject("x".repeat(4097),413);
+await reject({action:"mine",token},403,{Origin:"https://invalid.example"});
+console.log("Invalid vote, event, token, body, origin rejected; no test votes or events written.");
