@@ -98,15 +98,17 @@ jobs:
           node scripts/check_themes.mjs
           node scripts/check_community.mjs
           node scripts/check_analytics.mjs
+      - name: Install browser verification dependencies
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Verify CSP in browser before publishing
+        run: python3 scripts/check_csp.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
       - uses: actions/deploy-pages@v4
         id: deploy
-      - name: Install browser verification dependencies
-        run: |
-          python3 -m pip install playwright
-          python3 -m playwright install --with-deps chromium
       - name: Verify published photos
         continue-on-error: true
         env:
