@@ -95,6 +95,7 @@ jobs:
           node scripts/check_photo_rights.mjs
           python3 scripts/prepare_photos.py
           node scripts/generate_artist_pages.mjs
+          python3 scripts/check_seo.py
       - name: Verify community API
         run: |
           node scripts/check_themes.mjs
@@ -111,6 +112,8 @@ jobs:
           path: public
       - uses: actions/deploy-pages@v4
         id: deploy
+      - name: Verify published SEO
+        run: python3 scripts/check_seo.py --live
       - name: Verify published photos
         continue-on-error: true
         env:
