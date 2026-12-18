@@ -43,6 +43,8 @@ try:
             page.locator("#ppd-audience-no").click()
             assert not event_requests, "Audience collected after refusal"
             gate=page.locator(".ppd-media-control").first
+            assert page.locator(".ppd-media-note").count()==0, "Verbose media warning returned"
+            assert page.locator(".ppd-media-policy").first.get_attribute("href")=="confidentialite/#lecteurs", "Missing accessible media privacy information"
             gate.click(); page.wait_for_selector("#cards iframe")
             page.wait_for_timeout(300)
             assert page.locator("#cards iframe").count()==1 and provider_requests, "Player did not activate"

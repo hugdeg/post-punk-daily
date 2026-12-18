@@ -44,7 +44,7 @@ main{max-width:1440px;padding-inline:clamp(16px,3vw,40px)}
 body[data-artist] #navigation-panel,body[data-artist] #menu-toggle{display:none!important}
 body[data-artist] #cards{grid-template-columns:minmax(0,1fr);max-width:680px;margin-inline:auto}
 body[data-artist] .artist-return{display:inline-flex;margin:18px 0;color:var(--ink)}
-.ppd-media-gate{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:7px}.ppd-media-gate iframe{flex:1 0 100%;width:100%;border:0}.ppd-media-note{flex:1 0 100%;font-size:.77rem;line-height:1.45;margin:0}.ppd-media-note a{font:inherit;padding:0;border:0;background:transparent;text-decoration:underline;color:inherit}.ppd-media-control,.ppd-media-direct{font-size:.78rem!important;padding:6px 9px!important}.ppd-media-gate [hidden]{display:none!important}.ppd-media-gate iframe.audio{height:42px}.ppd-media-gate iframe.video{aspect-ratio:16/9;height:auto}
+.ppd-media-gate{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:7px}.ppd-media-gate iframe{flex:1 0 100%;width:100%;border:0}.ppd-media-policy.action{display:inline-flex;align-items:center;font-size:.72rem;min-height:44px;padding:4px 2px;border:0;background:transparent;color:#b9b5ad;text-decoration:underline;white-space:normal}.ppd-media-control{background:#292929;border:1px solid #777;border-radius:4px;color:var(--ink);cursor:pointer}.ppd-media-control,.ppd-media-direct{font-size:.78rem!important;padding:6px 9px!important}.ppd-media-gate [hidden]{display:none!important}.ppd-media-gate iframe.audio{height:42px}.ppd-media-gate iframe.video{aspect-ratio:16/9;height:auto}
 
 /* Accessibility: unchanged visual hierarchy, visible focus, contrast and reflow. */
 .skip-link{position:absolute;top:8px;left:8px;z-index:20;padding:12px 16px;background:#f2eee5;color:#141414;font-weight:800;border-radius:4px;transform:translateY(-200%)}
@@ -128,17 +128,17 @@ function player(b,bc){
  const provider=audio?"Bandcamp":"YouTube",key=b.id+":"+provider;
  const platform=el("span","","provider "+(audio?"bc":"yt"));platform.innerHTML=iconMarkup(audio?"bc":"yt");platform.append(document.createTextNode(provider));heading.append(platform);
  row.remove();
- const gate=el("div","","ppd-media-gate"),control=el("button","","ppd-media-control"),notice=el("p","","muted ppd-media-note");
- control.type="button";const policy=link("Confidentialité "+provider,audio?"https://bandcamp.com/privacy":"https://policies.google.com/privacy?hl=fr","ppd-media-policy");
- notice.append(document.createTextNode("Le lecteur externe peut transmettre des données et utiliser des traceurs pour son fonctionnement, sa mesure d’audience ou sa publicité. "),policy);
+ const gate=el("div","","ppd-media-gate"),control=el("button","","ppd-media-control");
+ control.type="button";const policy=link("Traceurs et confidentialité","confidentialite/#lecteurs","ppd-media-policy");
+ policy.setAttribute("aria-label","Traceurs et confidentialité du lecteur "+provider);
  const direct=link("Ouvrir sur "+provider,audio?(bc||b.bandcamp||embed):"https://www.youtube.com/watch?v="+video,"ppd-media-direct");
  const playerSlot=el("div","","ppd-player-slot");playerSlot.id="player-"+b.id;const mount=()=>{playerSlot.replaceChildren();const active=mediaChoices.has(key);
-  control.textContent=active?"Désactiver le lecteur":"Autoriser et afficher "+provider;
-  control.setAttribute("aria-expanded",String(active));control.setAttribute("aria-controls","player-"+b.id);control.setAttribute("aria-label",control.textContent+" — "+b.name);notice.hidden=active;
+  control.textContent=active?"Désactiver le lecteur":"▶ Autoriser et afficher";
+  control.setAttribute("aria-expanded",String(active));control.setAttribute("aria-controls","player-"+b.id);control.setAttribute("aria-label",(active?"Désactiver le lecteur":"Autoriser et afficher le lecteur "+provider+" (traceurs externes)")+" — "+b.name);
   if(active){const frame=el("iframe","","player-frame "+(audio?"audio":"video"));frame.title=provider+" : "+b.name;frame.loading="lazy";frame.allow="autoplay; encrypted-media; picture-in-picture";frame.allowFullscreen=true;frame.src=audio?embed:"https://www.youtube-nocookie.com/embed/"+video+"?playsinline=1";playerSlot.append(frame)}playerSlot.hidden=!active;
  };
  control.onclick=()=>{if(mediaChoices.has(key))mediaChoices.delete(key);else mediaChoices.add(key);mount()};
- gate.append(notice,control,direct,playerSlot);wrap.append(gate);mount();return wrap
+ gate.append(control,direct,policy,playerSlot);wrap.append(gate);mount();return wrap
 }
 const siteRoot="https://hugdeg.github.io/post-punk-daily/";
 function artistUrl(b,source=""){const u=new URL("artistes/"+encodeURIComponent(b.id)+"/",siteRoot);if(source){u.searchParams.set("utm_source",source);u.searchParams.set("utm_medium","social");u.searchParams.set("utm_campaign","decouvertes")}return u.href}
