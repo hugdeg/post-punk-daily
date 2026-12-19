@@ -71,6 +71,8 @@ try:
         for width in (320,390,1280):
             p=new_page(browser,width)
             p.goto(base,wait_until="networkidle")
+            expect(p.locator("#ppd-deezer-playlist")).to_be_visible()
+            expect(p.locator("#ppd-deezer-playlist")).to_have_attribute("href","https://www.deezer.com/playlist/16120901463")
             expect(p.locator("#ppd-whatsapp-channel")).to_be_visible()
             expect(p.locator("#ppd-whatsapp-channel")).to_have_attribute("href","https://whatsapp.com/channel/0029Vb9dXuVFCCoLiP47dX1d")
             expect(p.locator("#ppd-whatsapp-channel")).to_have_attribute("rel","noopener noreferrer")
