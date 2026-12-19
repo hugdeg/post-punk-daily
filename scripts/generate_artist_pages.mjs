@@ -38,7 +38,7 @@ const urlFor=b=>base+'artistes/'+b.id+'/';
 const photoFor=b=>b.photo||photos[b.id];
 function https(v){if(!v)return '';try{let u=new URL(v,base);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}}
 const imageFor=b=>https(photoFor(b)?.url);
-const credit=b=>{const nick=typeof b.suggestedBy==='string'?b.suggestedBy.trim():'';return nick.length>=2&&nick.length<=32&&/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(nick)&&/\p{L}/u.test(nick)?'Proposé par : '+nick:''};
+const visitorCredit=b=>{const nick=typeof b.suggestedBy==='string'?b.suggestedBy.trim():'';return nick.length>=2&&nick.length<=32&&/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(nick)&&/\p{L}/u.test(nick)?'Proposé par : '+nick:''};
 const origin=b=>[b.city,b.country].filter(Boolean).join(', ');
 const genres=b=>Array.isArray(b.genres)?b.genres:[];
 const description=b=>{
@@ -57,7 +57,7 @@ function jsonld(graph){return '<script type="application/ld+json">'+JSON.stringi
 function staticCard(b,individual){
   const photo=photoFor(b),image=imageFor(b),name=esc(b.name);
   const title=individual?name:'<a class="artist-title-link" href="'+esc(urlFor(b))+'">'+name+'</a>';
-  const content=(body(b)+(credit(b)?'\n\n'+credit(b):'')).split(/\*([^*\n]+)\*/g).map((v,i)=>i%2?'<strong>'+esc(v)+'</strong>':esc(v)).join('');
+  const content=(body(b)+(visitorCredit(b)?'\n\n'+visitorCredit(b):'')).split(/\*([^*\n]+)\*/g).map((v,i)=>i%2?'<strong>'+esc(v)+'</strong>':esc(v)).join('');
   const pic=image?'<div class="cover has-photo"><img class="artist-photo" src="'+esc(image)+'" alt="'+esc((photo.kind==='album'?'Pochette officielle : ':'Photo de presse : ')+b.name)+'" loading="eager" decoding="async" referrerpolicy="no-referrer"></div>':'<div class="cover">'+name+'</div>';
   const credit=photo?.credit&&https(photo.source)?'<a class="photo-credit" href="'+esc(https(photo.source))+'" target="_blank" rel="noopener noreferrer">'+esc(photo.credit)+'</a>':'';
   return '<article id="'+esc(b.id)+'" aria-labelledby="title-'+esc(b.id)+'">'+pic+credit+'<section><div class="eyebrow muted">'+esc(String(b.date).split('-').reverse().join('/'))+'</div><h3 id="title-'+esc(b.id)+'">'+title+'</h3><div class="tags">'+esc(genres(b).join(' / '))+'</div><p class="muted">'+(flagEmoji(b.country)?'<span class="country-flag" aria-hidden="true">'+flagEmoji(b.country)+'</span>':'')+esc([b.city,b.country].filter(Boolean).join(' · '))+'</p><p class="editorial" style="white-space:pre-wrap">'+content+'</p></section></article>';
