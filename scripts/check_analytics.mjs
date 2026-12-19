@@ -6,7 +6,7 @@ const meta=JSON.parse(readFileSync("public/data/artists-meta.json","utf8"));
 if(!meta.length||meta.some(x=>!x.id||!x.name||!Array.isArray(x.genres)))throw Error("Artist filter metadata missing");
 const endpoint="https://gyyhspebogiqwberxnid.supabase.co/functions/v1/ppd-analytics-admin";
 const key="sb_publishable_Zza517tGyNv0vLfckKew8A_oDjgFvum";
-for(const body of [{action:"report",from:"2026-12-01",to:"2026-12-18",artists:null},{action:"comments",status:"all"},{action:"moderate",id:"00000000-0000-0000-0000-000000000000",updated_at:"2026-12-18T00:00:00Z",status:"approved"}]){
+for(const body of [{action:"report",from:"2026-12-01",to:"2026-12-18",artists:null},{action:"comments",status:"all"},{action:"suggestions"},{action:"suggestion-decision",id:"00000000-0000-4000-8000-000000000001",decision:"refused",checked_at:null},{action:"moderate",id:"00000000-0000-0000-0000-000000000000",updated_at:"2026-12-18T00:00:00Z",status:"approved"}]){
 const r=await fetch(endpoint,{method:"POST",headers:{apikey:key,"Content-Type":"application/json",Origin:"https://post-punk-daily.deghorain.com"},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
 if(r.headers.get("access-control-allow-origin")!=="https://post-punk-daily.deghorain.com")throw Error("Incorrect analytics CORS origin");
 if(r.status!==401&&r.status!==403)throw Error("Admin API failed closed test: "+r.status+" action "+body.action);
@@ -27,6 +27,8 @@ const mockFetch=async (url,options)=>{
  if(url.endsWith("/auth/v1/user"))return options.headers.Authorization==="Bearer "+one||options.headers.Authorization==="Bearer "+two?Response.json({id:uid,email:fixtureEmail,email_confirmed_at:"2026-12-18T00:00:00Z",factors:[{id:uid,status:"verified",factor_type:"totp",friendly_name:"Fixture"}]}):new Response("",{status:401});
  if(url.includes("/rest/v1/ppd_admins?"))return Response.json([{email:fixtureEmail}]);
  if(url.includes("/rest/v1/rpc/ppd_admin_report")){privateReads++;return Response.json({totals:{sessions:0}})}
+ if(url.includes("/rest/v1/ppd_suggestions?")){privateReads++;return Response.json([])}
+ if(url.includes("/rest/v1/rpc/ppd_decide_suggestion")){privateReads++;return Response.json(true)}
  throw new Error("Unexpected request");
 };
 vm.runInNewContext(edge,{Deno,fetch:mockFetch,Response,URLSearchParams,TextDecoder,Uint8Array,atob,console,Date});
@@ -34,11 +36,15 @@ const mockCall=(jwt,action)=>handler(new Request("https://mock.invalid",{method:
 assert.equal((await mockCall(one,"report")).status,403);
 assert.equal((await mockCall(one,"comments")).status,403);
 assert.equal((await mockCall(one,"moderate")).status,403);
+assert.equal((await mockCall(one,"suggestions")).status,403);
+assert.equal((await mockCall(one,"suggestion-decision")).status,403);
 assert.equal((await mockCall(bad,"report")).status,401);
 assert.equal(privateReads,0);
 const first=await (await mockCall(one,"auth-status")).json();assert.equal(first.aal2,false);assert.equal(first.factors.length,1);
 assert.equal((await mockCall(two,"report")).status,200);assert.equal(privateReads,1);
 assert.equal((await (await mockCall(two,"auth-status")).json()).aal2,true);
+assert.equal((await mockCall(two,"suggestions")).status,200);assert.equal(privateReads,2);
+assert.equal((await mockCall(two,"suggestion-decision")).status,400);assert.equal(privateReads,2);
 console.log("MFA server gate: password-only and unverified tokens denied; verified AAL2 fixture allowed.");
 
 // Admin's audience opt-out is applied only after the private report succeeds.
@@ -48,7 +54,7 @@ assert.ok(openDashboardSource,"Missing authenticated dashboard entry point");
 async function exerciseOptOut(round,reportFails){
  const writes=[];
  const el={hidden:false,textContent:"",querySelector:()=>({setAttribute(){},focus(){}})};
- const ctx={authRound:2,loadReport:async()=>{if(reportFails)throw Error("denied")},clearMfa(){},loadComments:async()=>{},$:()=>el,localStorage:{setItem:(k,v)=>writes.push([k,JSON.parse(v)])},Date};
+ const ctx={authRound:2,loadReport:async()=>{if(reportFails)throw Error("denied")},clearMfa(){},loadComments:async()=>{},loadSuggestions:async()=>{},$:()=>el,localStorage:{setItem:(k,v)=>writes.push([k,JSON.parse(v)])},Date};
  const result=vm.runInNewContext(openDashboardSource+"\nopenDashboard("+round+")",ctx);
  if(reportFails&&round===2)await assert.rejects(result,/denied/);else await result;
  return writes;

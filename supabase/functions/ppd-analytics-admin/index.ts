@@ -36,6 +36,15 @@ Deno.serve(async req=>{
   if(!b||typeof b!=="object")return reply({error:"invalid"},400);
   if(b.action==="auth-status")return reply(identity);
   if(!identity.aal2)return reply({error:"Double authentification requise.",code:"mfa_required"},403);
+  if(b.action==="suggestions"){
+   const q=new URLSearchParams({select:"id,artist_name,artist_url,nickname,created_at,state,checked_at,review,decision_at,published_at",or:"(state.in.(pending,reserved,sent,received,researching,awaiting_validation,failed,uncertain),and(state.eq.accepted,published_at.is.null))",order:"created_at.asc",limit:"200"});
+   return reply({suggestions:await db("ppd_suggestions?"+q)})
+  }
+  if(b.action==="suggestion-decision"){
+   if(typeof b.id!=="string"||! /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(b.id)||!["accepted","refused"].includes(b.decision)||!(b.checked_at===null||typeof b.checked_at==="string"&&b.checked_at.length<=50&&Number.isFinite(Date.parse(b.checked_at))))return reply({error:"invalid"},400);
+   const ok=await db("rpc/ppd_decide_suggestion","POST",{p_id:b.id,p_checked_at:b.checked_at,p_decision:b.decision});
+   return ok===true?reply({ok:true}):reply({error:"La fiche a changé ou n'est pas prête. Actualisez la file."},409)
+  }
   if(b.action==="report"){
    if(!isDate(b.from)||!isDate(b.to)||b.from>b.to||Date.parse(b.to)-Date.parse(b.from)>365*86400000||!(b.artists===null||Array.isArray(b.artists)&&b.artists.length<=500&&b.artists.every(validId)))return reply({error:"Filtres invalides."},400);
    const report=await db("rpc/ppd_admin_report","POST",{p_from:b.from,p_to:b.to,p_artists:b.artists});return reply(report)

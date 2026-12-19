@@ -38,6 +38,7 @@ function validate(bands,registry,albums,concerts){
  req(registry?.version===1&&registry.artists&&typeof registry.artists==='object','registry','invalid format');
  for(const b of bands){
    const who=b.id||b.name||'artist';
+   if(b.suggestedBy!==undefined)req(typeof b.suggestedBy==='string'&&b.suggestedBy.length>=2&&b.suggestedBy.length<=32&&/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(b.suggestedBy)&&/\p{L}/u.test(b.suggestedBy),who,'invalid visitor nickname');
    req(typeof b.id==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(b.id)&&!ids.has(b.id),who,'invalid/duplicate artist ID');ids.add(b.id);
    req(goodText(b.name)&&goodText(b.city)&&goodText(b.country),who,'name, city and country required (unknown must be explicit, not guessed)');
    const key=[b.name,b.city,b.country].map(norm).join('|');req(!geoNames.has(key),who,'duplicate normalized identity');geoNames.add(key);

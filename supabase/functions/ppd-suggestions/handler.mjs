@@ -12,9 +12,11 @@ const headers={
 const response=(status,body)=>new Response(status===204?null:JSON.stringify(body),{status,headers:{...headers,...(status===429?{'Retry-After':'60'}:{})}});
 
 export function validate(body){
-  if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['name','url','website'].includes(k)))return null;
-  if(typeof body.name!=='string'||typeof body.url!=='string'||typeof body.website!=='string')return null;
+  if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['name','url','nickname','website'].includes(k)))return null;
+  if(typeof body.name!=='string'||typeof body.url!=='string'||typeof body.website!=='string'||typeof body.nickname!=='string')return null;
   if(body.website!=='')return {trap:true};
+  const nickname=body.nickname.normalize('NFC').trim().replace(/ +/g,' ');
+  if(nickname.length<2||nickname.length>32||! /^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(nickname)||! /\p{L}/u.test(nickname))return null;
   const name=body.name.normalize('NFC').trim().replace(/ +/g,' ');
   if(name.length<1||name.length>120||/[\p{Cc}\p{Cf}<>]/u.test(name)||!/[\p{L}\p{N}]/u.test(name))return null;
   let url=body.url.trim();
@@ -27,7 +29,7 @@ export function validate(body){
       u.hash=''; url=u.href;if(url.length>512)return null;
     }catch{return null;}
   }
-  return {name,url:url||null};
+  return {name,url:url||null,nickname};
 }
 async function boundedJSON(req){
   if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||''))return {status:415};
