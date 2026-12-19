@@ -71,6 +71,9 @@ try:
         for width in (320,390,1280):
             p=new_page(browser,width)
             p.goto(base,wait_until="networkidle")
+            expect(p.locator("#ppd-whatsapp-channel")).to_be_visible()
+            expect(p.locator("#ppd-whatsapp-channel")).to_have_attribute("href","https://whatsapp.com/channel/0029Vb9dXuVFCCoLiP47dX1d")
+            expect(p.locator("#ppd-whatsapp-channel")).to_have_attribute("rel","noopener noreferrer")
             expect(p.locator(".ppd-reaction").first).to_be_visible()
             reflow(p,f"journal {width}")
             p.keyboard.press("Tab");focused(p,".skip-link")
@@ -144,6 +147,8 @@ try:
             p=new_page(browser,390);p.goto(base+path,wait_until="networkidle")
             reflow(p,name);axe(p,name)
             if path.startswith("artistes/"):
+                expect(p.locator("#ppd-whatsapp-channel")).to_be_visible()
+                expect(p.locator("#ppd-whatsapp-channel")).to_have_attribute("href","https://whatsapp.com/channel/0029Vb9dXuVFCCoLiP47dX1d")
                 expect(p.locator("#ppd-tour-open")).to_be_hidden()
                 p.locator(".ppd-home-link").click()
                 expect(p.locator("#cards article")).to_have_count(len(ids))
