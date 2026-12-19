@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-BASE="https://hugdeg.github.io/post-punk-daily/"
+BASE="https://post-punk-daily.deghorain.com/"
 UA="Mozilla/5.0 (compatible; PostPunkDaily-Monitor/1.0)"
 results=[]; links=defaultdict(set)
 def record(kind,name,status,detail="",url=None):

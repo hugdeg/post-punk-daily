@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
-const root = 'public', base = 'https://hugdeg.github.io/post-punk-daily/';
+const root = 'public', base = 'https://post-punk-daily.deghorain.com/';
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const readLiteral = (pattern, name) => {
   const match = html.match(pattern);

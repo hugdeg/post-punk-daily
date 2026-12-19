@@ -5,7 +5,7 @@ from urllib.parse import urlsplit, urlencode
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError, URLError
 
-ROOT="https://hugdeg.github.io/post-punk-daily/"
+ROOT="https://post-punk-daily.deghorain.com/"
 MAX_BYTES=2_000_000
 UA="PostPunkDaily/1.0 (public link and player verification)"
 def literal(page,name,default=None):

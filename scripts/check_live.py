@@ -2,7 +2,7 @@
 import json, os, re, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
-BASE="https://hugdeg.github.io/post-punk-daily/"
+BASE="https://post-punk-daily.deghorain.com/"
 API="https://gyyhspebogiqwberxnid.supabase.co/functions/v1/ppd-community"
 KEY="sb_publishable_Zza517tGyNv0vLfckKew8A_oDjgFvum" # public key, no secret
 UA="PostPunkDaily-Monitor/1.0"
@@ -51,7 +51,7 @@ probe("administration",BASE+"analytics/",html_with('id="loginForm"','id="mfaPane
 ids=probe("catalogue",BASE+"data/artists.json",manifest)
 if ids:
     probe("fiche récente",BASE+"artistes/"+ids[0]+"/",html_with('data-artist="'+ids[0]+'"',"og:image","Content-Security-Policy"))
-probe("API communauté",API,community,{"apikey":KEY,"Origin":"https://hugdeg.github.io"})
+probe("API communauté",API,community,{"apikey":KEY,"Origin":"https://post-punk-daily.deghorain.com"})
 probe("script communauté",BASE+"data/community.js",lambda b: True if b"PPDCommunity" in b else (_ for _ in ()).throw(ValueError("script missing")))
 report={"utc":datetime.now(timezone.utc).isoformat(),"kind":"availability","results":results}
 Path("monitoring").mkdir(exist_ok=True)

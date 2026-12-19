@@ -1,8 +1,8 @@
 // Post-Punk Daily: public aggregate reads and token-scoped writes.
 // All database access uses a server-only key. No raw IP or raw token is stored.
 // Network quotas use daily keyed digests, not analytics identifiers.
-const ORIGIN = "https://hugdeg.github.io";
-const MANIFEST = ORIGIN + "/post-punk-daily/data/artists.json";
+const ORIGIN = "https://post-punk-daily.deghorain.com";
+const MANIFEST = ORIGIN + "/data/artists.json";
 const BASE = Deno.env.get("SUPABASE_URL") ?? "";
 const KEY = (()=>{try{return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||""}catch{return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||""}})();
 const cors = {"Access-Control-Allow-Origin":ORIGIN,"Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"content-type,apikey,authorization","Vary":"Origin"};

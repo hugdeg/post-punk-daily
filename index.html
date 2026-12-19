@@ -192,7 +192,7 @@ function player(b,bc){
  mount();
  return wrap
 }
-const siteRoot="https://hugdeg.github.io/post-punk-daily/";
+const siteRoot="https://post-punk-daily.deghorain.com/";
 function artistUrl(b,source=""){const u=new URL("artistes/"+encodeURIComponent(b.id)+"/",siteRoot);if(source){u.searchParams.set("utm_source",source);u.searchParams.set("utm_medium","social");u.searchParams.set("utm_campaign","decouvertes")}return u.href}
 function shareEditorial(b,source){const body=editorial(b).replace(/https?:\/\/[^\s]+/g,"").trimEnd().replace(/\n[ \t]*(?:🎧|🎵|À écouter)[^\n]*[ \t]*$/u,"").trimEnd();return body+"\n\n🎧 Écouter et découvrir sur Post-Punk Daily :\n"+artistUrl(b,source)}
 function sharingRow(b,msg,url){

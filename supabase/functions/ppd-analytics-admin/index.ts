@@ -2,7 +2,7 @@
 const base=Deno.env.get("SUPABASE_URL")||"";
 function envKey(name,fallback){try{return JSON.parse(Deno.env.get(name)||"{}").default||Deno.env.get(fallback)||""}catch{return Deno.env.get(fallback)||""}}
 const key=envKey("SUPABASE_SECRET_KEYS","SUPABASE_SERVICE_ROLE_KEY"),pub=envKey("SUPABASE_PUBLISHABLE_KEYS","SUPABASE_ANON_KEY");
-const origin="https://hugdeg.github.io",headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Vary":"Origin","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Content-Type":"application/json"};
+const origin="https://post-punk-daily.deghorain.com",headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Vary":"Origin","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Content-Type":"application/json"};
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
 async function db(path,method="GET",body,prefer){const r=await fetch(base+"/rest/v1/"+path,{method,headers:{apikey:key,...(key.startsWith("eyJ")?{Authorization:"Bearer "+key}:{}),"Content-Type":"application/json",...(prefer?{Prefer:prefer}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error("database "+r.status);const t=await r.text();return t?JSON.parse(t):null}
 async function authenticate(req){

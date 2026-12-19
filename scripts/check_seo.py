@@ -3,7 +3,7 @@ import argparse, json, os, re, time, urllib.request, xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
-BASE = "https://hugdeg.github.io/post-punk-daily/"
+BASE = "https://post-punk-daily.deghorain.com/"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 class Page(HTMLParser):
     def __init__(self, html):
