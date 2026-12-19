@@ -1,0 +1,3 @@
+// No cache, no interception, no visitor data. Always display an alert for a push event.
+self.addEventListener("push",event=>event.waitUntil(self.registration.showNotification("Post-Punk Daily",{body:"Nouvelle alerte : ouvre l’administration des propositions.",icon:"../data/favicon.png",tag:"ppd-proposal",data:{path:"./#suggestions"}})));
+self.addEventListener("notificationclick",event=>{event.notification.close();event.waitUntil((async()=>{const url=new URL("./#suggestions",self.registration.scope).href;const windows=await clients.matchAll({type:"window",includeUncontrolled:true});for(const w of windows){if(new URL(w.url).pathname===new URL(url).pathname){await w.focus();await w.navigate(url);return}}await clients.openWindow(url)})())});

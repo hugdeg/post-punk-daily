@@ -1,4 +1,5 @@
 import {createHandler} from './handler.mjs';
+import {notifyPush} from './push.mjs';
 const INTAKE_ENABLED=false; // Reopen only after admin and notification acceptance tests.
 const BASE=Deno.env.get('SUPABASE_URL')||'';
 const KEY=(()=>{try{return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}').default||Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||''}catch{return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||''}})();
@@ -19,7 +20,17 @@ Deno.serve(createHandler(async(data:{name:string,url:string|null,nickname:string
   // Only short-lived keyed bucket digests are forwarded, never raw network values.
   const p_network='suggest:n:'+await digest('ppd:suggest:'+day+':'+net);
   const p_burst='suggest:m:'+await digest('ppd:suggest:'+day+':'+minute+':'+net);
-  const result=await fetch(BASE+'/rest/v1/rpc/ppd_submit_suggestion_v2',{method:'POST',headers:{apikey:KEY,...(KEY.startsWith('eyJ')?{Authorization:'Bearer '+KEY}:{}),'Content-Type':'application/json'},body:JSON.stringify({p_name:data.name,p_url:data.url,p_nickname:data.nickname,p_network,p_burst}),signal:AbortSignal.timeout(6000)});
+  const result=await fetch(BASE+'/rest/v1/rpc/ppd_submit_suggestion_v3',{method:'POST',headers:{apikey:KEY,...(KEY.startsWith('eyJ')?{Authorization:'Bearer '+KEY}:{}),'Content-Type':'application/json'},body:JSON.stringify({p_name:data.name,p_url:data.url,p_nickname:data.nickname,p_network,p_burst}),signal:AbortSignal.timeout(6000)});
   if(!result.ok)return 'unavailable';
-  return await result.json();
+  const state=await result.json();
+  if(state==='created'){
+    // A genuine new insertion only; duplicate submissions and honeypots never send alerts.
+    const db=async(path:string,method="GET",body?:unknown)=>{
+      const r=await fetch(BASE+'/rest/v1/'+path,{method,headers:{apikey:KEY,...(KEY.startsWith('eyJ')?{Authorization:'Bearer '+KEY}:{}),'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(5000)});
+      if(!r.ok)throw Error("db unavailable");const t=await r.text();return t?JSON.parse(t):null;
+    };
+    await notifyPush(db); // Accepted submission must stay recorded even if push delivery fails.
+    return 'accepted';
+  }
+  return state;
 }));

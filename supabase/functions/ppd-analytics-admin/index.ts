@@ -1,3 +1,4 @@
+import {ensurePushKey,permittedEndpoint,notifyPush} from './push.mjs';
 // Private Post-Punk Daily analytics. Auth is verified server-side for every request.
 const base=Deno.env.get("SUPABASE_URL")||"";
 function envKey(name,fallback){try{return JSON.parse(Deno.env.get(name)||"{}").default||Deno.env.get(fallback)||""}catch{return Deno.env.get(fallback)||""}}
@@ -36,6 +37,19 @@ Deno.serve(async req=>{
   if(!b||typeof b!=="object")return reply({error:"invalid"},400);
   if(b.action==="auth-status")return reply(identity);
   if(!identity.aal2)return reply({error:"Double authentification requise.",code:"mfa_required"},403);
+  if(b.action==="push-key")return reply({public_key:await ensurePushKey(db)});
+  if(b.action==="push-subscribe"){
+   const endpoint=permittedEndpoint(b.endpoint);if(!endpoint)return reply({error:"Adresse de notification invalide."},400);
+   await ensurePushKey(db);await db("ppd_admin_push?id=eq.1","PATCH",{endpoint,last_result:null,last_attempt_at:null,vapid_token:null,token_origin:null,token_expires:null});
+   return reply({ok:true});
+  }
+  if(b.action==="push-unsubscribe"){
+   const endpoint=permittedEndpoint(b.endpoint);if(!endpoint)return reply({error:"Adresse invalide."},400);
+   const q=new URLSearchParams({id:"eq.1",endpoint:"eq."+endpoint});
+   await db("ppd_admin_push?"+q,"PATCH",{endpoint:null,vapid_token:null,token_origin:null,token_expires:null,last_result:null,last_attempt_at:null});
+   return reply({ok:true});
+  }
+  if(b.action==="push-test"){const endpoint=permittedEndpoint(b.endpoint);if(!endpoint)return reply({error:"Adresse invalide."},400);const rows=await db("ppd_admin_push?id=eq.1&select=endpoint");if(rows?.[0]?.endpoint!==endpoint)return reply({result:"not_registered"});const result=await notifyPush(db);return reply({result})}
   if(b.action==="suggestions"){
    const select="id,artist_name,artist_url,nickname,created_at,state,checked_at,review,decision_at,published_at";
    const scheduled=new URLSearchParams({select,state:"eq.accepted",published_at:"is.null",decision_at:"not.is.null",order:"decision_at.asc,id.asc",limit:"201"});

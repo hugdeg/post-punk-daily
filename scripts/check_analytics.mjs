@@ -16,7 +16,8 @@ console.log("Analytics HTML, metadata and private API access checks passed.");
 // Exercise the exact server source with synthetic Auth responses, without touching live data.
 import vm from "node:vm";
 import assert from "node:assert/strict";
-const edge=readFileSync("supabase/functions/ppd-analytics-admin/index.ts","utf8");
+import {ensurePushKey,permittedEndpoint,notifyPush,signVapid} from "../supabase/functions/ppd-analytics-admin/push.mjs";
+const edge=readFileSync("supabase/functions/ppd-analytics-admin/index.ts","utf8").replace(/^import[^\n]+push\.mjs[^\n]*\n/,"");
 const uid="00000000-0000-4000-8000-000000000001",fixtureEmail="admin@example.invalid";
 const makeToken=claims=>["e30",Buffer.from(JSON.stringify(claims)).toString("base64url"),"fixture-signature"].join(".");
 const claimBase={sub:uid,role:"authenticated",is_anonymous:false};
@@ -39,12 +40,14 @@ const mockFetch=async (url,options)=>{
  if(url.includes("/rest/v1/rpc/ppd_decide_suggestion")){privateReads++;return Response.json(true)}
  throw new Error("Unexpected request");
 };
-vm.runInNewContext(edge,{Deno,fetch:mockFetch,Response,URLSearchParams,TextDecoder,Uint8Array,atob,console,Date});
+vm.runInNewContext(edge,{ensurePushKey,permittedEndpoint,notifyPush,Deno,fetch:mockFetch,Response,URLSearchParams,TextDecoder,Uint8Array,atob,console,Date});
 const mockCall=(jwt,action)=>handler(new Request("https://mock.invalid",{method:"POST",headers:{authorization:"Bearer "+jwt,"content-type":"application/json"},body:JSON.stringify({action,from:"2026-12-01",to:"2026-12-18",artists:null})}));
 assert.equal((await mockCall(one,"report")).status,403);
 assert.equal((await mockCall(one,"comments")).status,403);
 assert.equal((await mockCall(one,"moderate")).status,403);
 assert.equal((await mockCall(one,"suggestions")).status,403);
+assert.equal((await mockCall(one,"push-key")).status,403);
+assert.equal((await mockCall(one,"push-test")).status,403);
 assert.equal((await mockCall(one,"suggestion-decision")).status,403);
 assert.equal((await mockCall(bad,"report")).status,401);
 assert.equal(privateReads,0);
@@ -76,3 +79,22 @@ assert.equal(exclusion[0][0],"ppd-audience");
 assert.equal(exclusion[0][1].value,"no");
 assert.equal(exclusion[0][1].version,3);
 console.log("Authenticated admin audience opt-out: successful report only; local preference; no visitor identifier.");
+
+// Verify exact protocol signature and endpoint boundary, no live push.
+assert.equal(permittedEndpoint("https://evil.example/verylongtoken"),null);
+assert.equal(permittedEndpoint("https://web.push.apple.com.evil.example/verylongtoken"),null);
+assert.equal(permittedEndpoint("https://web.push.apple.com:444/verylongtoken"),null);
+assert.equal(permittedEndpoint("https://web.push.apple.com/verylongtoken"),"https://web.push.apple.com/verylongtoken");
+const pushPair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+const pushRow={private_jwk:await crypto.subtle.exportKey("jwk",pushPair.privateKey),public_key:Buffer.from(await crypto.subtle.exportKey("raw",pushPair.publicKey)).toString("base64url"),endpoint:"https://web.push.apple.com/verylongtoken"};
+const signed=await signVapid(pushRow,"https://web.push.apple.com");
+const [head,payload,sig]=signed.token.split(".");
+assert.equal(JSON.parse(Buffer.from(payload,"base64url")).aud,"https://web.push.apple.com");
+assert.equal(await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},pushPair.publicKey,Buffer.from(sig,"base64url"),new TextEncoder().encode(head+"."+payload)),true);
+let lastWrite;
+const fakeDB=async(path,method,body)=>{if(method==="PATCH"){lastWrite=body;Object.assign(pushRow,body);return null}return [pushRow]};
+assert.equal(await notifyPush(fakeDB,async(url,opt)=>{assert.equal(url,pushRow.endpoint);assert.equal(opt.redirect,"error");assert.equal(opt.body,undefined);assert.ok(opt.headers.Authorization.startsWith("vapid t="));return {ok:true,status:201}}),"accepted");
+assert.equal(lastWrite.last_result,"accepted");
+assert.equal(await notifyPush(fakeDB,async()=>({ok:false,status:410})),"expired");
+assert.equal(pushRow.endpoint,null);
+console.log("Web Push: VAPID signature, destination validation, delivery and expired subscription verified synthetically.");

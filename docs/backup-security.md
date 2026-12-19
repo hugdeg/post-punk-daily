@@ -50,3 +50,8 @@ La sauvegarde applicative passe au format `ppd-data-backup-v3` avec une sixième
 ## Extension v4 — propositions visiteurs
 
 La septième table privée `ppd_suggestions` est incluse dans le snapshot v4. Tous les contrôles d'intégrité et de confidentialité antérieurs restent applicables. Les colonnes générées sont recalculées lors de l'insertion et comparées à la sauvegarde. La restauration synthétique des sept tables a réussi localement ; les copies v2 et v3 restent prises en charge. La file n'est jamais publiée ni exportée en dehors du stockage privé. Les quotas restent exclus.
+
+
+### Notifications Web Push (migration 20261219232038)
+
+Le format v4 reste inchangé : sept tables. Ne jamais exporter la table privée `ppd_admin_push`, ni les clés VAPID, jetons ou adresses de livraison dans les sauvegardes, rapports et journaux. Après restauration, la table reste vide et l'administrateur réactive les notifications sur son appareil. Le test de restauration vérifie l'absence de données et de droits publics.

@@ -48,6 +48,11 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
     const sql=readFileSync(resolve(dir,name),'utf8').replace(/^\s*create extension if not exists pg_cron;\s*$/im,'');
     await db.exec(sql);
   }
+  if((await db.query("SELECT to_regclass('public.ppd_admin_push') IS NOT NULL AS present")).rows[0].present){
+    assert.equal((await db.query('SELECT count(*)::text AS n FROM public.ppd_admin_push')).rows[0].n,'0');
+    const pushAccess=(await db.query("SELECT has_table_privilege('anon','public.ppd_admin_push','SELECT') AS anon,has_table_privilege('authenticated','public.ppd_admin_push','SELECT') AS auth")).rows[0];
+    assert.deepEqual(pushAccess,{anon:false,auth:false});
+  }
   const hasRegistry=(await db.query("SELECT to_regclass('public.ppd_registry_events') IS NOT NULL AS present")).rows[0].present;
   if(hasRegistry) tables.push('ppd_registry_events');
   const hasSuggestions=(await db.query("SELECT to_regclass('public.ppd_suggestions') IS NOT NULL AS present")).rows[0].present;

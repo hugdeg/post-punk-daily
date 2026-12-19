@@ -22,5 +22,14 @@ try{
  const row=(await db.query("SELECT state,decision_at IS NOT NULL AS decided,published_at IS NULL AS queued,nickname FROM public.ppd_suggestions WHERE id=$1",[id])).rows[0];
  assert.deepEqual(row,{state:'accepted',decided:true,queued:true,nickname:'PunkFan'});
  await assert.rejects(db.query("INSERT INTO public.ppd_suggestions(artist_name,nickname) VALUES ('Test 2','<script>')"));
+ await db.exec(readFileSync('supabase/migrations/20261219232038_ppd_admin_web_push.sql','utf8'));
+ const pushPriv=(await db.query("SELECT has_function_privilege('service_role','public.ppd_submit_suggestion_v3(text,text,text,text,text)','EXECUTE') AS intake,has_table_privilege('anon','public.ppd_admin_push','SELECT') AS anon,has_table_privilege('authenticated','public.ppd_admin_push','SELECT') AS auth,has_table_privilege('service_role','public.ppd_admin_push','SELECT') AS service")).rows[0];
+ assert.deepEqual(pushPriv,{intake:false,anon:false,auth:false,service:true});
+ await db.exec("GRANT EXECUTE ON FUNCTION public.ppd_submit_suggestion_v3(text,text,text,text,text) TO service_role; SET ROLE service_role");
+ const submit=async()=>(await db.query("SELECT public.ppd_submit_suggestion_v3('Synthetic unique test',null,'PunkFan','suggest:n:'||repeat('a',64),'suggest:m:'||repeat('b',64)) AS result")).rows[0].result;
+ assert.equal(await submit(),'created');
+ assert.equal(await submit(),'accepted');
+ await db.exec("RESET ROLE; REVOKE EXECUTE ON FUNCTION public.ppd_submit_suggestion_v3(text,text,text,text,text) FROM service_role");
+ console.log('Push: private credentials, closed intake, and one notification per distinct submission passed.');
  console.log('Admin: closed intake, role guards, stale approval, single decision, queue, nickname passed.');
 }finally{await db.close()}

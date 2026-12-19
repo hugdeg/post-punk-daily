@@ -74,4 +74,35 @@ function URLSafe(url){try{return new URL(url)}catch{return {host:""}}}
 $("refreshSuggestions").onclick=loadSuggestions;
 setInterval(()=>{if(!document.hidden&&token&&!$("dash").hidden)loadSuggestions()},30000);
 
+async function pushRegistration(){
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw Error("Sur iPhone, ouvre l’administration ajoutée à l’écran d’accueil.");
+ await navigator.serviceWorker.register("./push-sw.js",{scope:"./"});
+ return await navigator.serviceWorker.ready;
+}
+function decodePushKey(v){return Uint8Array.from(atob(v.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(v.length/4)*4,"=")),c=>c.charCodeAt(0))}
+async function pushAction(button,action){if(!token)return;const status=$("pushStatus");button.disabled=true;status.textContent="Traitement…";try{await action(status)}catch(e){status.textContent=e.message||"Opération indisponible."}finally{button.disabled=false}}
+$("pushEnable").onclick=()=>pushAction($("pushEnable"),async status=>{
+ if(!("Notification" in window)||!("PushManager" in window))throw Error("Sur iPhone, ajoute l’administration à l’écran d’accueil et ouvre-la depuis son icône.");
+ const permission=await Notification.requestPermission();
+ if(permission!=="granted")throw Error("Notifications non autorisées.");
+ const reg=await pushRegistration(),key=await api({action:"push-key"});
+ let sub=await reg.pushManager.getSubscription();
+ const desired=decodePushKey(key.public_key);
+ if(sub&&(!sub.options.applicationServerKey||new Uint8Array(sub.options.applicationServerKey).length!==desired.length||new Uint8Array(sub.options.applicationServerKey).some((n,i)=>n!==desired[i]))){await sub.unsubscribe();sub=null}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:desired});
+ await api({action:"push-subscribe",endpoint:sub.endpoint});
+ status.textContent="Appareil inscrit. Envoie un test pour vérifier sa réception.";
+});
+$("pushTest").onclick=()=>pushAction($("pushTest"),async status=>{
+ const reg=await pushRegistration(),sub=await reg.pushManager.getSubscription();
+ if(!sub)throw Error("Inscris d’abord cet appareil.");
+ const r=await api({action:"push-test",endpoint:sub.endpoint});
+ status.textContent=r.result==="accepted"?"Notification acceptée par le service. Vérifie sa réception sur l’appareil.":r.result==="expired"?"Inscription expirée : réactive les notifications.":r.result==="not_registered"?"Aucun appareil inscrit côté serveur.":"Échec d’envoi : le formulaire reste fermé.";
+});
+$("pushDisable").onclick=()=>pushAction($("pushDisable"),async status=>{
+ const reg=await pushRegistration(),sub=await reg.pushManager.getSubscription();
+ if(sub){await api({action:"push-unsubscribe",endpoint:sub.endpoint});await sub.unsubscribe()}
+ status.textContent="Notifications désactivées sur cet appareil.";
+});
+
 })();
