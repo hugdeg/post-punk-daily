@@ -42,13 +42,28 @@ try:
             assert not event_requests, "Audience collected before consent"
             page.locator("#ppd-audience-no").click()
             assert not event_requests, "Audience collected after refusal"
-            gate=page.locator(".ppd-media-control").first
-            assert page.locator(".ppd-media-note").count()==0, "Verbose media warning returned"
-            assert page.locator(".ppd-media-policy").first.get_attribute("href")=="confidentialite/#lecteurs", "Missing accessible media privacy information"
-            gate.click(); page.wait_for_selector("#cards iframe")
-            page.wait_for_timeout(300)
-            assert page.locator("#cards iframe").count()==1 and provider_requests, "Player did not activate"
-            gate.click(); assert page.locator("#cards iframe").count()==0, "Player not removed on withdrawal"
+            assert page.locator(".ppd-media-note,.ppd-media-policy,.ppd-media-direct,.ppd-media-control").count()==0, "Per-card warnings or opening links returned"
+            page.locator("#ppd-media-yes").click()
+            page.wait_for_selector("#cards iframe")
+            assert page.locator("#cards iframe").count()==expected, "Players not displayed together"
+            assert page.locator('.ppd-player-slot[data-selected="true"]').count()==1
+            if expected>1:
+                assert page.locator('.ppd-player-slot[data-selected="false"] iframe[inert]').count()==expected-1
+                current=page.locator('.ppd-player-slot[data-selected="true"] iframe').element_handle()
+                page.locator(".ppd-player-select:visible").first.click()
+                assert not current.evaluate("(el)=>el.isConnected"), "Previous player survived switching"
+                assert page.locator('.ppd-player-slot[data-selected="true"]').count()==1
+                assert page.locator('#cards iframe').count()==expected
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_selector("#cards iframe")
+            assert page.locator("#cards iframe").count()==expected, "Saved permission did not show players on load"
+            assert page.locator("#ppd-media-panel").is_hidden()
+            page.locator("#ppd-media-settings").click()
+            page.locator("#ppd-media-no").click()
+            assert page.locator("#cards iframe").count()==0, "Players not removed on withdrawal"
+            page.reload(wait_until="domcontentloaded")
+            page.wait_for_selector("#cards article")
+            assert page.locator("#cards iframe").count()==0, "Refusal not retained"
             assert not event_requests, "Audience collected despite refusal"
             assert page.locator(".ppd-community").count()==expected, "Voting controls missing"
             assert page.evaluate("window.__cspViolations")==[], page.evaluate("window.__cspViolations")
@@ -58,6 +73,29 @@ try:
             assert any("script-src" in s for s in page.evaluate("window.__cspViolations")), "CSP block not observed"
             print("PASS",url,expected,"cards, consent gate, voting controls; injected script blocked")
             page.close()
+        # Force the historical fallback map; Agatha/Bart then use YouTube while
+        # several other cards use Bandcamp. Exercise both switch directions.
+        page=browser.new_page(viewport={"width":390,"height":844})
+        page.route("https://**/*",mock)
+        page.route("**/data/players.json",lambda r:r.fulfill(status=200,content_type="application/json",body="{}"))
+        page.goto(base,wait_until="networkidle")
+        page.locator("#ppd-media-yes").click()
+        bc=page.locator('iframe[src*="bandcamp.com/EmbeddedPlayer"]').first
+        yt=page.locator('iframe[src*="youtube-nocookie.com/embed"]').first
+        assert bc.count() and yt.count(), "Mixed service fixtures missing"
+        if bc.locator("..").get_attribute("data-selected")!="true":
+            bc.locator("..").locator(".ppd-player-select").click()
+        old=bc.element_handle()
+        yt.locator("..").locator(".ppd-player-select").click()
+        assert not old.evaluate("(el)=>el.isConnected"), "Bandcamp not stopped when selecting YouTube"
+        assert yt.locator("..").get_attribute("data-selected")=="true"
+        old=yt.element_handle()
+        bc.locator("..").locator(".ppd-player-select").click()
+        assert not old.evaluate("(el)=>el.isConnected"), "YouTube not stopped when selecting Bandcamp"
+        assert bc.locator("..").get_attribute("data-selected")=="true"
+        assert page.locator('.ppd-player-slot[data-selected="true"]').count()==1
+        print("PASS cross-provider exclusivity: Bandcamp → YouTube → Bandcamp")
+        page.close()
         browser.close()
 finally:
     server.shutdown()
