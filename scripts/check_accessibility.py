@@ -108,16 +108,18 @@ try:
             expect(p.locator("#cards article")).to_have_count(len(ids))
             # The walkthrough covers the actual discovery UI, without changing filters or votes.
             p.locator("#ppd-tour-open").click()
-            expect(p.locator("#ppd-tour-title")).to_have_text("Trouvez votre prochaine découverte")
+            expect(p.locator("#ppd-tour-title")).to_have_text("Faites connaissance avec le groupe")
             focused(p,"#ppd-tour-title")
-            expect(p.locator(".filters.ppd-tour-highlight")).to_have_count(1)
+            expect(p.locator(".ppd-discovery-summary.ppd-tour-highlight")).to_have_count(1)
             reflow(p,f"guide {width}");axe(p,f"guide {width}")
-            for step in range(2,9):
+            for step in range(2,7):
                 p.locator("#ppd-tour-next").click()
-                expect(p.locator("#ppd-tour-progress")).to_have_text(f"Étape {step} sur 8")
+                expect(p.locator("#ppd-tour-progress")).to_have_text(f"Étape {step} sur 6")
                 expect(p.locator(".ppd-tour-highlight")).to_have_count(1)
-            p.locator("#ppd-tour-back").click()
             expect(p.locator("#ppd-tour-title")).to_have_text("Partagez une découverte")
+            expect(p.locator("#ppd-tour-next")).to_have_text("Terminer")
+            p.locator("#ppd-tour-back").click()
+            expect(p.locator("#ppd-tour-title")).to_have_text("Donnez votre avis")
             p.locator("#ppd-tour-next").click()
             p.locator("#ppd-tour-next").click()
             expect(p.locator("#ppd-tour")).to_be_hidden()
