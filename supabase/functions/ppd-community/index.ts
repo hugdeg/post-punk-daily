@@ -111,7 +111,17 @@ Deno.serve(async req=>{
     if(!KEY||!BASE)return json({error:"configuration"},503);
     const parsed=await boundedBody(req);if(parsed.status)return json({error:"invalid body"},parsed.status);
     const b=parsed.body;
-    if(!b||typeof b!=="object"||Array.isArray(b)||!validToken(b.token))return json({error:"invalid"},400);
+    if(!b||typeof b!=="object"||Array.isArray(b))return json({error:"invalid"},400);
+    if(b.action==="aggregate"){
+      if(Object.hasOwn(b,"token")||!validEvent(b))return json({error:"invalid aggregate"},400);
+      if(b.artist&&!await ensureArtist(b.artist))return json({error:"artist"},400);
+      // Security quota only, separated from measurement and rotated daily.
+      const bucket=await digest("audience-quota:"+new Date().toISOString().slice(0,10)+":"+networkHint(req));
+      if(!await quota("event",bucket,req))return json({error:"rate"},429);
+      await rpc("ppd_count_audience",{p_kind:b.kind,p_artist:b.artist,p_target:b.target,p_source:b.source,p_device:b.device});
+      return json({ok:true});
+    }
+    if(!validToken(b.token))return json({error:"invalid"},400);
     if(b.action==="mine"){
       const visitor=await hash("vote",b.token);
       if(!await quota("mine",visitor,req))return json({error:"rate"},429);

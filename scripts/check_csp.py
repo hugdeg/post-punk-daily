@@ -31,7 +31,7 @@ try:
             provider_requests=[]; event_requests=[]
             def capture(req):
                 if req.resource_type=="document" and ("bandcamp.com" in req.url or "youtube" in req.url): provider_requests.append(req.url)
-                if req.method=="POST" and "ppd-community" in req.url and req.post_data and '"action":"event"' in req.post_data: event_requests.append(req.url)
+                if req.method=="POST" and "ppd-community" in req.url and req.post_data and '"action":"aggregate"' in req.post_data: event_requests.append(json.loads(req.post_data))
             page.on("request",capture)
             page.route("https://**/*",mock)
             page.goto(url,wait_until="domcontentloaded")
@@ -39,11 +39,13 @@ try:
             page.wait_for_timeout(500)
             assert page.locator("#cards article").count()==expected, "Artist cards missing"
             assert page.locator("#cards iframe").count()==0 and not provider_requests, "Player loaded before consent"
-            assert not event_requests, "Audience collected before consent"
+            assert event_requests and all("token" not in r for r in event_requests), "Anonymous audience missing or identifier sent"
+            assert page.locator("#ppd-audience-panel").is_hidden() and page.locator("#ppd-media-panel").is_hidden()
+            page.locator("#ppd-audience-settings").click()
             page.locator("#ppd-audience-no").click()
-            assert not event_requests, "Audience collected after refusal"
+            event_requests.clear()
             assert page.locator(".ppd-media-note,.ppd-media-policy,.ppd-media-direct,.ppd-media-control").count()==0, "Per-card warnings or opening links returned"
-            page.locator("#ppd-media-yes").click()
+            page.locator(".ppd-player-start").first.click()
             page.wait_for_selector("#cards iframe")
             assert page.locator("#cards iframe").count()==expected, "Players not displayed together"
             assert page.locator('.ppd-player-slot[data-selected="true"]').count()==1
@@ -73,6 +75,20 @@ try:
             assert any("script-src" in s for s in page.evaluate("window.__cspViolations")), "CSP block not observed"
             print("PASS",url,expected,"cards, consent gate, voting controls; injected script blocked")
             page.close()
+        # The privacy page exposes direct independent choices without tracking.
+        page=browser.new_page(viewport={"width":390,"height":844})
+        page.route("https://**/*",mock)
+        page.goto(base+"confidentialite/",wait_until="domcontentloaded")
+        assert "activée" in page.locator("#audience-status").inner_text()
+        page.locator("#audience-toggle").click()
+        assert "désactivée" in page.locator("#audience-status").inner_text()
+        page.locator("#media-disable").click()
+        assert "désactivés" in page.locator("#media-status").inner_text()
+        page.goto(base,wait_until="domcontentloaded")
+        page.wait_for_selector("#cards article")
+        assert page.locator("#cards iframe").count()==0
+        assert page.locator("#ppd-audience-panel").is_hidden()
+        page.close()
         # Force the historical fallback map; Agatha/Bart then use YouTube while
         # several other cards use Bandcamp. Exercise both switch directions.
         page=browser.new_page(viewport={"width":390,"height":844})
