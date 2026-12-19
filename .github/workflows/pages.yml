@@ -57,6 +57,10 @@ jobs:
           node scripts/check_themes.mjs
           node scripts/check_community.mjs
           node scripts/check_analytics.mjs
+      - name: Verify suggestion intake (no real submission)
+        run: |
+          node --test scripts/check_suggestions.mjs
+          node scripts/check_suggestions_live.mjs
       - name: Install browser verification dependencies
         run: |
           python3 -m pip install playwright
