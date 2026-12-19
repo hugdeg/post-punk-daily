@@ -43,7 +43,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p public
-          cp index.html public/
+          cp index.html favicon.ico apple-touch-icon.png public/
           cp -r data public/
           cp -r analytics public/
           cp -r confidentialite public/
@@ -52,6 +52,7 @@ jobs:
           python3 scripts/resolve_site_icons.py
           node scripts/generate_artist_pages.mjs
           python3 scripts/check_seo.py
+          python3 scripts/check_favicon.py
       - name: Verify community API
         run: |
           node scripts/check_themes.mjs
