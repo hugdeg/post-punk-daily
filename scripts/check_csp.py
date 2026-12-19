@@ -41,14 +41,14 @@ try:
             flags=page.locator("#cards article .country-flag[aria-hidden=true]")
             assert flags.count()==expected, "Missing country flag"
             assert all(len(f)==2 and all(0x1F1E6<=ord(c)<=0x1F1FF for c in f) for f in flags.all_text_contents()), "Invalid country flag"
-            assert page.locator("#cards iframe").count()==0 and not provider_requests, "Player loaded before consent"
+            assert page.locator("#cards iframe").count()==expected, "Players not displayed by default"
+            assert page.locator(".ppd-player-start,#ppd-media-panel,#ppd-media-settings").count()==0, "Activation controls returned"
             assert event_requests and all("token" not in r for r in event_requests), "Anonymous audience missing or identifier sent"
-            assert page.locator("#ppd-audience-panel").is_hidden() and page.locator("#ppd-media-panel").is_hidden()
+            assert page.locator("#ppd-audience-panel").is_hidden()
             page.locator("#ppd-audience-settings").click()
             page.locator("#ppd-audience-no").click()
             event_requests.clear()
             assert page.locator(".ppd-media-note,.ppd-media-policy,.ppd-media-direct,.ppd-media-control").count()==0, "Per-card warnings or opening links returned"
-            page.locator(".ppd-player-start").first.click()
             page.wait_for_selector("#cards iframe")
             assert page.locator("#cards iframe").count()==expected, "Players not displayed together"
             assert page.locator("#cards iframe[inert], .ppd-player-select").count()==0, "Native controls obstructed"
@@ -67,13 +67,17 @@ try:
             page.reload(wait_until="domcontentloaded")
             page.wait_for_selector("#cards iframe")
             assert page.locator("#cards iframe").count()==expected, "Saved permission did not show players on load"
-            assert page.locator("#ppd-media-panel").is_hidden()
-            page.locator("#ppd-media-settings").click()
-            page.locator("#ppd-media-no").click()
+            page.goto(base+"confidentialite/",wait_until="domcontentloaded")
+            assert "activés" in page.locator("#media-status").inner_text()
+            page.locator("#media-disable").click()
+            assert "désactivés" in page.locator("#media-status").inner_text()
+            provider_requests.clear()
+            page.goto(url,wait_until="domcontentloaded")
+            page.wait_for_selector("#cards article")
             assert page.locator("#cards iframe").count()==0, "Players not removed on withdrawal"
             page.reload(wait_until="domcontentloaded")
             page.wait_for_selector("#cards article")
-            assert page.locator("#cards iframe").count()==0, "Refusal not retained"
+            assert page.locator("#cards iframe").count()==0 and not provider_requests, "Refusal not retained or external request made"
             assert not event_requests, "Audience collected despite refusal"
             assert page.locator(".ppd-community").count()==expected, "Voting controls missing"
             assert page.evaluate("window.__cspViolations")==[], page.evaluate("window.__cspViolations")
@@ -81,7 +85,7 @@ try:
             page.wait_for_timeout(100)
             assert page.evaluate("window.__unexpectedScript!==true"), "Unexpected script executed"
             assert any("script-src" in s for s in page.evaluate("window.__cspViolations")), "CSP block not observed"
-            print("PASS",url,expected,"cards, consent gate, voting controls; injected script blocked")
+            print("PASS",url,expected,"cards, default players, opt-out, voting controls; injected script blocked")
             page.close()
         # The privacy page exposes direct independent choices without tracking.
         page=browser.new_page(viewport={"width":390,"height":844})
@@ -96,6 +100,11 @@ try:
         page.wait_for_selector("#cards article")
         assert page.locator("#cards iframe").count()==0
         assert page.locator("#ppd-audience-panel").is_hidden()
+        page.goto(base+"confidentialite/",wait_until="domcontentloaded")
+        page.locator("#media-enable").click()
+        page.goto(base,wait_until="domcontentloaded")
+        page.wait_for_selector("#cards iframe")
+        assert page.locator("#cards iframe").count()==len(artists)
         page.close()
         # Exercise true cross-origin native clicks in both directions. No parent overlays.
         def switch_providers(engine, touch):
@@ -103,7 +112,6 @@ try:
             page.route("https://**/*",mock)
             page.route("**/data/players.json",lambda r:r.fulfill(status=200,content_type="application/json",body="{}"))
             page.goto(base,wait_until="networkidle")
-            page.locator(".ppd-player-start").first.click()
             bc=page.locator('iframe[src*="bandcamp.com/EmbeddedPlayer"]').first
             yt=page.locator('iframe[src*="youtube-nocookie.com/embed"]').first
             assert bc.count() and yt.count(), "Mixed service fixtures missing"
