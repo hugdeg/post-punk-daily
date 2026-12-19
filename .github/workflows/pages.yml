@@ -49,6 +49,7 @@ jobs:
           cp -r confidentialite public/
           node scripts/check_photo_rights.mjs
           python3 scripts/prepare_photos.py
+          python3 scripts/resolve_site_icons.py
           node scripts/generate_artist_pages.mjs
           python3 scripts/check_seo.py
       - name: Verify community API

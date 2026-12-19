@@ -38,6 +38,15 @@ try:
             page.wait_for_selector("#cards article")
             page.wait_for_timeout(500)
             assert page.locator("#cards article").count()==expected, "Artist cards missing"
+            apple_ids=set(["plum-chicago","schonwald","position-nuit","zipper-melbourne","agatha-is-dead-berlin","turquoise-bruxelles","bart-and-the-brats","necklace-johannesburg","glittering-insects","bureau-de-change","the-sick-man-of-europe"])
+            visible_ids=page.locator("#cards article").evaluate_all("(els)=>els.map(e=>e.id)")
+            for artist in apple_ids.intersection(visible_ids):
+                apple=page.locator("#"+artist+" .social.apple")
+                assert apple.count()==1, "Apple Music profile missing for "+artist
+                assert apple.get_attribute("href").startswith("https://music.apple.com/") and "/artist/" in apple.get_attribute("href"), "Invalid Apple Music profile"
+            icons=page.locator("#cards img.site-favicon")
+            assert icons.count()>0, "No site favicons displayed"
+            assert icons.evaluate_all("(els)=>els.every(e=>e.src.startsWith(\"data:image/png;base64,\") && e.complete && e.naturalWidth>0)"), "Invalid or external favicon"
             flags=page.locator("#cards article .country-flag[aria-hidden=true]")
             assert flags.count()==expected, "Missing country flag"
             assert all(len(f)==2 and all(0x1F1E6<=ord(c)<=0x1F1FF for c in f) for f in flags.all_text_contents()), "Invalid country flag"
