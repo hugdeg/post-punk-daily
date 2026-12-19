@@ -1,0 +1,12 @@
+#ppd-suggestion-panel{margin:18px 0;padding:14px 16px;border:1px solid #777;border-radius:8px;background:#1a1a1a}
+#ppd-suggestion-panel[hidden],body[data-artist] #ppd-suggestion-panel{display:none!important}
+#ppd-suggestion-panel summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ink,#f2eee5)}
+#ppd-suggestion-panel summary:before{content:'+';display:inline-block;margin-right:10px;color:#ff594d;font-size:1.4rem}
+#ppd-suggestion-panel[open] summary:before{content:'–'}
+#ppd-suggestion-form{display:grid;gap:8px;max-width:560px}
+#ppd-suggestion-form label{font-weight:600}
+#ppd-suggestion-form input{width:100%;min-height:44px;margin:0}
+#ppd-suggestion-form button{min-height:44px;justify-self:start}
+#ppd-suggestion-panel .ppd-suggestion-note{font-size:.875rem;color:#c9c4bd;margin:0 0 8px}
+#ppd-suggestion-panel .ppd-suggestion-trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+#ppd-suggestion-status{min-height:1.5em;margin:4px 0 0}

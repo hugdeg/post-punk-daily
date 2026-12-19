@@ -46,3 +46,7 @@ Dans un clone local de ce dépôt, installer la dépendance figée avec `npm ci 
 ## Extension v3 — registre éditorial privé (19/12/2026)
 
 La sauvegarde applicative passe au format `ppd-data-backup-v3` avec une sixième table `ppd_registry_events` (mémoire éditoriale privée, schéma documenté dans editorial-registry.md). Elle contient des décisions personnelles : même confidentialité que les autres données, jamais sur GitHub. Le format v2 reste restaurable à son niveau de migration, sans registre. Les six tableaux sont exportés dans un snapshot unique, compteurs et checksum vérifiés. Le script de restauration sélectionne les tables selon la migration et vérifie aussi l'absence de privilèges service_role sur le registre. Aucun export automatique d'autres tables inconnues ou sensibles. Les règles de conservation déjà approuvées sont inchangées.
+
+## Extension v4 — propositions visiteurs
+
+La septième table privée `ppd_suggestions` est incluse dans le snapshot v4. Tous les contrôles d'intégrité et de confidentialité antérieurs restent applicables. Les colonnes générées sont recalculées lors de l'insertion et comparées à la sauvegarde. La restauration synthétique des sept tables a réussi localement ; les copies v2 et v3 restent prises en charge. La file n'est jamais publiée ni exportée en dehors du stockage privé. Les quotas restent exclus.

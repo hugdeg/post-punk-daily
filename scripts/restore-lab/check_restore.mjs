@@ -21,11 +21,12 @@ try {
     // Python matches the canonical checksum produced by the backup job.
     const verified = execFileSync('python3',['-c',`import json, hashlib, sys
 p=json.load(open(sys.argv[1]))
-assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3')
+assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3','ppd-data-backup-v4')
 assert p['project_ref']=='gyyhspebogiqwberxnid'
 assert hashlib.sha256(json.dumps(p['tables'], sort_keys=True, ensure_ascii=False, separators=(',',':')).encode()).hexdigest()==p['sha256']
 expected={'ppd_artists','ppd_votes','ppd_events','ppd_retention_aggregates','ppd_audience_counts'}
-if p['format']=='ppd-data-backup-v3': expected.add('ppd_registry_events')
+if p['format'] in ('ppd-data-backup-v3','ppd-data-backup-v4'): expected.add('ppd_registry_events')
+if p['format']=='ppd-data-backup-v4': expected.add('ppd_suggestions')
 assert set(p['tables'])==set(p['counts'])==expected
 for k,rows in p['tables'].items(): assert isinstance(rows,list) and len(rows)==p['counts'][k]
 assert sum(r['n'] for r in p['tables']['ppd_audience_counts'])==p['totals']['audience_events']
@@ -49,6 +50,8 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   }
   const hasRegistry=(await db.query("SELECT to_regclass('public.ppd_registry_events') IS NOT NULL AS present")).rows[0].present;
   if(hasRegistry) tables.push('ppd_registry_events');
+  const hasSuggestions=(await db.query("SELECT to_regclass('public.ppd_suggestions') IS NOT NULL AS present")).rows[0].present;
+  if(hasSuggestions) tables.push('ppd_suggestions');
   if(!fixture) assert.deepEqual(Object.keys(JSON.parse(payload).tables).sort(),[...tables].sort());
   phase='prepare snapshot';
   if(fixture){
@@ -58,6 +61,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
       INSERT INTO public.ppd_retention_aggregates(category,period,pages) VALUES ('audience','2025-01-01',2);
       INSERT INTO public.ppd_audience_counts(day,kind,artist_id,target,source,device,n) VALUES ('2026-12-19','page','','journal','direct','desktop',3);`);
     if(hasRegistry) await db.exec("INSERT INTO public.ppd_registry_events(entity_kind,entity_id,name,field,value,effective_on,origin) VALUES ('artist','restore-fixture','Synthetic','discovery','known','2026-12-19','explicit')");
+    if(hasSuggestions) await db.exec("INSERT INTO public.ppd_suggestions(artist_name,artist_url) VALUES ('Synthetic visitor artist','https://example.com')");
     const {rows}=await db.query('SELECT jsonb_build_object('+tables.map(t=>"'"+t+"', (SELECT coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb) FROM public."+t+" t)").join(',')+') AS data');
     payload=JSON.stringify({tables:rows[0].data,counts:Object.fromEntries(tables.map(t=>[t,rows[0].data[t].length])),totals:{audience_events:3}});
   }
@@ -68,10 +72,12 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   await db.exec('TRUNCATE '+tables.map(t=>'public.'+t).join(',')+';');
   for(const t of tables){
     phase='restore '+t;
-    const cols=(await db.query('SELECT column_name FROM information_schema.columns WHERE table_schema=\'public\' AND table_name=$1 ORDER BY ordinal_position',[t])).rows.map(r=>r.column_name).sort();
+    const columnInfo=(await db.query('SELECT column_name,is_generated FROM information_schema.columns WHERE table_schema=\'public\' AND table_name=$1 ORDER BY ordinal_position',[t])).rows;
+    const cols=columnInfo.map(r=>r.column_name).sort();
+    const writable=columnInfo.filter(r=>r.is_generated==='NEVER').map(r=>r.column_name).join(',');
     assert(cols.length);
     for(const row of snapshot.tables[t]) assert.deepEqual(Object.keys(row).sort(),cols);
-    const sql='INSERT INTO public.'+t+' SELECT * FROM jsonb_populate_recordset(NULL::public.'+t+', $1::jsonb->\'tables\'->\''+t+'\');';
+    const sql='INSERT INTO public.'+t+' ('+writable+') SELECT '+writable+' FROM jsonb_populate_recordset(NULL::public.'+t+', $1::jsonb->\'tables\'->\''+t+'\');';
     await db.query(sql,[payload]);
     const returned=await db.query('SELECT count(*)::text AS n FROM public.'+t);
     assert.equal(returned.rows[0].n,String(counts[t]));
