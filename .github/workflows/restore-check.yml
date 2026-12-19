@@ -1,0 +1,32 @@
+name: Restore rehearsal Post-Punk Daily
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/restore-lab/**'
+      - 'supabase/migrations/**'
+      - '.github/workflows/restore-check.yml'
+  schedule:
+    - cron: '15 4 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ppd-restore-check
+  cancel-in-progress: false
+jobs:
+  synthetic-restore:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned local PostgreSQL engine
+        run: npm ci --prefix scripts/restore-lab --ignore-scripts --no-audit --no-fund
+      - name: Restore synthetic fixture only
+        run: node scripts/restore-lab/check_restore.mjs --migrations supabase/migrations --fixture
