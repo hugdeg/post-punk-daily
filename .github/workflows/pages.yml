@@ -77,8 +77,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
+          name: github-pages-${{ github.run_attempt }}
       - uses: actions/deploy-pages@v4
         id: deploy
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       - name: Verify published SEO
         run: python3 scripts/check_seo.py --live
       - name: Verify published photos
