@@ -394,6 +394,51 @@
         }
       ],
       "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+    },
+    "plum-chicago": {
+      "checkedOn": "2026-12-19",
+      "reviewed": {
+        "name": "PLUM",
+        "date": "2026-12-19",
+        "city": "Chicago",
+        "country": "États-Unis",
+        "genres": [
+          "Post-punk",
+          "New wave",
+          "Dance-punk",
+          "Art rock"
+        ],
+        "desc": "🎸 *PLUM* 🇺🇸 — Quand le post-punk retrouve le goût de la danse ! Ce trio de Chicago mêle basses funky, guitares anguleuses et rythmes décalés, rappelant Talking Heads et Gang of Four. Un bel esprit new wave dans leur deuxième album, Bodies in Motion.",
+        "whatsappMessage": "🎸 *PLUM* 🇺🇸 — Quand le post-punk retrouve le goût de la danse ! Ce trio de Chicago mêle basses funky, guitares anguleuses et rythmes décalés, rappelant Talking Heads et Gang of Four. Un bel esprit new wave dans leur deuxième album, Bodies in Motion.\n\nhttps://plumbandchicago.bandcamp.com/track/obscurity",
+        "source": "https://plumtheband.com/press",
+        "bandcamp": "https://plumbandchicago.bandcamp.com/track/obscurity",
+        "youtubeId": "g9ewzrHyoE0",
+        "albumUrl": "https://plumbandchicago.bandcamp.com/album/bodies-in-motion",
+        "infoUrl": "https://plumtheband.com/press"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://plumtheband.com/press",
+          "supports": "Identité, trio de Chicago, style post-punk/new wave, instrumentation, second album Bodies in Motion, vidéo officielle Anxiety, photo de presse et crédit."
+        },
+        {
+          "type": "primary",
+          "url": "https://plumbandchicago.bandcamp.com/track/obscurity",
+          "supports": "Morceau Obscurity, extrait de Bodies in Motion ; URL d'écoute directe et player officiel."
+        },
+        {
+          "type": "primary",
+          "url": "https://plumbandchicago.bandcamp.com/album/bodies-in-motion",
+          "supports": "Second album en 2026, titre, orientation rythmique et discographie."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.popmatters.com/plum-bodies-in-motion",
+          "supports": "Recoupement indépendant de la proximité stylistique avec Talking Heads et Gang of Four."
+        }
+      ],
+      "note": "Texte et classification validés le 19 décembre 2026. La date de sortie exacte n'est pas affirmée : le dossier de presse indique le 20 août et Bandcamp le 21 août 2026. Comparaison musicale éditoriale ; photo traitée séparément."
     }
   }
 }

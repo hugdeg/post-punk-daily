@@ -1,6 +1,6 @@
 # Registre des droits photographiques — Post-Punk Daily
 
-Mise à jour : 18/12/2026. **Le crédit n'est pas une licence.** La décision de l'éditeur de conserver temporairement les photos existantes ne remplace pas l'autorisation des ayants droit. Le fichier photo-rights.json conserve les URLs et les états de suivi.
+Mise à jour : 19/12/2026. **Le crédit n'est pas une licence.** La décision de l'éditeur de conserver temporairement les photos existantes ne remplace pas l'autorisation des ayants droit. Le fichier photo-rights.json conserve les URLs et les états de suivi.
 
 | Artiste | Crédit/source indiqué | État |
 |---|---|---|
@@ -14,6 +14,10 @@ Mise à jour : 18/12/2026. **Le crédit n'est pas une licence.** La décision de
 | the-sick-man-of-europe | [© Bella Keery · The Organ](https://organthing.com/2025/06/04/organ-thing-the-sick-man-of-europes-80s-sounding-slightly-post-punk-flavoured-crisp-clean-alternative-sounding-machine-driven-electronic-debut-album-is-about-to-land/) | À confirmer |
 | turquoise-bruxelles | [© Paul Marique · Intersection](https://intersection.be/fr/artists/turquoise) | À confirmer |
 | zipper-melbourne | [Backseat Mafia · Crédit photographique non identifié](https://www.backseatmafia.com/track-zipper-reveals-stunning-post-punk-new-single-hiko/) | À confirmer |
+
+| plum-chicago | [© Shannon Marks · Dossier de presse officiel PLUM](https://plumtheband.com/press) | Presse autorisée ; aperçus à confirmer |
+
+PLUM : le dossier officiel autorise gratuitement les photos pour la presse consacrée au groupe avec crédit. Visuel exact : [photo Shannon Marks](https://plumtheband.com/assets/img/downloads/plum_photoby-shannonmarks%28%40shhanno%29-30.jpg). Vérification du 19/12/2026. Usage des aperçus de partage non explicite ; décision de l’éditeur de publier malgré cette réserve. Lien distant, sans copie dans le dépôt.
 
 POSITION NUIT : dossier de presse officiel et crédit Kourosh Erfanian. La présence dans un EPK est un indice du contexte promotionnel, pas une preuve de l'étendue des droits. Pour les autres, vérifier directement artiste, label, attaché de presse ou photographe. Pour les crédits inconnus, demander aussi le nom exact du photographe/graphiste.
 
