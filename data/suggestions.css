@@ -10,3 +10,6 @@
 #ppd-suggestion-panel .ppd-suggestion-note{font-size:.875rem;color:#c9c4bd;margin:0 0 8px}
 #ppd-suggestion-panel .ppd-suggestion-trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 #ppd-suggestion-status{min-height:1.5em;margin:4px 0 0}
+
+#ppd-suggestion-form .ppd-remember{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px}
+#ppd-suggestion-form .ppd-remember input{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--red)}
