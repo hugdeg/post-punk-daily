@@ -39,7 +39,7 @@ def mock(route):
             elif action=="report":
                 data={"totals":{"sessions":1,"pages":1,"views":1,"votes":1,"likes":1,"pending":0},"daily":[],"artists":[{"id":ids[0],"views":1,"votes":1,"likes":1}],"sources":[{"label":"direct","value":1}],"devices":[],"platforms":[],"shares":[],"navigation":[],"filters":[]}
             elif action=="comments": data={"comments":[]}
-            elif action=="suggestions": data={"suggestions":[{"id":fixture_id,"artist_name":"Fixture group","nickname":"PunkFan","state":"awaiting_validation","checked_at":"2026-12-19T10:00:00Z","review":{"artist":"Fixture group","origin":"Rennes","style":"Post-punk","description":"Fiche de test","listen_url":"https://example.invalid/listen","sources":["https://example.invalid/source"]}}]}
+            elif action=="suggestions": data={"suggestions":[{"id":"first","artist_name":"Premier validé","nickname":"PunkFan1","state":"accepted","created_at":"2026-12-19T10:00:00Z","decision_at":"2026-12-19T11:00:00Z"},{"id":"second","artist_name":"Second validé","nickname":"PunkFan2","state":"accepted","created_at":"2026-12-18T10:00:00Z","decision_at":"2026-12-19T12:00:00Z"},{"id":fixture_id,"artist_name":"Fixture group","nickname":"PunkFan","state":"awaiting_validation","checked_at":"2026-12-19T10:00:00Z","review":{"artist":"Fixture group","origin":"Rennes","style":"Post-punk","description":"Fiche de test","listen_url":"https://example.invalid/listen","sources":["https://example.invalid/source"]}}]}
             else: raise AssertionError("Unexpected synthetic admin operation")
         return route.fulfill(status=200,headers=headers,content_type="application/json",body=json.dumps(data))
     if req.resource_type=="document":
@@ -155,7 +155,11 @@ try:
                 p.locator("#mfaCode").fill("123456");p.locator("#mfaForm button").click()
                 expect(p.locator("#dash")).to_be_visible();focused(p,"#dash h1")
                 expect(p.locator("#suggestionList")).to_contain_text("PunkFan")
-                expect(p.get_by_role("button",name="Valider pour la prochaine découverte")).to_be_enabled()
+                expect(p.get_by_role("button",name="Valider et ajouter en fin de file")).to_be_enabled()
+                expect(p.locator("#suggestionList article").nth(0)).to_contain_text("Premier validé")
+                expect(p.locator("#suggestionList article").nth(0)).to_contain_text("Position 1")
+                expect(p.locator("#suggestionList article").nth(1)).to_contain_text("Second validé")
+                expect(p.locator("#suggestionList article").nth(1)).to_contain_text("Position 2")
                 reflow(p,"administration tableau de bord");axe(p,"administration tableau de bord simulé")
             p.close()
         # Validate all seasonal palettes, not just the current Christmas theme.

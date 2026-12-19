@@ -27,7 +27,15 @@ const mockFetch=async (url,options)=>{
  if(url.endsWith("/auth/v1/user"))return options.headers.Authorization==="Bearer "+one||options.headers.Authorization==="Bearer "+two?Response.json({id:uid,email:fixtureEmail,email_confirmed_at:"2026-12-18T00:00:00Z",factors:[{id:uid,status:"verified",factor_type:"totp",friendly_name:"Fixture"}]}):new Response("",{status:401});
  if(url.includes("/rest/v1/ppd_admins?"))return Response.json([{email:fixtureEmail}]);
  if(url.includes("/rest/v1/rpc/ppd_admin_report")){privateReads++;return Response.json({totals:{sessions:0}})}
- if(url.includes("/rest/v1/ppd_suggestions?")){privateReads++;return Response.json([])}
+ if(url.includes("/rest/v1/ppd_suggestions?")){
+  privateReads++;const q=new URLSearchParams(url.split("?")[1]);
+  if(q.get("state")==="eq.accepted"){
+   assert.equal(q.get("order"),"decision_at.asc,id.asc");assert.equal(q.get("published_at"),"is.null");assert.equal(q.get("decision_at"),"not.is.null");
+   return Response.json([{id:"first",state:"accepted"},{id:"second",state:"accepted"}]);
+  }
+  assert.equal(q.get("order"),"created_at.asc,id.asc");assert.ok(q.get("state").startsWith("in."));
+  return Response.json([{id:"pending",state:"awaiting_validation"}]);
+ }
  if(url.includes("/rest/v1/rpc/ppd_decide_suggestion")){privateReads++;return Response.json(true)}
  throw new Error("Unexpected request");
 };
@@ -43,8 +51,9 @@ assert.equal(privateReads,0);
 const first=await (await mockCall(one,"auth-status")).json();assert.equal(first.aal2,false);assert.equal(first.factors.length,1);
 assert.equal((await mockCall(two,"report")).status,200);assert.equal(privateReads,1);
 assert.equal((await (await mockCall(two,"auth-status")).json()).aal2,true);
-assert.equal((await mockCall(two,"suggestions")).status,200);assert.equal(privateReads,2);
-assert.equal((await mockCall(two,"suggestion-decision")).status,400);assert.equal(privateReads,2);
+const queueResponse=await mockCall(two,"suggestions");assert.equal(queueResponse.status,200);assert.equal(privateReads,3);
+assert.deepEqual((await queueResponse.json()).suggestions.map(x=>x.id),["first","second","pending"]);
+assert.equal((await mockCall(two,"suggestion-decision")).status,400);assert.equal(privateReads,3);
 console.log("MFA server gate: password-only and unverified tokens denied; verified AAL2 fixture allowed.");
 
 // Admin's audience opt-out is applied only after the private report succeeds.

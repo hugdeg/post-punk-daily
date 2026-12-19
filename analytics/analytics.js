@@ -31,7 +31,7 @@ $("filters").onsubmit=e=>{e.preventDefault();loadReport()};document.querySelecto
 async function loadComments(){const out=$("commentList");try{const j=await api({action:"comments",status:$("commentStatus").value});if(!token)return;out.replaceChildren();if(!j.comments.length){out.append(el("p","Aucun commentaire.","empty"));return}for(const c of j.comments){const row=el("div","","comment");row.append(el("strong",title(c.artist_id)),el("span"," · "+c.moderation+" · "+new Date(c.updated_at).toLocaleDateString("fr-FR"),"muted"),el("p",c.comment));for(const [s,label,cls] of [["approved","Approuver","positive"],["rejected","Rejeter","reject"],["pending","Remettre en attente","quiet"]])if(s!==c.moderation){const btn=el("button",label,cls);btn.onclick=async()=>{btn.disabled=true;try{await api({action:"moderate",id:c.moderation_id,updated_at:c.updated_at,status:s});$("moderationStatus").textContent="Statut enregistré.";await loadComments();await loadReport()}catch(e){$("moderationStatus").textContent=e.message;btn.disabled=false}};row.append(btn)}out.append(row)}}catch(e){if(e.status===401)logout("Session expirée ou accès non autorisé.");else out.replaceChildren(el("p",e.message,"empty"))}}
 $("commentStatus").onchange=loadComments;
 
-const suggestionStates={pending:"À identifier",reserved:"À identifier",sent:"À identifier",received:"À identifier",researching:"Recherche en cours",awaiting_validation:"À valider",failed:"Recherche à relancer",uncertain:"À vérifier",accepted:"Validée — prochaine découverte"};
+const suggestionStates={pending:"À identifier",reserved:"À identifier",sent:"À identifier",received:"À identifier",researching:"Recherche en cours",awaiting_validation:"À valider",failed:"Recherche à relancer",uncertain:"À vérifier",accepted:"Programmée"};
 let suggestionRound=0;
 function safeResearchLink(text,url){try{const u=new URL(url);if(u.protocol!=="https:"||u.username||u.password)return null;const a=el("a",text);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";return a}catch{return null}}
 async function loadSuggestions(){
@@ -41,12 +41,15 @@ async function loadSuggestions(){
  const result=await api({action:"suggestions"});if(!token||round!==authRound||serial!==suggestionRound)return;
  const rows=Array.isArray(result.suggestions)?result.suggestions:[];
  $("suggestionBadge").textContent=String(rows.filter(s=>s.state==="awaiting_validation").length);
- status.textContent=rows.length+" proposition(s) dans la file.";
+ const queue=rows.filter(s=>s.state==="accepted"),review=rows.filter(s=>s.state!=="accepted");
+ status.textContent=queue.length+(result.queue_more?"+":"")+" publication(s) programmée(s) · "+review.length+(result.review_more?"+":"")+" proposition(s) à traiter.";
  out.replaceChildren();
- if(!rows.length){out.append(el("p","Aucune proposition en attente.","empty"));return}
- for(const s of rows){
+ for(const [heading,items,isQueue,more] of [["Publications à venir — ordre FIFO",queue,true,result.queue_more],["Propositions à traiter",review,false,result.review_more]]){
+ const group=el("section");group.append(el("h3",heading));
+ if(!items.length)group.append(el("p",isQueue?"Aucune publication programmée.":"Aucune proposition en attente.","empty"));
+ for(const [i,s] of items.entries()){
   const card=el("article","","comment");const r=s.review&&typeof s.review==="object"?s.review:{};
-  card.append(el("h3",String(r.artist||s.artist_name)),el("p",suggestionStates[s.state]||s.state,"muted"),el("p","Proposé par : "+(s.nickname||"Non renseigné (ancienne proposition)")));
+  card.append(el("h4",String(r.artist||s.artist_name)),el("p",isQueue?"Position "+(i+1)+(i===0?" — Prochaine publication":""):suggestionStates[s.state]||s.state,"muted"),el("p","Proposé par : "+(s.nickname||"Non renseigné (ancienne proposition)")));
   if(r.origin||r.style)card.append(el("p",[r.origin,r.style].filter(Boolean).join(" · "),"muted"));
   for(const [label,k] of [["Présentation","description"],["Formation","formation"],["Album recommandé","recommended_album"],["Dernier album","last_studio_album"],["Informations complémentaires","notes"]])if(typeof r[k]==="string"&&r[k])card.append(el("p",label+" : "+r[k]));
   if(r.photo&&typeof r.photo==="object")card.append(el("p","Photo : "+String(r.photo.credit||"Crédit à confirmer")+" · "+String(r.photo.status||r.photo.license||"Droits à confirmer"),"hint"));
@@ -54,13 +57,16 @@ async function loadSuggestions(){
   if(Array.isArray(r.sources)){const ul=el("ul");for(const url of r.sources.slice(0,12)){const a=safeResearchLink(new URLSafe(url).host||"Source",url);if(a){const li=el("li");li.append(a);ul.append(li)}}card.append(ul)}
   if(s.state!=="accepted"){
     const ready=s.state==="awaiting_validation"&&typeof r.artist==="string"&&!!link&&!r.needs_identity_review&&!!s.checked_at;
-    for(const [decision,label,cls] of [["accepted","Valider pour la prochaine découverte","positive"],["refused","Refuser","reject"]]){
+    for(const [decision,label,cls] of [["accepted","Valider et ajouter en fin de file","positive"],["refused","Refuser","reject"]]){
       const button=el("button",label,cls);button.type="button";button.disabled=decision==="accepted"&&!ready;
-      button.onclick=async()=>{if(!confirm(decision==="accepted"?"Valider cette fiche pour la prochaine découverte ? Le pseudonyme affiché sera crédité publiquement.":"Refuser cette proposition ?"))return;button.disabled=true;try{await api({action:"suggestion-decision",id:s.id,checked_at:s.checked_at??null,decision});await loadSuggestions();status.textContent=decision==="accepted"?"Fiche validée. Elle est réservée à la prochaine matinée disponible.":"Proposition refusée."}catch(e){status.textContent=e.message;button.disabled=false}};
+      button.onclick=async()=>{if(!confirm(decision==="accepted"?"Valider cette fiche et l'ajouter en fin de file de publication ? Le pseudonyme affiché sera crédité publiquement.":"Refuser cette proposition ?"))return;button.disabled=true;try{await api({action:"suggestion-decision",id:s.id,checked_at:s.checked_at??null,decision});await loadSuggestions();status.textContent=decision==="accepted"?"Fiche validée et ajoutée en fin de file.":"Proposition refusée."}catch(e){status.textContent=e.message;button.disabled=false}};
       card.append(button)
     }
   }
-  out.append(card)
+  group.append(card)
+ }
+ if(more)group.append(el("p","D'autres éléments suivent après ceux affichés.","hint"));
+ out.append(group);
  }
  }catch(e){if(round!==authRound)return;if(e.status===401)logout("Session expirée ou accès non autorisé.");else status.textContent="File indisponible : "+e.message}
 }

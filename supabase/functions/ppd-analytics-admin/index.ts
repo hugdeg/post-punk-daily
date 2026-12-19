@@ -37,8 +37,11 @@ Deno.serve(async req=>{
   if(b.action==="auth-status")return reply(identity);
   if(!identity.aal2)return reply({error:"Double authentification requise.",code:"mfa_required"},403);
   if(b.action==="suggestions"){
-   const q=new URLSearchParams({select:"id,artist_name,artist_url,nickname,created_at,state,checked_at,review,decision_at,published_at",or:"(state.in.(pending,reserved,sent,received,researching,awaiting_validation,failed,uncertain),and(state.eq.accepted,published_at.is.null))",order:"created_at.asc",limit:"200"});
-   return reply({suggestions:await db("ppd_suggestions?"+q)})
+   const select="id,artist_name,artist_url,nickname,created_at,state,checked_at,review,decision_at,published_at";
+   const scheduled=new URLSearchParams({select,state:"eq.accepted",published_at:"is.null",decision_at:"not.is.null",order:"decision_at.asc,id.asc",limit:"201"});
+   const pending=new URLSearchParams({select,state:"in.(pending,reserved,sent,received,researching,awaiting_validation,failed,uncertain)",order:"created_at.asc,id.asc",limit:"151"});
+   const [queue,review]=await Promise.all([db("ppd_suggestions?"+scheduled),db("ppd_suggestions?"+pending)]);
+   return reply({suggestions:[...queue.slice(0,200),...review.slice(0,150)],queue_more:queue.length>200,review_more:review.length>150})
   }
   if(b.action==="suggestion-decision"){
    if(typeof b.id!=="string"||! /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(b.id)||!["accepted","refused"].includes(b.decision)||!(b.checked_at===null||typeof b.checked_at==="string"&&b.checked_at.length<=50&&Number.isFinite(Date.parse(b.checked_at))))return reply({error:"invalid"},400);
