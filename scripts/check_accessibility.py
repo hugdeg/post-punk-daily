@@ -134,8 +134,9 @@ try:
             if width<=760: p.locator("#menu-toggle").click()
             p.locator('#nav [data-page="concerts"]').click()
             expect(p.locator("#ppd-tour-open")).to_be_hidden()
-            if width<=760: p.locator("#menu-toggle").click()
-            p.locator('#nav [data-page="all"]').click()
+            p.locator(".ppd-home-link").click()
+            expect(p.locator('#nav [data-page="all"]')).to_have_attribute("aria-pressed","true")
+            expect(p.locator("#cards article")).to_have_count(len(ids))
             expect(p.locator("#ppd-tour-open")).to_be_visible()
             p.close()
         for path,name in [("artistes/"+ids[0]+"/","fiche artiste"),("confidentialite/","confidentialité"),("analytics/","administration connexion")]:
@@ -143,6 +144,9 @@ try:
             reflow(p,name);axe(p,name)
             if path.startswith("artistes/"):
                 expect(p.locator("#ppd-tour-open")).to_be_hidden()
+                p.locator(".ppd-home-link").click()
+                expect(p.locator("#cards article")).to_have_count(len(ids))
+                expect(p.locator("#ppd-tour-open")).to_be_visible()
             if path=="analytics/":
                 p.locator("#email").fill("fixture@example.invalid");p.locator("#password").fill("synthetic-not-a-password")
                 p.locator("#loginForm button").click();expect(p.locator("#mfaCode")).to_be_visible()
