@@ -38,6 +38,9 @@ try:
             page.wait_for_selector("#cards article")
             page.wait_for_timeout(500)
             assert page.locator("#cards article").count()==expected, "Artist cards missing"
+            flags=page.locator("#cards article .country-flag[aria-hidden=true]")
+            assert flags.count()==expected, "Missing country flag"
+            assert all(len(f)==2 and all(0x1F1E6<=ord(c)<=0x1F1FF for c in f) for f in flags.all_text_contents()), "Invalid country flag"
             assert page.locator("#cards iframe").count()==0 and not provider_requests, "Player loaded before consent"
             assert event_requests and all("token" not in r for r in event_requests), "Anonymous audience missing or identifier sent"
             assert page.locator("#ppd-audience-panel").is_hidden() and page.locator("#ppd-media-panel").is_hidden()
