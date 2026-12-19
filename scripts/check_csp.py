@@ -95,7 +95,7 @@ try:
         page.route("https://**/*",mock)
         page.route("**/data/players.json",lambda r:r.fulfill(status=200,content_type="application/json",body="{}"))
         page.goto(base,wait_until="networkidle")
-        page.locator("#ppd-media-yes").click()
+        page.locator(".ppd-player-start").first.click()
         bc=page.locator('iframe[src*="bandcamp.com/EmbeddedPlayer"]').first
         yt=page.locator('iframe[src*="youtube-nocookie.com/embed"]').first
         assert bc.count() and yt.count(), "Mixed service fixtures missing"
