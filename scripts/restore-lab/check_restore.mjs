@@ -4,7 +4,8 @@ import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
-const tables = ['ppd_artists','ppd_votes','ppd_events','ppd_retention_aggregates','ppd_audience_counts'];
+const legacyTables = ['ppd_artists','ppd_votes','ppd_events','ppd_retention_aggregates','ppd_audience_counts'];
+let tables = [...legacyTables];
 const args = process.argv.slice(2);
 const arg = k => args.includes(k) ? args[args.indexOf(k)+1] : undefined;
 const fixture = args.includes('--fixture');
@@ -20,10 +21,12 @@ try {
     // Python matches the canonical checksum produced by the backup job.
     const verified = execFileSync('python3',['-c',`import json, hashlib, sys
 p=json.load(open(sys.argv[1]))
-assert p['format']=='ppd-data-backup-v2'
+assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3')
 assert p['project_ref']=='gyyhspebogiqwberxnid'
 assert hashlib.sha256(json.dumps(p['tables'], sort_keys=True, ensure_ascii=False, separators=(',',':')).encode()).hexdigest()==p['sha256']
-assert set(p['tables'])==set(p['counts'])=={'ppd_artists','ppd_votes','ppd_events','ppd_retention_aggregates','ppd_audience_counts'}
+expected={'ppd_artists','ppd_votes','ppd_events','ppd_retention_aggregates','ppd_audience_counts'}
+if p['format']=='ppd-data-backup-v3': expected.add('ppd_registry_events')
+assert set(p['tables'])==set(p['counts'])==expected
 for k,rows in p['tables'].items(): assert isinstance(rows,list) and len(rows)==p['counts'][k]
 assert sum(r['n'] for r in p['tables']['ppd_audience_counts'])==p['totals']['audience_events']
 print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
@@ -44,6 +47,9 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
     const sql=readFileSync(resolve(dir,name),'utf8').replace(/^\s*create extension if not exists pg_cron;\s*$/im,'');
     await db.exec(sql);
   }
+  const hasRegistry=(await db.query("SELECT to_regclass('public.ppd_registry_events') IS NOT NULL AS present")).rows[0].present;
+  if(hasRegistry) tables.push('ppd_registry_events');
+  if(!fixture) assert.deepEqual(Object.keys(JSON.parse(payload).tables).sort(),[...tables].sort());
   phase='prepare snapshot';
   if(fixture){
     await db.exec(`INSERT INTO public.ppd_artists(id) VALUES ('restore-fixture');
@@ -51,6 +57,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
       INSERT INTO public.ppd_events(day,session_hash,artist_id,kind,target,source,device) VALUES ('2026-12-19',repeat('b',64),'','page','journal','direct','desktop');
       INSERT INTO public.ppd_retention_aggregates(category,period,pages) VALUES ('audience','2025-01-01',2);
       INSERT INTO public.ppd_audience_counts(day,kind,artist_id,target,source,device,n) VALUES ('2026-12-19','page','','journal','direct','desktop',3);`);
+    if(hasRegistry) await db.exec("INSERT INTO public.ppd_registry_events(entity_kind,entity_id,name,field,value,effective_on,origin) VALUES ('artist','restore-fixture','Synthetic','discovery','known','2026-12-19','explicit')");
     const {rows}=await db.query('SELECT jsonb_build_object('+tables.map(t=>"'"+t+"', (SELECT coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb) FROM public."+t+" t)").join(',')+') AS data');
     payload=JSON.stringify({tables:rows[0].data,counts:Object.fromEntries(tables.map(t=>[t,rows[0].data[t].length])),totals:{audience_events:3}});
   }
@@ -88,6 +95,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
     const checks=await db.query("SELECT has_table_privilege('anon',$1,'SELECT') AS anon_read, has_table_privilege('authenticated',$1,'SELECT') AS auth_read, relrowsecurity AS rls FROM pg_class WHERE oid=$1::regclass",['public.'+t]);
     assert.deepEqual(checks.rows[0],{anon_read:false,auth_read:false,rls:true});
   }
+  if(hasRegistry){const grant=await db.query("SELECT has_table_privilege('service_role','public.ppd_registry_events','SELECT,INSERT,UPDATE,DELETE') AS exposed");assert.equal(grant.rows[0].exposed,false);}
   const priv=await db.query("SELECT has_function_privilege('anon','public.ppd_admin_report(date,date,text[])','EXECUTE') AS anon,has_function_privilege('authenticated','public.ppd_admin_report(date,date,text[])','EXECUTE') AS auth");
   assert.deepEqual(priv.rows[0],{anon:false,auth:false});
   assert.equal((await db.query('SELECT count(*)::text AS n FROM public.ppd_admins')).rows[0].n,'0');
