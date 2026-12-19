@@ -129,7 +129,7 @@
       "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
     },
     "agatha-is-dead-berlin": {
-      "checkedOn": "2026-12-18",
+      "checkedOn": "2026-12-19",
       "reviewed": {
         "name": "Agatha Is Dead!",
         "date": "2026-12-15",
@@ -146,18 +146,13 @@
         "bandcamp": "https://agathaiisdeadberlin.bandcamp.com/track/kind-regards",
         "youtubeId": "v9e_wxboHCc",
         "albumUrl": "https://agathaiisdeadberlin.bandcamp.com/album/concrete",
-        "infoUrl": "https://www.agathaisdead.com/releases"
+        "infoUrl": "https://www.agathaisdead.com/"
       },
       "sources": [
         {
           "type": "primary",
           "url": "https://agathaiisdeadberlin.bandcamp.com/album/concrete",
           "supports": "Berlin, premier album et date du 11 septembre 2026; Kind Regards."
-        },
-        {
-          "type": "primary",
-          "url": "https://www.agathaisdead.com/releases",
-          "supports": "Clip officiel Kind Regards."
         },
         {
           "type": "secondary",
@@ -168,9 +163,14 @@
           "type": "primary",
           "url": "https://agathaiisdeadberlin.bandcamp.com/track/kind-regards",
           "supports": "Titre Kind Regards, lien d’écoute officiel du groupe et de Duchess Box Records."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.agathaisdead.com/",
+          "supports": "Site officiel du groupe, annonce du premier album Concrete et tournée 2026/27."
         }
       ],
-      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés."
+      "note": "Origine et faits principaux recoupés; appréciations sonores éditoriales. Liens sociaux secondaires non réaudités exhaustivement. Droits photo inchangés. Lien /releases signalé indisponible par la surveillance : remplacement par la page d’accueil officielle (19/12/2026)."
     },
     "turquoise-bruxelles": {
       "checkedOn": "2026-12-18",
