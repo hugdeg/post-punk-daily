@@ -40,3 +40,24 @@ const first=await (await mockCall(one,"auth-status")).json();assert.equal(first.
 assert.equal((await mockCall(two,"report")).status,200);assert.equal(privateReads,1);
 assert.equal((await (await mockCall(two,"auth-status")).json()).aal2,true);
 console.log("MFA server gate: password-only and unverified tokens denied; verified AAL2 fixture allowed.");
+
+// Admin's audience opt-out is applied only after the private report succeeds.
+const client=readFileSync("public/analytics/analytics.js","utf8");
+const openDashboardSource=client.split("\n").find(l=>l.startsWith("async function openDashboard("));
+assert.ok(openDashboardSource,"Missing authenticated dashboard entry point");
+async function exerciseOptOut(round,reportFails){
+ const writes=[];
+ const el={hidden:false,textContent:"",querySelector:()=>({setAttribute(){},focus(){}})};
+ const ctx={authRound:2,loadReport:async()=>{if(reportFails)throw Error("denied")},clearMfa(){},loadComments:async()=>{},$:()=>el,localStorage:{setItem:(k,v)=>writes.push([k,JSON.parse(v)])},Date};
+ const result=vm.runInNewContext(openDashboardSource+"\nopenDashboard("+round+")",ctx);
+ if(reportFails&&round===2)await assert.rejects(result,/denied/);else await result;
+ return writes;
+}
+assert.equal((await exerciseOptOut(1,false)).length,0,"Stale auth must not change preference");
+assert.equal((await exerciseOptOut(2,true)).length,0,"Denied report must not change preference");
+const exclusion=await exerciseOptOut(2,false);
+assert.equal(exclusion.length,1);
+assert.equal(exclusion[0][0],"ppd-audience");
+assert.equal(exclusion[0][1].value,"no");
+assert.equal(exclusion[0][1].version,3);
+console.log("Authenticated admin audience opt-out: successful report only; local preference; no visitor identifier.");
