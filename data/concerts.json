@@ -1,5 +1,116 @@
 [
   {
+    "artist": "DIIV",
+    "title": "DIIV + She's Green",
+    "date": "2027-06-02",
+    "city": "Rennes",
+    "venue": "Antipode – La Grande Scène",
+    "url": "https://antipode-rennes.fr/agenda/diiv-2027",
+    "source": "https://antipode-rennes.fr/agenda/diiv-2027",
+    "description": "DIIV et She's Green sont annoncés par l’Antipode. Ouverture des portes à 20 h, début des concerts à 20 h 30.",
+    "verification": {
+      "checkedOn": "2026-12-19",
+      "reviewed": {
+        "artist": "DIIV",
+        "title": "DIIV + She's Green",
+        "date": "2027-06-02",
+        "city": "Rennes",
+        "venue": "Antipode – La Grande Scène",
+        "url": "https://antipode-rennes.fr/agenda/diiv-2027",
+        "source": "https://antipode-rennes.fr/agenda/diiv-2027",
+        "description": "DIIV et She's Green sont annoncés par l’Antipode. Ouverture des portes à 20 h, début des concerts à 20 h 30.",
+        "status": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://antipode-rennes.fr/agenda/diiv-2027",
+          "supports": "Annonce officielle : artiste, date et événement."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.aegpresents.fr/event/diiv/",
+          "supports": "Recoupement de la date, de la programmation et du lieu."
+        }
+      ],
+      "note": "Horaires annoncés par la salle."
+    }
+  },
+  {
+    "artist": "Chest.",
+    "title": "God Save The Kouign 2027",
+    "date": "2027-06-13",
+    "city": "Penmarc’h",
+    "venue": "Stade municipal Jos Péron",
+    "url": "https://www.godsavethekouign.bzh/",
+    "source": "https://www.godsavethekouign.bzh/",
+    "description": "Chest. est annoncé le dimanche 13 juin au festival God Save The Kouign. Horaire de passage non confirmé.",
+    "verification": {
+      "checkedOn": "2026-12-19",
+      "reviewed": {
+        "artist": "Chest.",
+        "title": "God Save The Kouign 2027",
+        "date": "2027-06-13",
+        "city": "Penmarc’h",
+        "venue": "Stade municipal Jos Péron",
+        "url": "https://www.godsavethekouign.bzh/",
+        "source": "https://www.godsavethekouign.bzh/",
+        "description": "Chest. est annoncé le dimanche 13 juin au festival God Save The Kouign. Horaire de passage non confirmé.",
+        "status": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://www.godsavethekouign.bzh/",
+          "supports": "Annonce officielle : artiste, date et événement."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.destination-paysbigouden.com/agenda/festival-god-save-the-kouign-vol-8-penmarch-fr-6878054/",
+          "supports": "Recoupement de la date, de la programmation et du lieu."
+        }
+      ],
+      "note": "Horaire de passage non encore annoncé."
+    }
+  },
+  {
+    "artist": "Mouth Ulcers",
+    "title": "God Save The Kouign 2027",
+    "date": "2027-06-13",
+    "city": "Penmarc’h",
+    "venue": "Stade municipal Jos Péron",
+    "url": "https://www.godsavethekouign.bzh/",
+    "source": "https://www.godsavethekouign.bzh/",
+    "description": "Mouth Ulcers est annoncé le dimanche 13 juin au festival God Save The Kouign. Horaire de passage non confirmé.",
+    "verification": {
+      "checkedOn": "2026-12-19",
+      "reviewed": {
+        "artist": "Mouth Ulcers",
+        "title": "God Save The Kouign 2027",
+        "date": "2027-06-13",
+        "city": "Penmarc’h",
+        "venue": "Stade municipal Jos Péron",
+        "url": "https://www.godsavethekouign.bzh/",
+        "source": "https://www.godsavethekouign.bzh/",
+        "description": "Mouth Ulcers est annoncé le dimanche 13 juin au festival God Save The Kouign. Horaire de passage non confirmé.",
+        "status": null
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://www.godsavethekouign.bzh/",
+          "supports": "Annonce officielle : artiste, date et événement."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.destination-paysbigouden.com/agenda/festival-god-save-the-kouign-vol-8-penmarch-fr-6878054/",
+          "supports": "Recoupement de la date, de la programmation et du lieu."
+        }
+      ],
+      "note": "Horaire de passage non encore annoncé."
+    }
+  },
+  {
     "artist": "Tramhaus",
     "title": "Au Pont du Rock 2027",
     "date": "2027-07-31",
