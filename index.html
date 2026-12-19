@@ -165,12 +165,17 @@ function player(b,bc){
   frame=el("iframe","","player-frame "+(audio?"audio":"video"));frame.title=provider+" : "+b.name;frame.loading="lazy";frame.allow="encrypted-media";frame.allowFullscreen=true;frame.src=src;
   frameKeys.set(frame,key);
   frame.addEventListener("focus",()=>selectPlayer(key));
-  // Touch presses have no hover stage. If the browser exposes pointer entry
-  // on the parent iframe, stop the previous player before the tap reaches it.
-  frame.addEventListener("pointerenter",e=>{if(e.pointerType==="touch"||e.pointerType==="pen")selectPlayer(key)});
+  // Cross-origin widgets cannot reliably signal Play to their parent.
+  // Arm the player on pointer entry, before the native click/tap. This can
+  // stop the former player on desktop hover, but never consumes the Play click.
+  const arm=()=>selectPlayer(key);
+  frame.addEventListener("pointerenter",arm);
+  frame.addEventListener("mouseenter",arm);
   slot.append(frame);slot.dataset.selected="false";
  }
  playerViews.set(key,{reset:mount,markActive(){slot.dataset.selected="true"},focus(){frame?.focus()}});
+ slot.addEventListener("pointerenter",()=>selectPlayer(key));
+ slot.addEventListener("mouseenter",()=>selectPlayer(key));
  mount();
  return wrap
 }
