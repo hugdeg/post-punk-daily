@@ -18,7 +18,7 @@ def mock(route):
     if "supabase.co" in route.request.url:
         route.fulfill(status=200,headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS"},content_type="application/json",body='{"results":[],"comments":[]}')
     elif route.request.resource_type=="document":
-        route.fulfill(status=200,content_type="text/html",body="<html>Mock player</html>")
+        route.fulfill(status=200,content_type="text/html",body="""<html><body style="margin:0"><button style="height:40px;width:100%" onclick="this.textContent='Playing'">Play</button></body></html>""")
     else:
         route.fulfill(status=200,content_type="image/png",body=png)
 
@@ -48,13 +48,18 @@ try:
             page.locator(".ppd-player-start").first.click()
             page.wait_for_selector("#cards iframe")
             assert page.locator("#cards iframe").count()==expected, "Players not displayed together"
-            assert page.locator('.ppd-player-slot[data-selected="true"]').count()==1
+            assert page.locator("#cards iframe[inert], .ppd-player-select").count()==0, "Native controls obstructed"
+            # One real click inside the provider frame, not a parent selection overlay.
+            first=page.locator("#cards iframe").first
+            first.content_frame.locator("button").click()
+            assert first.content_frame.locator("button").inner_text()=="Playing"
             if expected>1:
-                assert page.locator('.ppd-player-slot[data-selected="false"] iframe[inert]').count()==expected-1
-                current=page.locator('.ppd-player-slot[data-selected="true"] iframe').element_handle()
-                page.locator(".ppd-player-select:visible").first.click()
-                assert not current.evaluate("(el)=>el.isConnected"), "Previous player survived switching"
-                assert page.locator('.ppd-player-slot[data-selected="true"]').count()==1
+                current=first.element_handle()
+                second=page.locator("#cards iframe").nth(1)
+                second.content_frame.locator("button").click()
+                assert second.content_frame.locator("button").inner_text()=="Playing"
+                page.wait_for_function("(el)=>!el.isConnected",arg=current)
+                assert first.content_frame.locator("button").inner_text()=="Play"
                 assert page.locator('#cards iframe').count()==expected
             page.reload(wait_until="domcontentloaded")
             page.wait_for_selector("#cards iframe")
@@ -89,29 +94,38 @@ try:
         assert page.locator("#cards iframe").count()==0
         assert page.locator("#ppd-audience-panel").is_hidden()
         page.close()
-        # Force the historical fallback map; Agatha/Bart then use YouTube while
-        # several other cards use Bandcamp. Exercise both switch directions.
-        page=browser.new_page(viewport={"width":390,"height":844})
-        page.route("https://**/*",mock)
-        page.route("**/data/players.json",lambda r:r.fulfill(status=200,content_type="application/json",body="{}"))
-        page.goto(base,wait_until="networkidle")
-        page.locator(".ppd-player-start").first.click()
-        bc=page.locator('iframe[src*="bandcamp.com/EmbeddedPlayer"]').first
-        yt=page.locator('iframe[src*="youtube-nocookie.com/embed"]').first
-        assert bc.count() and yt.count(), "Mixed service fixtures missing"
-        if bc.locator("..").get_attribute("data-selected")!="true":
-            bc.locator("..").locator(".ppd-player-select").click()
-        old=bc.element_handle()
-        yt.locator("..").locator(".ppd-player-select").click()
-        assert not old.evaluate("(el)=>el.isConnected"), "Bandcamp not stopped when selecting YouTube"
-        assert yt.locator("..").get_attribute("data-selected")=="true"
-        old=yt.element_handle()
-        bc.locator("..").locator(".ppd-player-select").click()
-        assert not old.evaluate("(el)=>el.isConnected"), "YouTube not stopped when selecting Bandcamp"
-        assert bc.locator("..").get_attribute("data-selected")=="true"
-        assert page.locator('.ppd-player-slot[data-selected="true"]').count()==1
-        print("PASS cross-provider exclusivity: Bandcamp → YouTube → Bandcamp")
-        page.close()
+        # Exercise true cross-origin native clicks in both directions. No parent overlays.
+        def switch_providers(engine, touch):
+            page=engine.new_page(viewport={"width":390,"height":844},has_touch=touch,is_mobile=touch)
+            page.route("https://**/*",mock)
+            page.route("**/data/players.json",lambda r:r.fulfill(status=200,content_type="application/json",body="{}"))
+            page.goto(base,wait_until="networkidle")
+            page.locator(".ppd-player-start").first.click()
+            bc=page.locator('iframe[src*="bandcamp.com/EmbeddedPlayer"]').first
+            yt=page.locator('iframe[src*="youtube-nocookie.com/embed"]').first
+            assert bc.count() and yt.count(), "Mixed service fixtures missing"
+            def play(frame):
+                button=frame.content_frame.locator("button")
+                if touch: button.tap()
+                else: button.click()
+                assert button.inner_text()=="Playing", "Native Play required another click"
+            play(bc)
+            old=bc.element_handle()
+            play(yt)
+            page.wait_for_function("(el)=>!el.isConnected",arg=old)
+            assert bc.content_frame.locator("button").inner_text()=="Play", "Bandcamp not reset"
+            old=yt.element_handle()
+            play(bc)
+            page.wait_for_function("(el)=>!el.isConnected",arg=old)
+            assert yt.content_frame.locator("button").inner_text()=="Play", "YouTube not reset"
+            assert page.locator('.ppd-player-slot[data-selected="true"]').count()==1
+            print("PASS native one-click cross-provider exclusivity", "touch" if touch else "mouse", engine.browser_type.name)
+            page.close()
+        switch_providers(browser,False)
+        switch_providers(browser,True)
+        webkit=p.webkit.launch(headless=True)
+        switch_providers(webkit,True)
+        webkit.close()
         browser.close()
 finally:
     server.shutdown()

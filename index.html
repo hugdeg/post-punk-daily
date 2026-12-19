@@ -44,7 +44,7 @@ main{max-width:1440px;padding-inline:clamp(16px,3vw,40px)}
 body[data-artist] #navigation-panel,body[data-artist] #menu-toggle{display:none!important}
 body[data-artist] #cards{grid-template-columns:minmax(0,1fr);max-width:680px;margin-inline:auto}
 body[data-artist] .artist-return{display:inline-flex;margin:18px 0;color:var(--ink)}
-.ppd-player-slot{position:relative;width:100%;min-width:0;background:#222;border-radius:4px;overflow:hidden}.ppd-player-slot.audio{min-height:44px}.ppd-player-slot.video{aspect-ratio:16/9;min-height:200px}.ppd-player-slot .player-frame{width:100%;display:block;border:0}.ppd-player-slot.audio .player-frame{height:44px}.ppd-player-slot.video .player-frame{height:100%;min-height:200px}.ppd-player-slot[data-selected="false"] iframe{pointer-events:none}.ppd-player-select{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:flex-end;padding:0 10px;background:transparent;border:0;border-radius:4px;color:#f2eee5;cursor:pointer;text-shadow:0 1px 3px #000;font-size:.75rem;font-weight:700}.ppd-player-select:focus-visible{outline:2px solid #f2eee5;outline-offset:-3px;background:#141414aa}.ppd-player-select-label{padding:4px 7px;border-radius:4px;background:#242424;color:#f2eee5;border:1px solid #777}.ppd-player-select[hidden]{display:none!important}.ppd-player-start{width:100%;min-height:44px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;background:#242424;color:#f2eee5;border:1px solid #777;padding:8px 10px;cursor:pointer}.ppd-player-start small{font-size:.72rem;color:#c5c0b9;line-height:1.3}.ppd-player-slot.video .ppd-player-start{height:100%}.ppd-player-placeholder{font-size:.77rem;line-height:1.4;padding:12px;margin:0;color:#b9b5ad}.ppd-player-slot[hidden]{display:none!important}#ppd-media-panel:focus{outline:2px solid #f2eee5;outline-offset:4px}
+.ppd-player-slot{position:relative;width:100%;min-width:0;background:#222;border-radius:4px;overflow:hidden}.ppd-player-slot.audio{min-height:44px}.ppd-player-slot.video{aspect-ratio:16/9;min-height:200px}.ppd-player-slot .player-frame{width:100%;display:block;border:0}.ppd-player-slot.audio .player-frame{height:44px}.ppd-player-slot.video .player-frame{height:100%;min-height:200px}.ppd-player-start{width:100%;min-height:44px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;background:#242424;color:#f2eee5;border:1px solid #777;padding:8px 10px;cursor:pointer}.ppd-player-start small{font-size:.72rem;color:#c5c0b9;line-height:1.3}.ppd-player-slot.video .ppd-player-start{height:100%}.ppd-player-placeholder{font-size:.77rem;line-height:1.4;padding:12px;margin:0;color:#b9b5ad}.ppd-player-slot[hidden]{display:none!important}#ppd-media-panel:focus{outline:2px solid #f2eee5;outline-offset:4px}
 
 /* Accessibility: unchanged visual hierarchy, visible focus, contrast and reflow. */
 .skip-link{position:absolute;top:8px;left:8px;z-index:20;padding:12px 16px;background:#f2eee5;color:#141414;font-weight:800;border-radius:4px;transform:translateY(-200%)}
@@ -121,22 +121,31 @@ function moreInfo(b,bc,photo){
 // One global, optional permission for external media. The preference expires after six months.
 const mediaPreferenceKey="ppd.media.v1",mediaMaxAge=180*24*60*60*1000;
 let mediaPreference=null,selectedPlayer=null;
-const playerViews=new Map();
+const playerViews=new Map(),frameKeys=new WeakMap();
 try{const saved=JSON.parse(localStorage.getItem(mediaPreferenceKey)||"null");if(saved&&typeof saved.allowed==="boolean"&&Number.isFinite(saved.at)&&Date.now()-saved.at>=0&&(saved.allowed===false||Date.now()-saved.at<mediaMaxAge))mediaPreference=saved.allowed}catch{}
 window.addEventListener("storage",e=>{if(e.key===mediaPreferenceKey){try{const x=JSON.parse(e.newValue||"null");mediaPreference=x?.allowed===false?false:x?.allowed===true&&Date.now()>=x.at&&Date.now()-x.at<mediaMaxAge?true:null}catch{mediaPreference=null}updateMediaPanel();render()}});
 function updateMediaPanel(){const panel=$("ppd-media-panel"),settings=$("ppd-media-settings");panel.hidden=true;settings.setAttribute("aria-expanded",String(!panel.hidden))}
 function setMediaPreference(allowed,playerKey=null){
  mediaPreference=allowed;try{localStorage.setItem(mediaPreferenceKey,JSON.stringify({allowed,at:Date.now()}))}catch{}
- updateMediaPanel();render();if(playerKey){if(selectedPlayer===playerKey)playerViews.get(playerKey)?.unlock(true);else selectPlayer(playerKey)}else $("heading").focus()
+ updateMediaPanel();render();if(playerKey){playerViews.get(playerKey)?.focus()}else $("heading").focus()
 }
 function selectPlayer(key){
- if(selectedPlayer===key)return;
+ if(selectedPlayer===key||!playerViews.has(key))return;
  const previous=playerViews.get(selectedPlayer);
- // Remove the previous cross-origin browsing context synchronously. A fresh iframe
- // cannot retain its audio/video state, unlike provider-specific pause messages.
+ // Do not intercept the provider's Play click. Destroy the previous browsing
+ // context as soon as the new native player acquires focus.
  selectedPlayer=null;if(previous)previous.reset();
- selectedPlayer=key;const next=playerViews.get(key);if(next)next.unlock(true)
+ selectedPlayer=key;playerViews.get(key)?.markActive()
 }
+function detectPlayerFocus(){
+ const element=document.activeElement,key=frameKeys.get(element);
+ if(key&&element.isConnected)selectPlayer(key)
+}
+document.addEventListener("focusin",detectPlayerFocus);
+window.addEventListener("blur",()=>{detectPlayerFocus();setTimeout(detectPlayerFocus,0);requestAnimationFrame(detectPlayerFocus)});
+ // Some browsers do not dispatch a second window blur when switching frames.
+ // Poll only the parent focus, never read cross-origin frame contents.
+setInterval(()=>{if(mediaPreference===true&&!document.hidden)detectPlayerFocus()},50);
 function player(b,bc){
  const embed=embeds[b.id]||b.embed||verifiedEmbeds[b.id],video=b.youtubeId||({"the-sick-man-of-europe":"MFmZM7AMEUE","bureau-de-change":"lMYkeghqoXI","zipper-melbourne":"BOLGc1qLnIY"}[b.id]||"");
  const audio=typeof embed==="string"&&/^https:\/\/bandcamp\.com\/EmbeddedPlayer\//.test(embed),hasVideo=/^[\w-]{11}$/.test(video);
@@ -147,22 +156,22 @@ function player(b,bc){
  const slot=el("div","","ppd-player-slot "+(audio?"audio":"video"));slot.id="player-"+b.id;wrap.append(slot);
  if(mediaPreference!==true){
   if(mediaPreference===false){slot.append(el("p","Lecteur externe désactivé","ppd-player-placeholder"));return wrap}
-  const start=el("button","","ppd-player-start");start.type="button";start.append(el("span","▶ Écouter sur "+provider),el("small","Autoriser tous les lecteurs externes et leurs traceurs"));start.onclick=()=>setMediaPreference(true,key);slot.append(start);return wrap
+  const start=el("button","","ppd-player-start");start.type="button";start.append(el("span","Activer les lecteurs — une fois"),el("small","Autoriser "+provider+" et les autres lecteurs externes et leurs traceurs"));start.onclick=()=>setMediaPreference(true,key);slot.append(start);return wrap
  }
  const src=audio?embed:"https://www.youtube-nocookie.com/embed/"+video+"?playsinline=1&autoplay=0";
- const overlay=el("button","","ppd-player-select");overlay.append(el("span","Sélectionner","ppd-player-select-label"));overlay.type="button";overlay.setAttribute("aria-label","Sélectionner le lecteur "+provider+" — "+b.name);overlay.setAttribute("aria-controls",slot.id);
  let frame=null;
  function mount(){
   if(frame)frame.remove();
   frame=el("iframe","","player-frame "+(audio?"audio":"video"));frame.title=provider+" : "+b.name;frame.loading="lazy";frame.allow="encrypted-media";frame.allowFullscreen=true;frame.src=src;
-  slot.insertBefore(frame,overlay);
+  frameKeys.set(frame,key);
+  frame.addEventListener("focus",()=>selectPlayer(key));
+  // Touch presses have no hover stage. If the browser exposes pointer entry
+  // on the parent iframe, stop the previous player before the tap reaches it.
+  frame.addEventListener("pointerenter",e=>{if(e.pointerType==="touch"||e.pointerType==="pen")selectPlayer(key)});
+  slot.append(frame);slot.dataset.selected="false";
  }
- function lock(){slot.dataset.selected="false";frame.tabIndex=-1;frame.inert=true;frame.setAttribute("aria-hidden","true");overlay.hidden=false}
- function unlock(focus){slot.dataset.selected="true";frame.inert=false;frame.removeAttribute("aria-hidden");frame.tabIndex=0;overlay.hidden=true;if(focus)frame.focus()}
- slot.append(overlay);mount();lock();
- playerViews.set(key,{reset(){mount();lock()},unlock});
- overlay.addEventListener("click",()=>selectPlayer(key));
- if(selectedPlayer===null){selectedPlayer=key;unlock(false)}
+ playerViews.set(key,{reset:mount,markActive(){slot.dataset.selected="true"},focus(){frame?.focus()}});
+ mount();
  return wrap
 }
 const siteRoot="https://hugdeg.github.io/post-punk-daily/";

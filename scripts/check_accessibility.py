@@ -100,11 +100,7 @@ try:
             press(p,p.locator("#ppd-media-settings"));focused(p,"#ppd-media-panel")
             press(p,p.locator("#ppd-media-yes"));focused(p,"#heading")
             expect(card.locator("iframe")).to_have_attribute("title",__import__("re").compile(".+"))
-            expect(p.locator('.ppd-player-slot[data-selected="true"]')).to_have_count(1)
-            if len(ids)>1:
-                select=p.locator(".ppd-player-select:visible").first
-                press(p,select)
-                expect(p.locator('.ppd-player-slot[data-selected="true"]')).to_have_count(1)
+            expect(p.locator("#cards iframe[inert],.ppd-player-select")).to_have_count(0)
             axe(p,f"lecteurs affichés {width}")
             reflow(p,f"lecteurs affichés {width}")
             press(p,p.locator("#ppd-media-settings"));focused(p,"#ppd-media-panel")
