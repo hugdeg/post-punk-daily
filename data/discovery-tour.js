@@ -17,7 +17,7 @@ const steps=[
 let position=0,highlight=null,openedMenu=false,scheduled=false;
 const onDiscovery=()=>$("nav").querySelector('[data-page="all"]').getAttribute("aria-pressed")==="true";
 function clear(){highlight?.classList.remove("ppd-tour-highlight");highlight=null}
-function close(restore=true){if(panel.hidden)return;clear();panel.hidden=true;open.setAttribute("aria-expanded","false");if(openedMenu&&mobileMenu.matches&&menuToggle.getAttribute("aria-expanded")==="true")setMenu(false);openedMenu=false;if(restore&&onDiscovery()){open.focus({preventScroll:true});open.scrollIntoView({block:"nearest",behavior:"auto"})}}
+function close(restore=true){if(panel.hidden)return;clear();panel.hidden=true;document.body.style.paddingBottom="";open.setAttribute("aria-expanded","false");if(openedMenu&&mobileMenu.matches&&menuToggle.getAttribute("aria-expanded")==="true")setMenu(false);openedMenu=false;if(restore&&onDiscovery()){open.focus({preventScroll:true});open.scrollIntoView({block:"nearest",behavior:"auto"})}}
 function sync(){const visible=onDiscovery();open.hidden=!visible;if(!visible)close(false)}
 function paint(scroll){if(panel.hidden)return;const step=steps[position];
  if(step.filters&&mobileMenu.matches&&menuToggle.getAttribute("aria-expanded")!=="true"){setMenu(true);openedMenu=true}
@@ -30,7 +30,7 @@ function paint(scroll){if(panel.hidden)return;const step=steps[position];
  if(scroll&&target){const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;target.scrollIntoView({block:"start",behavior:reduced?"auto":"smooth"})}
 }
 function move(n){position=Math.max(0,Math.min(steps.length-1,n));paint(true);$("ppd-tour-title").focus({preventScroll:true})}
-open.addEventListener("click",()=>{if(!panel.hidden){close();return}position=0;panel.hidden=false;open.setAttribute("aria-expanded","true");paint(true);$("ppd-tour-title").focus({preventScroll:true})});
+open.addEventListener("click",()=>{if(!panel.hidden){close();return}position=0;document.body.style.paddingBottom="65dvh";panel.hidden=false;open.setAttribute("aria-expanded","true");paint(true);$("ppd-tour-title").focus({preventScroll:true})});
 $("ppd-tour-close").addEventListener("click",()=>close());
 $("ppd-tour-back").addEventListener("click",()=>move(position-1));
 $("ppd-tour-next").addEventListener("click",()=>position===steps.length-1?close():move(position+1));
