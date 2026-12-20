@@ -21,7 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify editorial quality
-        run: node scripts/check_editorial.mjs
+        run: |
+          node scripts/check_editorial.mjs
+          node scripts/check_i18n.mjs
       - name: Upload editorial report
         if: always()
         uses: actions/upload-artifact@v4
@@ -69,7 +71,9 @@ jobs:
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium webkit
       - name: Verify CSP in browser before publishing
-        run: python3 scripts/check_csp.py
+        run: |
+          python3 scripts/check_csp.py
+          python3 scripts/check_i18n.py
       - name: Install accessibility audit dependency
         run: npm install --prefix "$RUNNER_TEMP/ppd-axe" --ignore-scripts --no-audit --no-fund axe-core@4.10.3
       - name: Verify accessibility before publishing

@@ -22,7 +22,7 @@ if(typeof document==="undefined")return;
 const configUrl=new URL("theme-calendar.json",document.currentScript.src);
 const slot=document.getElementById("ppd-theme-caption");
 if(!slot)return;
-const formatDate=new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",timeZone:"UTC"});
+const formatDate=new Intl.DateTimeFormat(window.PPDLanguage?.locale||"fr-FR",{day:"numeric",month:"long",timeZone:"UTC"});
 const asDate=s=>new Date(s+"T00:00:00Z");
 function render(config){
   const theme=selectTheme(config,new Date());
@@ -35,11 +35,11 @@ function render(config){
       a.href=f.url;a.target="_blank";a.rel="noopener noreferrer";
       const from=asDate(f.start),to=asDate(f.end);
       const dates=typeof formatDate.formatRange==="function"?formatDate.formatRange(from,to):formatDate.format(from)+" – "+formatDate.format(to);
-      const strong=document.createElement("strong");strong.textContent=f.name;
+      const strong=document.createElement("strong");strong.textContent=window.PPDLanguage?.t(f.name)||f.name;
       const small=document.createElement("span");small.textContent=f.city+" · "+dates;
       a.append(strong,small);slot.append(a);
     }
-  }else if(theme.name){slot.textContent=theme.name;}
+  }else if(theme.name){slot.textContent=window.PPDLanguage?.t(theme.name)||theme.name;}
 }
 fetch(configUrl,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Calendar unavailable");return r.json()}).then(config=>{
   render(config);

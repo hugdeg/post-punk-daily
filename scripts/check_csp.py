@@ -26,7 +26,7 @@ try:
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
         for url,expected,width in [(base,len(artists),390),(base+"artistes/"+artists[0]+"/",1,1280)]:
-            page=browser.new_page(viewport={"width":width,"height":844})
+            page=browser.new_page(locale="fr-FR",viewport={"width":width,"height":844})
             page.add_init_script("window.__cspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.__cspViolations.push(e.violatedDirective+' '+e.blockedURI));")
             provider_requests=[]; event_requests=[]
             def capture(req):
@@ -97,7 +97,7 @@ try:
             print("PASS",url,expected,"cards, default players, opt-out, voting controls; injected script blocked")
             page.close()
         # The privacy page exposes direct independent choices without tracking.
-        page=browser.new_page(viewport={"width":390,"height":844})
+        page=browser.new_page(locale="fr-FR",viewport={"width":390,"height":844})
         page.route("https://**/*",mock)
         page.goto(base+"confidentialite/",wait_until="domcontentloaded")
         assert "activée" in page.locator("#audience-status").inner_text()
@@ -117,7 +117,7 @@ try:
         page.close()
         # Exercise true cross-origin native clicks in both directions. No parent overlays.
         def switch_providers(engine, touch):
-            page=engine.new_page(viewport={"width":390,"height":844},has_touch=touch,is_mobile=touch)
+            page=engine.new_page(locale="fr-FR",viewport={"width":390,"height":844},has_touch=touch,is_mobile=touch)
             page.route("https://**/*",mock)
             page.route("**/data/players.json",lambda r:r.fulfill(status=200,content_type="application/json",body="{}"))
             page.goto(base,wait_until="networkidle")

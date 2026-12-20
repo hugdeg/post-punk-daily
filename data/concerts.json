@@ -34,7 +34,8 @@
         }
       ],
       "note": "Horaires annoncés par la salle."
-    }
+    },
+    "descriptionEn": "DIIV and She's Green have been announced by Antipode. Doors open at 8 pm, concerts start at 8:30 pm."
   },
   {
     "artist": "Chest.",
@@ -71,7 +72,8 @@
         }
       ],
       "note": "Horaire de passage non encore annoncé."
-    }
+    },
+    "descriptionEn": "Chest. is announced for Sunday 13 June at the God Save The Kouign festival. Set time not yet confirmed."
   },
   {
     "artist": "Mouth Ulcers",
@@ -108,7 +110,8 @@
         }
       ],
       "note": "Horaire de passage non encore annoncé."
-    }
+    },
+    "descriptionEn": "Mouth Ulcers is announced for Sunday 13 June at the God Save The Kouign festival. Set time not yet confirmed."
   },
   {
     "artist": "Tramhaus",
@@ -150,6 +153,7 @@
         }
       ],
       "note": "Jour confirmé par un agenda spécialisé, présence confirmée par le festival; horaire de passage non confirmé."
-    }
+    },
+    "descriptionEn": "Au Pont du Rock has announced Tramhaus among its first artists for 2027. Saturday 31 July is listed by InfoConcert; check the official ticket office for set time and price."
   }
 ]
