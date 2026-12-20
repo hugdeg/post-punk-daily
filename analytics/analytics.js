@@ -107,33 +107,76 @@ $("pushDisable").onclick=()=>pushAction($("pushDisable"),async status=>{
 
 
 const projectLabels={realise:"Réalisé",en_cours:"En cours",a_faire:"À faire",a_verifier:"À vérifier",plus_tard:"Plus tard"};
+const projectPriorities={P1:"P1 · Haute",P2:"P2 · Normale",P3:"P3 · Basse"};
+const projectHeaders=()=>({apikey:key,Authorization:"Bearer "+token});
+const projectDate=x=>x?new Date(x+"T12:00:00Z").toLocaleDateString("fr-FR"):"Non définie";
+async function projectGet(path){
+ const r=await fetch(base+"/rest/v1/"+path,{headers:projectHeaders(),cache:"no-store"});
+ if(!r.ok)throw Error("HTTP "+r.status);
+ return r.json();
+}
+async function projectSave(t,changes){
+ const r=await fetch(base+"/rest/v1/ppd_project_tasks?id=eq."+encodeURIComponent(t.id),{method:"PATCH",headers:{...projectHeaders(),"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(changes)});
+ if(!r.ok)throw Error("HTTP "+r.status);
+ const rows=await r.json();if(!Array.isArray(rows)||rows.length!==1)throw Error("Enregistrement non confirmé");
+ Object.assign(t,rows[0]);
+}
+function projectSelect(values,value){
+ const select=document.createElement("select");
+ for(const [k,v] of Object.entries(values)){const option=el("option",v);option.value=k;select.append(option)}
+ select.value=value;return select;
+}
 async function loadProject(){
  const status=$("projectStatus"),out=$("projectTasks"),summary=$("projectSummary");
  if(!token){status.textContent="Connexion MFA nécessaire.";return}
- status.textContent="Chargement des tâches…";
+ status.textContent="Chargement du plan…";
  try{
-  const r=await fetch(base+"/rest/v1/ppd_project_tasks?select=id,chantier,title,status,priority&order=chantier.asc,title.asc",{headers:{apikey:key,Authorization:"Bearer "+token},cache:"no-store"});
-  if(!r.ok)throw Error("Accès refusé ou API indisponible (HTTP "+r.status+")");
-  const tasks=await r.json();if(!Array.isArray(tasks))throw Error("Réponse inattendue");
-  out.replaceChildren();
-  summary.textContent=tasks.length+" actions · "+new Set(tasks.map(x=>x.chantier)).size+" chantiers · "+tasks.filter(x=>x.status==="realise").length+" réalisées";
-  status.textContent=tasks.length?"Statuts modifiables par l'administrateur.":"Aucune tâche accessible à ce compte.";
+  const tasks=await projectGet("ppd_project_tasks?select=id,chantier,title,status,priority,due_date,updated_at&order=chantier.asc,title.asc");
+  const history=await projectGet("ppd_project_task_history?select=task_id,changed_at,old_status,new_status,old_priority,new_priority,old_due_date,new_due_date&order=changed_at.desc&limit=100");
+  if(!Array.isArray(tasks)||!Array.isArray(history))throw Error("Réponse inattendue");
+  out.replaceChildren();summary.replaceChildren();
+  const completed=tasks.filter(t=>t.status==="realise").length,active=tasks.filter(t=>t.status!=="plus_tard");
+  const percent=active.length?Math.round(active.filter(t=>t.status==="realise").length/active.length*100):0;
+  summary.append(el("p",tasks.length+" tâches · "+new Set(tasks.map(t=>t.chantier)).size+" chantiers · "+completed+" réalisées","hint"));
+  const progress= document.createElement("progress");progress.max=100;progress.value=percent;progress.setAttribute("aria-label","Tâches terminées hors idées futures");summary.append(progress,el("p",percent+" % de tâches terminées (hors « Plus tard »). Ce taux ne mesure pas l'effort restant.","hint"));
+  const upcoming=tasks.filter(t=>t.due_date&&t.status!=="realise").sort((a,b)=>a.due_date.localeCompare(b.due_date)).slice(0,5);
+  if(upcoming.length){const h=el("h3","Prochaines échéances");summary.append(h);for(const t of upcoming)summary.append(el("p",projectDate(t.due_date)+" — "+t.title,"hint"))}
+  status.textContent="Échéances, priorités et statuts modifiables. Historique des 100 dernières modifications.";
+  const historyByTask=new Map();
+  for(const h of history){if(!historyByTask.has(h.task_id))historyByTask.set(h.task_id,[]);historyByTask.get(h.task_id).push(h)}
   for(const t of tasks){
-   const article=el("article","","panel");article.append(el("p",t.chantier+" · "+t.priority,"hint"),el("h3",t.title));
-   const label=el("label","Statut de la tâche : "+t.title);const select=document.createElement("select");
-   for(const [v,title] of Object.entries(projectLabels)){const opt=el("option",title);opt.value=v;select.append(opt)}
-   select.value=t.status;label.append(select);article.append(label);out.append(article);
-   select.onchange=async()=>{
-    select.disabled=true;const wanted=select.value;
-    try{
-     const u=await fetch(base+"/rest/v1/ppd_project_tasks?id=eq."+encodeURIComponent(t.id),{method:"PATCH",headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({status:wanted,updated_at:new Date().toISOString()})});
-     if(!u.ok)throw Error("HTTP "+u.status);
-     const updated=await u.json();if(!Array.isArray(updated)||updated.length!==1)throw Error("Mise à jour non confirmée");
-     t.status=wanted;status.textContent="Statut enregistré.";
-    }catch(e){select.value=t.status;status.textContent="Mise à jour impossible : "+e.message}finally{select.disabled=false}
-   };
+   const article=el("article","","project-task");
+   article.append(el("p",t.chantier,"hint"),el("h3",t.title));
+   const controls=el("div","","project-controls");
+   const fields=[
+    ["Statut",projectSelect(projectLabels,t.status),"status"],
+    ["Priorité",projectSelect(projectPriorities,t.priority),"priority"],
+    ["Échéance",document.createElement("input"),"due_date"]
+   ];
+   fields[2][1].type="date";fields[2][1].value=t.due_date||"";
+   for(const [caption,control,field] of fields){
+    const label=el("label",caption);label.append(control);controls.append(label);
+    control.onchange=async()=>{
+     const before=t[field]||"",value=field==="due_date"?(control.value||null):control.value;
+     control.disabled=true;
+     try{await projectSave(t,{[field]:value});status.textContent="Modification enregistrée et historisée.";await loadProject()}
+     catch(e){control.value=before;status.textContent="Enregistrement impossible : "+e.message;control.disabled=false}
+    };
+   }
+   article.append(controls);
+   const entries=historyByTask.get(t.id)||[];
+   const details=document.createElement("details");const head=document.createElement("summary");head.textContent="Historique ("+entries.length+")";details.append(head);
+   if(!entries.length)details.append(el("p","Aucune modification enregistrée depuis l'activation du suivi.","hint"));
+   for(const h of entries){
+    const changes=[];
+    if(h.old_status!==h.new_status)changes.push("Statut : "+(projectLabels[h.old_status]||h.old_status)+" → "+(projectLabels[h.new_status]||h.new_status));
+    if(h.old_priority!==h.new_priority)changes.push("Priorité : "+h.old_priority+" → "+h.new_priority);
+    if(h.old_due_date!==h.new_due_date)changes.push("Échéance : "+projectDate(h.old_due_date)+" → "+projectDate(h.new_due_date));
+    details.append(el("p",new Date(h.changed_at).toLocaleString("fr-FR")+" · "+changes.join(" ; "),"hint"));
+   }
+   article.append(details);out.append(article);
   }
- }catch(e){out.replaceChildren();summary.textContent="";status.textContent="Plan projet indisponible : "+e.message}
+ }catch(e){out.replaceChildren();summary.replaceChildren();status.textContent="Plan projet indisponible : "+e.message}
 }
 $("projectRefresh").onclick=loadProject;
 
