@@ -107,7 +107,7 @@ for(const b of sorted){
   console.log(b.id+' '+(image?'image configured':'no verified image')+' '+url);
 }
 const homeTitle='Post-Punk Daily — Découvertes post-punk, punk et new wave';
-const homeDesc='Journal musical indépendant : découvrez des groupes post-punk, cold wave, garage et art punk du monde entier. Écoutez, partagez et suivez albums et concerts.';
+const homeDesc='Journal musical indépendant : découvrez chaque jour un groupe post-punk, punk, new wave, cold wave ou garage du monde entier. Écoutez et partagez.';
 const first=sorted.find(b=>imageFor(b)),homeImage=first?imageFor(first):'';
 const homeGraph=[website,{'@type':'CollectionPage','@id':base,url:base,name:homeTitle,description:homeDesc,isPartOf:{'@id':website['@id']},mainEntity:{'@type':'ItemList',name:'Le journal des découvertes',itemListElement:sorted.map((b,i)=>({'@type':'ListItem',position:i+1,url:urlFor(b),name:b.name}))}},...albumData(albums),...concertData(concerts)];
 const homeMeta=tags(homeTitle,homeDesc,base,homeImage,first?'Dernière découverte : '+first.name:'')+'\n'+jsonld(homeGraph);

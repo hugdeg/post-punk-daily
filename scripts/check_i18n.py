@@ -21,6 +21,10 @@ with sync_playwright() as p:
         page.goto(base)
         expect(page.locator("html")).to_have_attribute("lang",lang)
         expect(page.locator("#heading")).to_have_text(heading)
+        expect(page.locator("header .eyebrow").first).to_have_text("Independent music discovery journal" if lang=="en" else "Journal indépendant de découvertes musicales")
+        expected_desc="Independent music journal: discover a post-punk, punk, new wave, cold wave or garage band from around the world every day. Listen and share." if lang=="en" else "Journal musical indépendant : découvrez chaque jour un groupe post-punk, punk, new wave, cold wave ou garage du monde entier. Écoutez et partagez."
+        for selector in ('meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'):
+            expect(page.locator(selector)).to_have_attribute("content",expected_desc)
         expect(page.locator("#cards article").first.locator(".editorial")).to_contain_text(latest["descEn" if lang=="en" else "desc"].replace("*",""))
         expect(page.locator("#cards article").first.locator(".ppd-community")).to_be_visible()
         expect(page.locator("#ppd-suggestion-panel")).to_be_hidden()

@@ -63,6 +63,7 @@ def check(live=False):
         else: print("::warning::SEO: image preview absent",path or "home")
         assert page.meta.get("twitter:card") in ("summary","summary_large_image")
         if not path:
+            assert page.meta["description"] == "Journal musical indépendant : découvrez chaque jour un groupe post-punk, punk, new wave, cold wave ou garage du monde entier. Écoutez et partagez.", "public discovery-only homepage description"
             assert set(page.articles)==set(ids) and len(page.articles)==len(ids), "static homepage cards"
             assert expected-{BASE,BASE+"confidentialite/"} <= set(page.links), "crawlable artist links"
             assert any(n["@type"]=="CollectionPage" for n in page.graph)

@@ -9,3 +9,6 @@ Le script check_seo.py vérifie chaque page avant déploiement, puis sur le site
 ## Indexation et mesure externe
 
 Ajouter la propriété URL-prefix https://post-punk-daily.deghorain.com/ dans Google Search Console et vérifier sa propriété via la méthode HTML (fichier ou balise fourni par Google). Soumettre https://post-punk-daily.deghorain.com/sitemap.xml puis importer la propriété dans Bing Webmaster Tools ou la vérifier séparément et soumettre le sitemap. Le propriétaire du compte doit autoriser cette étape. Les rapports impressions, clics, CTR, position, indexation et erreurs d'exploration dépendent des données remontées par ces services; ils ne sont pas disponibles tant que la propriété n'est pas vérifiée. Ne pas inventer de trafic ni utiliser de requêtes site: comme mesure exhaustive.
+
+
+La description promotionnelle de l'accueil est consacrée uniquement aux découvertes musicales (voir `docs/communication.md`). Les annonces d'albums et de concerts conservent leurs données structurées et leurs rubriques ; la veille n'est pas modifiée.
