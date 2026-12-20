@@ -14,7 +14,7 @@ html[data-ppd-theme]:not([data-ppd-theme="default"]) .journal-intro #count{color
 #ppd-theme-caption a span{color:#d2cec5;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:none}
 html[data-ppd-theme]:not([data-ppd-theme="default"]) header::before{content:"";position:absolute;z-index:0;pointer-events:none;inset:0;opacity:.8;background:var(--theme-texture);mask-image:linear-gradient(90deg,transparent 16%,#000 85%);}
 html[data-ppd-theme]:not([data-ppd-theme="default"]) header::after{content:"";position:absolute;z-index:0;pointer-events:none;width:clamp(98px,25vw,250px);height:clamp(105px,20vw,190px);right:10px;bottom:15px;background:var(--theme-art);opacity:.85;clip-path:var(--theme-clip,inset(0));}
-[data-ppd-theme="christmas"]{--theme-accent:#ff766e;--theme-texture:radial-gradient(circle at 18% 24%,#f2eee56b 0 1px,transparent 2px),radial-gradient(circle at 53% 73%,#f2eee544 0 1px,transparent 2px),radial-gradient(ellipse at 100% 80%,#193d2d 0%,transparent 66%);--theme-art:radial-gradient(circle at 55% 26%,#eac97d 0 2%,transparent 2.8%),radial-gradient(circle at 43% 46%,#ff766e 0 2.5%,transparent 3.2%),radial-gradient(circle at 68% 63%,#eac97d 0 2.4%,transparent 3.2%),radial-gradient(circle at 28% 80%,#ff766e 0 2.3%,transparent 3.1%),radial-gradient(circle at 76% 85%,#ff766e 0 2.2%,transparent 3%),repeating-linear-gradient(163deg,#608c65 0 3px,#284f39 3px 7px,#162e25 7px 11px);--theme-clip:polygon(55% 0,74% 34%,65% 34%,88% 63%,77% 63%,100% 94%,61% 94%,61% 100%,49% 100%,49% 94%,9% 94%,32% 63%,21% 63%,44% 34%,35% 34%);}
+[data-ppd-theme="christmas"]{--theme-accent:#ff594d;--theme-texture:radial-gradient(circle at 18% 24%,#ffffff40 0 1px,transparent 2px),radial-gradient(circle at 53% 73%,#ffffff28 0 1px,transparent 2px),radial-gradient(ellipse at 100% 50%,#ffffff09 0%,transparent 66%);--theme-art:none;}
 [data-ppd-theme="christmas"] header::before{background-size:49px 61px,77px 83px,100% 100%}
 [data-ppd-theme="new-year"]{--theme-accent:#e0d1a0;--theme-texture:radial-gradient(ellipse at right,#38352a,transparent 63%);--theme-art:repeating-conic-gradient(from 25deg,#b7b6ac 0deg 1deg,transparent 1deg 16deg,#b6a36a 16deg 18deg,transparent 18deg 42deg);--theme-clip:circle(48%);}
 [data-ppd-theme="halloween"]{--theme-accent:#ffa269;--theme-texture:radial-gradient(ellipse at right,#49281a,transparent 60%);--theme-art:radial-gradient(circle at 55% 47%,#bd7139 0 35%,transparent 36%),repeating-linear-gradient(0deg,#111 0 8px,transparent 8px 13px);--theme-clip:polygon(4% 28%,35% 48%,46% 16%,55% 29%,64% 16%,70% 48%,96% 28%,85% 70%,64% 60%,55% 91%,44% 60%,22% 70%);}
@@ -33,3 +33,22 @@ html[data-ppd-theme]:not([data-ppd-theme="default"]) header::after{content:"";po
 }
 
 @media(forced-colors:active){html[data-ppd-theme] header::before,html[data-ppd-theme] header::after{display:none}}
+
+/* Brand masthead: existing P. logo; seasonal illustration never overlaps the title. */
+header h1.ppd-masthead{display:flex;align-items:center;justify-content:space-between;gap:clamp(8px,2vw,28px);font-size:clamp(46px,8vw,112px);margin:24px 0}
+header .ppd-masthead .ppd-home-link{display:flex;align-items:center;gap:clamp(12px,2vw,28px);min-width:0}
+header .ppd-brand-logo{display:block;width:clamp(64px,12vw,152px);height:auto;flex:none}
+html header .ppd-masthead .ppd-brand-name,html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-masthead .ppd-brand-name{color:#fff;white-space:nowrap;line-height:.86}
+html header .ppd-masthead .ppd-brand-dot,
+html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-masthead .ppd-brand-dot{color:#ff594d}
+html[data-ppd-theme="christmas"] header::after{display:none}
+html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{content:"";display:block;flex:0 0 clamp(104px,19vw,210px);height:clamp(148px,20vw,242px);background:url("christmas-tree.webp") center/contain no-repeat;pointer-events:none}
+@media(max-width:760px){
+ header h1.ppd-masthead{font-size:clamp(30px,7vw,56px);margin:17px 0 16px}
+ header .ppd-masthead .ppd-home-link{gap:10px}
+ header .ppd-brand-logo{width:clamp(48px,12vw,84px)}
+ html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{flex-basis:clamp(66px,19vw,136px);height:clamp(88px,24vw,162px)}
+}
+@media(max-width:360px){header h1.ppd-masthead{font-size:28px}header .ppd-brand-logo{width:44px}}
+@media(prefers-contrast:more){html[data-ppd-theme="christmas"] header::before{display:none}}
+@media(forced-colors:active){html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{display:none}html header .ppd-masthead .ppd-brand-name,html header .ppd-masthead .ppd-brand-dot{color:LinkText}}

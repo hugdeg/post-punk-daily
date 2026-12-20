@@ -13,6 +13,12 @@
 
 **État :** intégration technique préparée, aucun test Gemini exécuté faute de secret API configuré.
 
+## En-tête public et Noël (20/12/2026)
+
+- [x] Intégrer le logo P. existant dans l’en-tête public, conserver le nom blanc et le point rouge.
+- [x] Remplacer le sapin géométrique par une illustration de sapin réaliste, non photographique, noir/blanc/rouge.
+- [ ] Confirmer le rendu sur la page déployée, sur mobile et ordinateur.
+
 ## À faire — Identité graphique (20/12/2026)
 
 - [ ] Retrouver ou récupérer le visuel original de marque Post-Punk Daily (fichier source si possible).
