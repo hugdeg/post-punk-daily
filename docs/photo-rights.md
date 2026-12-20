@@ -1,6 +1,6 @@
 # Registre des droits photographiques — Post-Punk Daily
 
-Mise à jour : 19/12/2026. **Le crédit n'est pas une licence.** La décision de l'éditeur de conserver temporairement les photos existantes ne remplace pas l'autorisation des ayants droit. Le fichier photo-rights.json conserve les URLs et les états de suivi.
+Mise à jour : 20/12/2026. **Le crédit n'est pas une licence.** La décision de l'éditeur de conserver temporairement les photos existantes ne remplace pas l'autorisation des ayants droit. Le fichier photo-rights.json conserve les URLs et les états de suivi.
 
 | Artiste | Crédit/source indiqué | État |
 |---|---|---|
@@ -16,6 +16,10 @@ Mise à jour : 19/12/2026. **Le crédit n'est pas une licence.** La décision de
 | zipper-melbourne | [Backseat Mafia · Crédit photographique non identifié](https://www.backseatmafia.com/track-zipper-reveals-stunning-post-punk-new-single-hiko/) | À confirmer |
 
 | plum-chicago | [© Shannon Marks · Dossier de presse officiel PLUM](https://plumtheband.com/press) | Presse autorisée ; aperçus à confirmer |
+
+| diagram-brothers-manchester | [Photo d’archive · Site d’Andy Diagram · Photographe non identifié](https://andydiagram.com/about/past/) | À confirmer — exception éditoriale du 20/12/2026 |
+
+The Diagram Brothers : [photo d’archive des quatre membres](https://4.bp.blogspot.com/-Hmmqg8Tf6eY/Tui-8vLWvCI/AAAAAAAAAD8/u6d5hskOXLw/s320/Simon+Fraser+Andy+Lawrence+with+computer.jpg) publiée par Andy Diagram. Photographe et droits de republication/aperçus non établis. Décision explicite de l’éditeur de publier comme les précédentes fiches, exclusivement via lien distant sans copie locale. Cette décision n’est pas une autorisation du titulaire des droits.
 
 PLUM : le dossier officiel autorise gratuitement les photos pour la presse consacrée au groupe avec crédit. Visuel exact : [photo Shannon Marks](https://plumtheband.com/assets/img/downloads/plum_photoby-shannonmarks%28%40shhanno%29-30.jpg). Vérification du 19/12/2026. Usage des aperçus de partage non explicite ; décision de l’éditeur de publier malgré cette réserve. Lien distant, sans copie dans le dépôt.
 

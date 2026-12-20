@@ -16,6 +16,8 @@ for(const band of bands){
  if(entry.status==='pending_existing'&&legacy.has(band.id)&&entry.reviewed_on==='2026-12-18'){
     console.warn('::warning::'+band.id+' — pending legacy authorization; external-only');
     if(p.reuse_authorized)throw Error('Unconfirmed photo must not be copied: '+band.id);
+ }else if(band.id==='diagram-brothers-manchester'&&entry.status==='pending_editor_approved'&&entry.reviewed_on==='2026-12-20'&&entry.permission_evidence===null&&entry.note.includes('Décision explicite de l’éditeur')&&!p.reuse_authorized&&p.url==="https://4.bp.blogspot.com/-Hmmqg8Tf6eY/Tui-8vLWvCI/AAAAAAAAAD8/u6d5hskOXLw/s320/Simon+Fraser+Andy+Lawrence+with+computer.jpg"){
+    console.warn('::warning::'+band.id+' — specific editor-approved pending authorization; external-only');
  }else if(entry.status!=='authorized'||typeof entry.permission_evidence!=='string'||!entry.permission_evidence.trim()){
     throw Error('New photo requires documented permission: '+band.id);
  }

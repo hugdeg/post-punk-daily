@@ -439,6 +439,60 @@
         }
       ],
       "note": "Texte et classification validés le 19 décembre 2026. La date de sortie exacte n'est pas affirmée : le dossier de presse indique le 20 août et Bandcamp le 21 août 2026. Comparaison musicale éditoriale ; photo traitée séparément."
+    },
+    "diagram-brothers-manchester": {
+      "checkedOn": "2026-12-20",
+      "reviewed": {
+        "name": "The Diagram Brothers",
+        "date": "2026-12-20",
+        "city": "Manchester",
+        "country": "Royaume-Uni",
+        "genres": [
+          "Post-punk",
+          "Art punk",
+          "Dance-punk"
+        ],
+        "desc": "Retour en 1981 avec *The Diagram Brothers*. Le quatuor mancunien mêlait rythmes saccadés, guitares dissonantes et humour absurde. Une petite pépite de l’histoire du post-punk !",
+        "whatsappMessage": "Retour en 1981 avec *The Diagram Brothers*. Le quatuor mancunien mêlait rythmes saccadés, guitares dissonantes et humour absurde. Une petite pépite de l’histoire du post-punk !\n\nhttps://ltmrecordings.bandcamp.com/track/isnt-it-interesting-how-neutron-bombs-work",
+        "source": "https://www.ltmrecordings.com/diagram_brothers.html",
+        "bandcamp": "https://ltmrecordings.bandcamp.com/track/isnt-it-interesting-how-neutron-bombs-work",
+        "youtubeId": "v9uw6DrEj-w",
+        "albumUrl": "https://ltmrecordings.bandcamp.com/album/some-marvels-of-modern-science",
+        "infoUrl": "https://www.ltmrecordings.com/diagram_brothers.html"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://www.ltmrecordings.com/diagram_brothers.html",
+          "supports": "Manchester, formation en 1979 et séparation en 1982, quatuor, dissonances et rythmes disco/rock, humour, album paru en 1981."
+        },
+        {
+          "type": "primary",
+          "url": "https://ltmrecordings.bandcamp.com/track/isnt-it-interesting-how-neutron-bombs-work",
+          "supports": "Morceau représentatif et lien direct du label LTM."
+        },
+        {
+          "type": "primary",
+          "url": "https://ltmrecordings.bandcamp.com/album/some-marvels-of-modern-science",
+          "supports": "Album original de 1981 ; mise en ligne numérique 2025, non nouvelle activité."
+        },
+        {
+          "type": "primary",
+          "url": "https://andydiagram.com/about/past/",
+          "supports": "Photo d’archive des quatre membres, publiée par le bassiste Andy Diagram."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.youtube.com/watch?v=v9uw6DrEj-w",
+          "supports": "Morceau du catalogue officiel Diagram Brothers – Topic, playlist Some Marvels Of Modern Science + Singles."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.mdmarchive.co.uk/artefact/16806/Diagram-Brothers-Press-1980",
+          "supports": "Archive de l’entretien NME du 8 novembre 1980, identité et contexte historique."
+        }
+      ],
+      "note": "Découverte patrimoniale ; date de fiche = validation. Description subjective, droits de réutilisation photo non établis, décision éditoriale explicite de publier en externe uniquement ; Discogs et Deezer non vérifiés."
     }
   }
 }
