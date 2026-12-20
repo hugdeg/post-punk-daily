@@ -116,7 +116,11 @@ const privacyUrl=base+'confidentialite/';
 const privacyPath=join(root,'confidentialite','index.html');
 const privacy=readFileSync(privacyPath,'utf8');
 writeFileSync(privacyPath,privacy.replace('</title>','</title><link rel="canonical" href="'+privacyUrl+'"><meta name="description" content="Politique de confidentialité, données personnelles et droits photographiques de Post-Punk Daily.">'));
-const urls=[base,...sorted.map(urlFor),privacyUrl];
+const sourcesUrl=base+'sources/';
+const sourcesPath=join(root,'sources','index.html');
+const sources=readFileSync(sourcesPath,'utf8');
+writeFileSync(sourcesPath,sources.replace('</title>','</title><link rel="canonical" href="'+sourcesUrl+'"><meta name="description" content="Sources musicales, labels, médias et utilisation de l’intelligence artificielle par Post-Punk Daily.">'));
+const urls=[base,...sorted.map(urlFor),privacyUrl,sourcesUrl];
 // Do not invent modification dates.
 writeFileSync(join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+esc(u)+'</loc></url>').join('\n')+'\n</urlset>\n');
 writeFileSync(join(root,'data','artists.json'),JSON.stringify([...seen],null,2)+'\n');

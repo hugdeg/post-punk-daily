@@ -49,6 +49,8 @@ jobs:
           cp -r data public/
           cp -r analytics public/
           cp -r confidentialite public/
+          cp -r sources public/
+          test -s public/sources/index.html
           node scripts/check_photo_rights.mjs
           python3 scripts/prepare_photos.py
           python3 scripts/resolve_site_icons.py

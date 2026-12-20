@@ -41,7 +41,7 @@ def check(live=False):
         return (Path("public")/(path+"index.html" if not path or path.endswith("/") else path)).read_text(encoding="utf-8")
     ids=json.loads(read("data/artists.json"))
     assert ids and len(ids)==len(set(ids)) and all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",x) for x in ids)
-    paths=[""]+["artistes/"+x+"/" for x in ids]+["confidentialite/"]
+    paths=[""]+["artistes/"+x+"/" for x in ids]+["confidentialite/","sources/"]
     expected={BASE+p for p in paths}
     locs=[x.text for x in ET.fromstring(read("sitemap.xml")).findall("s:url/s:loc",NS)]
     assert len(locs)==len(expected) and set(locs)==expected, "sitemap missing or extra URLs"
@@ -54,6 +54,9 @@ def check(live=False):
         titles.add(page.titles[0])
         assert page.meta.get("description"), "description "+path
         assert "noindex" not in page.meta.get("robots",""), "public page noindex "+path
+        if path=="sources/":
+            assert "../" in page.links and "Sources" in page.titles[0], "Sources navigation and page content"
+            continue
         if path=="confidentialite/": continue
         assert page.meta.get("og:url")==url and page.meta.get("og:title")==page.titles[0], "Open Graph "+path
         assert page.meta.get("og:description")==page.meta["description"], "OG description "+path
@@ -65,8 +68,9 @@ def check(live=False):
         if not path:
             assert page.meta["description"] == "Journal musical indépendant : découvrez chaque jour un groupe post-punk, punk, new wave, cold wave ou garage du monde entier. Écoutez et partagez.", "public discovery-only homepage description"
             assert set(page.articles)==set(ids) and len(page.articles)==len(ids), "static homepage cards"
-            assert expected-{BASE,BASE+"confidentialite/"} <= set(page.links), "crawlable artist links"
+            assert expected-{BASE,BASE+"confidentialite/",BASE+"sources/"} <= set(page.links), "crawlable artist links"
             assert any(n["@type"]=="CollectionPage" for n in page.graph)
+            assert "sources/" in page.links, "Sources menu link missing"
         else:
             assert page.articles==[path.split("/")[1]] and len(page.edit)==1 and page.edit[0].strip(), "static editorial "+path
             assert {"MusicGroup","BlogPosting","WebPage"} <= {n["@type"] for n in page.graph}, "structured data "+path
