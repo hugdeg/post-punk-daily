@@ -183,7 +183,7 @@ try:
         for width in [320,390,768,1280]:
             p.set_viewport_size({"width":width,"height":900})
             p.evaluate("()=>{document.documentElement.dataset.ppdTheme='new-year';document.documentElement.dataset.ppdNewYear='2027'}")
-            assert "new-year-2027.webp" in p.evaluate("()=>getComputedStyle(document.querySelector('.ppd-season-art')).backgroundImage")
+            expect(p.locator(".ppd-season-art")).to_have_css("background-image",__import__("re").compile(r"new-year-2027\.webp"))
             reflow(p,"Nouvel An 2027 "+str(width))
             p.evaluate("()=>{document.documentElement.dataset.ppdTheme='christmas';delete document.documentElement.dataset.ppdNewYear}")
             expect(p.locator(".ppd-season-art")).to_have_css("background-image",__import__("re").compile(r"christmas-fanzine\.webp"))
@@ -194,7 +194,7 @@ try:
             p.evaluate("()=>{document.documentElement.dataset.ppdTheme='new-year';document.documentElement.dataset.ppdNewYear='2027'}")
         assert p.evaluate("async()=>{const r=await fetch('data/new-year-2027.webp');return r.ok && r.headers.get('content-type').includes('image/webp')}")
         p.evaluate("()=>document.documentElement.dataset.ppdNewYear='2028'")
-        assert "new-year-2027.webp" not in p.evaluate("()=>getComputedStyle(document.querySelector('.ppd-season-art')).backgroundImage")
+        expect(p.locator(".ppd-season-art")).not_to_have_css("background-image",__import__("re").compile(r"new-year-2027\.webp"))
         p.close();browser.close()
 finally:
     server.shutdown()
