@@ -7,7 +7,7 @@ summary = []
 failed = False
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
-    page = browser.new_page()
+    page = browser.new_page(locale="fr-FR")
     responses = {}
     page.on("response", lambda r: responses.update({r.url: (r.status, r.headers.get("content-type",""))}))
     expected = open("public/index.html", encoding="utf-8").read()
