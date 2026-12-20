@@ -1,21 +1,5 @@
-/* Original seasonal artwork; limited to the masthead and journal introduction. */
-#ppd-theme-caption[hidden]{display:none}
-html[data-ppd-theme]:not([data-ppd-theme="default"]) header{position:relative;isolation:isolate;border-bottom:2px solid var(--theme-accent,#ff594d)}
-html[data-ppd-theme]:not([data-ppd-theme="default"]) header>.header-top,
-html[data-ppd-theme]:not([data-ppd-theme="default"]) header>h1,
-html[data-ppd-theme]:not([data-ppd-theme="default"]) header>.eyebrow,
-#ppd-theme-caption{position:relative;z-index:1}
-html[data-ppd-theme]:not([data-ppd-theme="default"]) header .accent,
-html[data-ppd-theme]:not([data-ppd-theme="default"]) header h1 span,
-html[data-ppd-theme]:not([data-ppd-theme="default"]) .journal-intro #count{color:var(--theme-accent,#ff594d)}
-#ppd-theme-caption{margin-top:11px;width:fit-content;max-width:100%;color:var(--theme-accent,#ff594d);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.13em}
-#ppd-theme-caption a{color:inherit;display:flex;flex-direction:column;gap:2px;text-decoration:none;border-left:2px solid currentColor;padding-left:9px;margin:6px 0}
-#ppd-theme-caption a:hover strong{text-decoration:underline}
-#ppd-theme-caption a span{color:#d2cec5;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:none}
-html[data-ppd-theme]:not([data-ppd-theme="default"]) header::before{content:"";position:absolute;z-index:0;pointer-events:none;inset:0;opacity:.8;background:var(--theme-texture);mask-image:linear-gradient(90deg,transparent 16%,#000 85%);}
-html[data-ppd-theme]:not([data-ppd-theme="default"]) header::after{content:"";position:absolute;z-index:0;pointer-events:none;width:clamp(98px,25vw,250px);height:clamp(105px,20vw,190px);right:10px;bottom:15px;background:var(--theme-art);opacity:.85;clip-path:var(--theme-clip,inset(0));}
+/* Seasonal palettes remain independent from the compact masthead layout. */
 [data-ppd-theme="christmas"]{--theme-accent:#ff594d;--theme-texture:radial-gradient(circle at 18% 24%,#ffffff40 0 1px,transparent 2px),radial-gradient(circle at 53% 73%,#ffffff28 0 1px,transparent 2px),radial-gradient(ellipse at 100% 50%,#ffffff09 0%,transparent 66%);--theme-art:none;}
-[data-ppd-theme="christmas"] header::before{background-size:49px 61px,77px 83px,100% 100%}
 [data-ppd-theme="new-year"]{--theme-accent:#ff594d;--theme-texture:radial-gradient(ellipse at right,#ffffff09,transparent 64%);--theme-art:repeating-conic-gradient(from 25deg,#f2eee5 0deg 1deg,transparent 1deg 16deg,#ff594d 16deg 18deg,transparent 18deg 42deg);--theme-clip:circle(48%);}
 [data-ppd-theme="halloween"]{--theme-accent:#ffa269;--theme-texture:radial-gradient(ellipse at right,#49281a,transparent 60%);--theme-art:radial-gradient(circle at 55% 47%,#bd7139 0 35%,transparent 36%),repeating-linear-gradient(0deg,#111 0 8px,transparent 8px 13px);--theme-clip:polygon(4% 28%,35% 48%,46% 16%,55% 29%,64% 16%,70% 48%,96% 28%,85% 70%,64% 60%,55% 91%,44% 60%,22% 70%);}
 [data-ppd-theme="music-day"],[data-ppd-theme="summer"]{--theme-accent:#edcb73;--theme-texture:radial-gradient(ellipse at right,#3d3520,transparent 64%);--theme-art:repeating-radial-gradient(circle at 50% 50%,#b5a15e 0 2px,#37301d 3px 7px,transparent 8px 11px);--theme-clip:circle(48%);}
@@ -26,43 +10,55 @@ html[data-ppd-theme]:not([data-ppd-theme="default"]) header::after{content:"";po
 [data-ppd-theme="pies"]{--theme-accent:#f0a3ce;--theme-texture:radial-gradient(ellipse at right,#43263c,transparent 60%);--theme-art:radial-gradient(circle,#d382ac 0 17%,transparent 18%) 0 0/24px 24px,radial-gradient(circle,#8360a9 0 16%,transparent 17%) 12px 12px/24px 24px;--theme-clip:circle(48%);}
 [data-ppd-theme="very-rock-trip"]{--theme-accent:#ff9067;--theme-texture:radial-gradient(ellipse at right,#482619,transparent 60%);--theme-art:repeating-linear-gradient(135deg,#cc674a 0 5px,transparent 5px 13px);--theme-clip:polygon(51% 0,100% 0,65% 41%,92% 41%,24% 100%,44% 56%,12% 56%);}
 [data-ppd-theme="trans"]{--theme-accent:#c2b9ff;--theme-texture:radial-gradient(ellipse at right,#382d57,transparent 60%);--theme-art:repeating-conic-gradient(from 14deg,#8776c4 0 8deg,transparent 8deg 25deg);--theme-clip:circle(46%);}
-@media(max-width:760px){
- html[data-ppd-theme]:not([data-ppd-theme="default"]) header::after{width:clamp(85px,26vw,152px);height:clamp(92px,28vw,130px);right:0;bottom:22px;opacity:.48}
- html[data-ppd-theme]:not([data-ppd-theme="default"]) header::before{mask-image:linear-gradient(90deg,transparent 30%,#000 100%)}
- #ppd-theme-caption{font-size:10px;max-width:80%}
-}
+html[data-ppd-theme]:not([data-ppd-theme="default"]) header{border-bottom-color:var(--theme-accent,#ff594d)}
+html[data-ppd-theme]:not([data-ppd-theme="default"]) .journal-intro #count{color:var(--theme-accent,#ff594d)}
 
-@media(forced-colors:active){html[data-ppd-theme] header::before,html[data-ppd-theme] header::after{display:none}}
-
-/* Brand masthead: existing P. logo; seasonal illustration never overlaps the title. */
-header h1.ppd-masthead{display:flex;align-items:center;justify-content:space-between;gap:clamp(8px,2vw,28px);font-size:clamp(46px,8vw,112px);margin:24px 0}
-header .ppd-masthead .ppd-home-link{display:flex;align-items:center;gap:clamp(12px,2vw,28px);min-width:0}
+/* Compact editorial masthead, validated 21 December 2026. */
+main>header{border-bottom:2px solid #ff594d;padding-bottom:14px}
+header .header-top{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:nowrap;margin:0 0 8px}
+header .ppd-language{gap:0;align-items:center}
+header .ppd-language button{border:0;background:transparent;color:#f2eee5;min-width:44px;min-height:44px;padding:8px 6px;font-size:15px;font-weight:800;border-radius:4px}
+header .ppd-language button[aria-pressed="true"]{border:0;color:#ff594d}
+header .ppd-language-separator{color:#aaa;font-weight:600;line-height:1}
+header #menu-toggle{background:transparent;border:0;padding:8px 2px 8px 8px;gap:6px;min-height:44px;font-size:14px;font-weight:750}
+header #menu-toggle svg{width:24px;height:24px}
+.ppd-masthead-row{display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,3vw,32px)}
+.ppd-brand-block{min-width:0;flex:1}
+header h1.ppd-masthead{font-size:clamp(46px,6.6vw,90px);line-height:.89;margin:0;font-weight:950;letter-spacing:-.075em}
+header .ppd-masthead .ppd-home-link{display:flex;align-items:center;gap:clamp(12px,2vw,24px);width:fit-content;max-width:100%}
 header .ppd-brand-logo-bg{display:block;flex:none;background:#141414;isolation:isolate;line-height:0}
-header .ppd-brand-logo{display:block;width:clamp(64px,12vw,152px);height:auto;mix-blend-mode:lighten}
-html header .ppd-masthead .ppd-brand-name,html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-masthead .ppd-brand-name{color:#fff;white-space:nowrap;line-height:.86}
-html header .ppd-masthead .ppd-brand-dot,
-html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-masthead .ppd-brand-dot{color:#ff594d}
-html[data-ppd-theme="christmas"] header::after{display:none}
-html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{content:"";display:block;flex:0 0 clamp(116px,25vw,300px);height:clamp(148px,22vw,270px);background:url("christmas-fanzine.webp") center/contain no-repeat;pointer-events:none}
+header .ppd-brand-logo{display:block;width:clamp(62px,10vw,120px);height:auto;mix-blend-mode:lighten}
+header .ppd-masthead .ppd-brand-name{color:#fff;white-space:nowrap;line-height:.89}
+header .ppd-masthead .ppd-brand-dot{color:#ff594d}
+header .ppd-brand-description{margin-top:10px;font-size:clamp(13px,1.3vw,16px);font-weight:500;line-height:1.35;letter-spacing:0;text-transform:none;color:#b9b5ad;max-width:38ch;overflow-wrap:normal}
+header .ppd-season{display:none;min-width:0}
+html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-season{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 clamp(126px,27vw,300px);gap:3px}
+header .ppd-season-art{width:100%;height:clamp(104px,15vw,180px);background:var(--theme-art,none);clip-path:var(--theme-clip,inset(0));pointer-events:none}
+html[data-ppd-theme="christmas"] header .ppd-season-art{background:url("christmas-fanzine.webp") center/contain no-repeat;clip-path:none}
+html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header .ppd-season-art{background:url("new-year-2027.webp") center/contain no-repeat;clip-path:none}
+#ppd-theme-caption[hidden]{display:none}
+#ppd-theme-caption{width:100%;max-width:100%;color:var(--theme-accent,#ff594d);font-size:11px;font-weight:750;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+#ppd-theme-caption a{color:inherit;display:flex;flex-direction:column;gap:2px;text-decoration:none;padding:4px 0}
+#ppd-theme-caption a:hover strong{text-decoration:underline}
+#ppd-theme-caption a span{color:#d2cec5;font-size:10px;font-weight:500}
+.ppd-header-links{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:44px;margin:0;padding:8px 14px;border:1px solid #858585;background:#1b1b1b;color:#fff;font-size:14px;line-height:1.2;font-weight:700;max-width:100%;min-width:0;text-align:center}
+header .ppd-header-links svg{width:21px;height:21px;flex:none}
+header #ppd-whatsapp-channel:hover,header #ppd-deezer-playlist:hover{background:#242424}
+@media(min-width:761px){header .ppd-header-links>a{min-width:164px}}
 @media(max-width:760px){
- header h1.ppd-masthead{font-size:clamp(30px,7vw,56px);margin:17px 0 16px}
- header .ppd-masthead .ppd-home-link{gap:10px}
- header .ppd-brand-logo{width:clamp(48px,12vw,84px)}
- html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{flex-basis:clamp(72px,26vw,166px);height:clamp(100px,32vw,184px)}
+ main>header{padding-bottom:12px}
+ header .header-top{justify-content:space-between;margin-bottom:8px}
+ .ppd-masthead-row{gap:10px}
+ header h1.ppd-masthead{font-size:clamp(28px,7.5vw,54px)}
+ header .ppd-masthead .ppd-home-link{gap:8px}
+ header .ppd-brand-logo{width:clamp(43px,12vw,76px)}
+ header .ppd-brand-description{font-size:13px;margin-top:8px}
+ html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-season{flex-basis:clamp(80px,26vw,156px)}
+ header .ppd-season-art{height:clamp(98px,32vw,166px)}
+ #ppd-theme-caption{font-size:10px}
+ .ppd-header-links{margin-top:10px}
+ header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{flex:1 1 0;padding-inline:6px;gap:6px;font-size:13px}
 }
-@media(max-width:360px){header h1.ppd-masthead{font-size:28px}header .ppd-brand-logo{width:44px}}
-@media(prefers-contrast:more){html[data-ppd-theme="christmas"] header::before{display:none}}
-@media(forced-colors:active){html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{display:none}html header .ppd-masthead .ppd-brand-name,html header .ppd-masthead .ppd-brand-dot{color:LinkText}}
-
-/* Validated New Year 2027 artwork. The dated asset is never reused in another year. */
-html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header::after{display:none}
-html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead::after{content:"";display:block;flex:0 0 clamp(126px,32vw,420px);height:clamp(148px,23vw,300px);background:url("new-year-2027.webp") center/contain no-repeat;pointer-events:none}
-@media(max-width:760px){
- html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead::after{flex-basis:clamp(82px,26vw,198px);height:clamp(90px,28vw,170px)}
-}
-@media(max-width:420px){
- html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead{flex-wrap:wrap;justify-content:center;gap:12px}
- html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead .ppd-home-link{width:100%}
- html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead::after{flex-basis:min(100%,240px);height:clamp(125px,39vw,164px)}
-}
-@media(forced-colors:active){html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead::after{display:none}}
+@media(max-width:360px){header h1.ppd-masthead{font-size:26px}header .ppd-brand-logo{width:40px}header .ppd-brand-description{font-size:12px}header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{font-size:12px}}
+@media(forced-colors:active){header .ppd-season-art{display:none}header .ppd-masthead .ppd-brand-name,header .ppd-masthead .ppd-brand-dot{color:LinkText}header .ppd-language button[aria-pressed="true"]{outline:2px solid Highlight}}

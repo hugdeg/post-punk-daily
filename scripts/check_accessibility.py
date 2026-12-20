@@ -183,11 +183,17 @@ try:
         for width in [320,390,768,1280]:
             p.set_viewport_size({"width":width,"height":900})
             p.evaluate("()=>{document.documentElement.dataset.ppdTheme='new-year';document.documentElement.dataset.ppdNewYear='2027'}")
-            assert "new-year-2027.webp" in p.evaluate("()=>getComputedStyle(document.querySelector('h1.ppd-masthead'),'::after').backgroundImage")
+            assert "new-year-2027.webp" in p.evaluate("()=>getComputedStyle(document.querySelector('.ppd-season-art')).backgroundImage")
             reflow(p,"Nouvel An 2027 "+str(width))
+            p.evaluate("()=>{document.documentElement.dataset.ppdTheme='christmas'}")
+            assert "christmas-fanzine.webp" in p.evaluate("()=>getComputedStyle(document.querySelector('.ppd-season-art')).backgroundImage")
+            assert p.evaluate("""()=>{const brand=document.querySelector('.ppd-brand-block').getBoundingClientRect(), title=document.querySelector('.ppd-brand-name').getBoundingClientRect(), art=document.querySelector('.ppd-season').getBoundingClientRect(), wa=document.querySelector('#ppd-whatsapp-channel').getBoundingClientRect(), dz=document.querySelector('#ppd-deezer-playlist').getBoundingClientRect();return title.right<=brand.right+1 && brand.right<=art.left+1 && Math.abs(wa.top-dz.top)<2 && wa.height>=44 && dz.height>=44}"""), "Compact masthead alignment at "+str(width)
+            if width<=390: assert p.locator("main>header").bounding_box()["height"]<=310, "Masthead too tall"
+            reflow(p,"Noël compact "+str(width))
+            p.evaluate("()=>{document.documentElement.dataset.ppdTheme='new-year';document.documentElement.dataset.ppdNewYear='2027'}")
         assert p.evaluate("async()=>{const r=await fetch('data/new-year-2027.webp');return r.ok && r.headers.get('content-type').includes('image/webp')}")
         p.evaluate("()=>document.documentElement.dataset.ppdNewYear='2028'")
-        assert "new-year-2027.webp" not in p.evaluate("()=>getComputedStyle(document.querySelector('h1.ppd-masthead'),'::after').backgroundImage")
+        assert "new-year-2027.webp" not in p.evaluate("()=>getComputedStyle(document.querySelector('.ppd-season-art')).backgroundImage")
         p.close();browser.close()
 finally:
     server.shutdown()

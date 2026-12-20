@@ -27,6 +27,12 @@
 - [x] Programmer le thème du 26 décembre au 5 janvier, sans millésime obsolète les années suivantes.
 - [ ] Confirmer le déploiement et le rendu sur mobile et ordinateur.
 
+## En-tête compact — RV-005 (21/12/2026)
+
+- [x] Faire valider la maquette épurée.
+- [x] Adapter l’en-tête public et les permaliens, préserver logo, liens et thèmes saisonniers.
+- [ ] Confirmer le rendu réel et les tests de déploiement sur mobile et ordinateur.
+
 ## À faire — Identité graphique (20/12/2026)
 
 - [ ] Retrouver ou récupérer le visuel original de marque Post-Punk Daily (fichier source si possible).
