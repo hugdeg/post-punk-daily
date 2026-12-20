@@ -17,6 +17,7 @@
 
 - [x] Intégrer le logo P. existant dans l’en-tête public, conserver le nom blanc et le point rouge.
 - [x] Remplacer le sapin géométrique par une illustration de sapin réaliste, non photographique, vert, blanc et rouge avec références musicales et post-punk.
+- [x] Adapter le visuel de référence en sérigraphie punk : guitare, étoile et éclairs rouges, touches de vert et cadeaux.
 - [ ] Confirmer le rendu sur la page déployée, sur mobile et ordinateur.
 
 ## À faire — Identité graphique (20/12/2026)

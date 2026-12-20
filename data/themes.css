@@ -43,12 +43,12 @@ html header .ppd-masthead .ppd-brand-name,html[data-ppd-theme]:not([data-ppd-the
 html header .ppd-masthead .ppd-brand-dot,
 html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-masthead .ppd-brand-dot{color:#ff594d}
 html[data-ppd-theme="christmas"] header::after{display:none}
-html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{content:"";display:block;flex:0 0 clamp(104px,19vw,210px);height:clamp(148px,20vw,242px);background:url("christmas-tree.webp?v=2") center/contain no-repeat;pointer-events:none}
+html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{content:"";display:block;flex:0 0 clamp(116px,25vw,300px);height:clamp(148px,22vw,270px);background:url("christmas-fanzine.webp") center/contain no-repeat;pointer-events:none}
 @media(max-width:760px){
  header h1.ppd-masthead{font-size:clamp(30px,7vw,56px);margin:17px 0 16px}
  header .ppd-masthead .ppd-home-link{gap:10px}
  header .ppd-brand-logo{width:clamp(48px,12vw,84px)}
- html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{flex-basis:clamp(66px,19vw,136px);height:clamp(88px,24vw,162px)}
+ html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{flex-basis:clamp(72px,26vw,166px);height:clamp(100px,32vw,184px)}
 }
 @media(max-width:360px){header h1.ppd-masthead{font-size:28px}header .ppd-brand-logo{width:44px}}
 @media(prefers-contrast:more){html[data-ppd-theme="christmas"] header::before{display:none}}
