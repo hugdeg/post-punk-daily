@@ -60,5 +60,7 @@ header #ppd-whatsapp-channel:hover,header #ppd-deezer-playlist:hover{background:
  .ppd-header-links{margin-top:10px}
  header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{flex:1 1 0;padding-inline:6px;gap:6px;font-size:13px}
 }
-@media(max-width:360px){header h1.ppd-masthead{font-size:26px}header .ppd-brand-logo{width:40px}header .ppd-brand-description{font-size:12px}header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{font-size:12px}}
+@media(max-width:360px){header h1.ppd-masthead{font-size:21px;letter-spacing:-.06em}header .ppd-masthead .ppd-home-link{gap:6px}header .ppd-brand-logo{width:34px}html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-season{flex-basis:68px}header .ppd-brand-description{font-size:12px}header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{font-size:12px}}
 @media(forced-colors:active){header .ppd-season-art{display:none}header .ppd-masthead .ppd-brand-name,header .ppd-masthead .ppd-brand-dot{color:LinkText}header .ppd-language button[aria-pressed="true"]{outline:2px solid Highlight}}
+
+header .ppd-header-links>a{align-self:stretch;box-sizing:border-box;min-height:44px!important;margin-block:0!important}
