@@ -107,7 +107,7 @@ $("pushDisable").onclick=()=>pushAction($("pushDisable"),async status=>{
 
 
 const projectLabels={realise:"Réalisé",en_cours:"En cours",a_faire:"À faire",a_verifier:"À vérifier",plus_tard:"Plus tard"};
-const projectPriorities={P1:"P1 · Haute",P2:"P2 · Normale",P3:"P3 · Basse"};
+const projectPriorities={P0:"P0 · Urgente",P1:"P1 · Haute",P2:"P2 · Normale",P3:"P3 · Basse",V2:"V2 · Plus tard"};
 const projectHeaders=()=>({apikey:key,Authorization:"Bearer "+token});
 const projectDate=x=>x?new Date(x+"T12:00:00Z").toLocaleDateString("fr-FR"):"Non définie";
 async function projectGet(path){
@@ -126,12 +126,19 @@ function projectSelect(values,value){
  for(const [k,v] of Object.entries(values)){const option=el("option",v);option.value=k;select.append(option)}
  select.value=value;return select;
 }
+function applyProjectFilter(){
+ const filter=$("projectStatusFilter").value, out=$("projectTasks");
+ const articles=[...out.querySelectorAll(".project-task")];
+ let visible=0;
+ for(const article of articles){article.hidden=Boolean(filter&&article.dataset.status!==filter);if(!article.hidden)visible++}
+ $("projectFilterCount").textContent=visible+" action"+(visible===1?"":"s")+" affichée"+(visible===1?"":"s")+" sur "+articles.length+(visible===0?" — aucun résultat.":".");
+}
 async function loadProject(){
  const status=$("projectStatus"),out=$("projectTasks"),summary=$("projectSummary");
  if(!token){status.textContent="Connexion MFA nécessaire.";return}
  status.textContent="Chargement du plan…";
  try{
-  const tasks=await projectGet("ppd_project_tasks?select=id,chantier,title,status,priority,due_date,updated_at&order=chantier.asc,title.asc");
+  const tasks=await projectGet("ppd_project_tasks?select=id,task_code,chantier,title,status,priority,due_date,updated_at&order=chantier.asc,task_code.asc");
   const history=await projectGet("ppd_project_task_history?select=task_id,changed_at,old_status,new_status,old_priority,new_priority,old_due_date,new_due_date&order=changed_at.desc&limit=100");
   if(!Array.isArray(tasks)||!Array.isArray(history))throw Error("Réponse inattendue");
   out.replaceChildren();summary.replaceChildren();
@@ -140,13 +147,13 @@ async function loadProject(){
   summary.append(el("p",tasks.length+" tâches · "+new Set(tasks.map(t=>t.chantier)).size+" chantiers · "+completed+" réalisées","hint"));
   const progress= document.createElement("progress");progress.max=100;progress.value=percent;progress.setAttribute("aria-label","Tâches terminées hors idées futures");summary.append(progress,el("p",percent+" % de tâches terminées (hors « Plus tard »). Ce taux ne mesure pas l'effort restant.","hint"));
   const upcoming=tasks.filter(t=>t.due_date&&t.status!=="realise").sort((a,b)=>a.due_date.localeCompare(b.due_date)).slice(0,5);
-  if(upcoming.length){const h=el("h3","Prochaines échéances");summary.append(h);for(const t of upcoming)summary.append(el("p",projectDate(t.due_date)+" — "+t.title,"hint"))}
+  if(upcoming.length){const h=el("h3","Prochaines échéances");summary.append(h);for(const t of upcoming)summary.append(el("p",projectDate(t.due_date)+" — "+t.task_code+" · "+t.title,"hint"))}
   status.textContent="Échéances, priorités et statuts modifiables. Historique des 100 dernières modifications.";
   const historyByTask=new Map();
   for(const h of history){if(!historyByTask.has(h.task_id))historyByTask.set(h.task_id,[]);historyByTask.get(h.task_id).push(h)}
   for(const t of tasks){
    const article=el("article","","project-task");
-   article.append(el("p",t.chantier,"hint"),el("h3",t.title));
+   article.dataset.status=t.status;article.append(el("p",t.task_code+" · "+t.chantier,"hint project-code"),el("h3",t.title));
    const controls=el("div","","project-controls");
    const fields=[
     ["Statut",projectSelect(projectLabels,t.status),"status"],
@@ -176,8 +183,10 @@ async function loadProject(){
    }
    article.append(details);out.append(article);
   }
- }catch(e){out.replaceChildren();summary.replaceChildren();status.textContent="Plan projet indisponible : "+e.message}
+  applyProjectFilter();
+ }catch(e){out.replaceChildren();summary.replaceChildren();$("projectFilterCount").textContent="";status.textContent="Plan projet indisponible : "+e.message}
 }
 $("projectRefresh").onclick=loadProject;
+$("projectStatusFilter").onchange=applyProjectFilter;
 
 })();
