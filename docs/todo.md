@@ -20,3 +20,13 @@
 - [ ] Soumettre la version modifiée pour validation avant déclinaison sur les réseaux sociaux ou modification du site.
 
 **État :** en attente du visuel original pour réaliser une modification fidèle.
+
+## À faire — Découverte spéciale Noël (25/12/2026)
+
+- [ ] Rechercher et vérifier une découverte post-punk/punk/new wave/garage liée à Noël, au lendemain de Noël, à l'hiver ou aux fêtes, de préférence par un groupe encore actif.
+- [ ] Examiner en priorité la piste **The Rats (Gand) — « Boxing Day »** : vérifier l'identité du groupe, la date de sortie, l'activité récente, les crédits et le lien Bandcamp auprès de sources fiables avant de la retenir.
+- [ ] Préparer une fiche courte, un lien d'écoute et un visuel de Noël noir/blanc/rouge cohérent avec la marque.
+- [ ] Soumettre la proposition à validation humaine avant toute publication le **vendredi 25 décembre 2026** ; ne pas programmer de publication automatique sans accord.
+- [ ] Si aucune découverte solide ne convient, conserver la découverte quotidienne habituelle.
+
+**État :** proposition de Noël à vérifier et à valider ; aucune publication autorisée.
