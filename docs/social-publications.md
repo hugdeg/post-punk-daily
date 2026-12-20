@@ -37,7 +37,7 @@ mkdir -p public/data; cp index.html public/
 python scripts/social/catalog.py  # Pillow + polices DejaVu Sans
 node --check analytics/analytics.js
 ```
-Tests de simulation : déduplication, incertitude/arrêt, reprise, activation explicite, limites de dates, concordance de la version servie, adaptateurs simulés et partage manuel. Les API Meta, la concurrence SQL réelle, la fonction déployée et l'interface en production restent à valider avant activation. Aucune charge de test publique.
+Tests de simulation : déduplication, incertitude/arrêt, reprise, activation explicite, limites de dates, concordance de la version servie, adaptateurs simulés et partage manuel. La CI utilise aussi une base PostgreSQL/WASM locale pour vérifier le SQL, les droits, la réservation conditionnelle et la finalisation sans toucher à la production. Les API Meta, la concurrence dans la base de production, la fonction déployée et l'interface en production restent à valider avant activation. Aucune charge de test publique.
 
 ## Références (consultées pour la préparation)
 - Meta Graph Page feed : https://developers.facebook.com/docs/graph-api/reference/page/feed/
