@@ -12,3 +12,11 @@
 - [ ] Mettre à jour la page publique Sources/IA uniquement lorsque le contrôle Gemini est réellement opérationnel.
 
 **État :** intégration technique préparée, aucun test Gemini exécuté faute de secret API configuré.
+
+## À faire — Identité graphique (20/12/2026)
+
+- [ ] Retrouver ou récupérer le visuel original de marque Post-Punk Daily (fichier source si possible).
+- [ ] Remplacer **uniquement le rose par du rouge** dans ce visuel : conserver le fond sombre, le blanc, la composition, la typographie et tous les autres éléments sans refonte ni ajout de signature.
+- [ ] Soumettre la version modifiée pour validation avant déclinaison sur les réseaux sociaux ou modification du site.
+
+**État :** en attente du visuel original pour réaliser une modification fidèle.
