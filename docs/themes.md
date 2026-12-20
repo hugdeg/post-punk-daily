@@ -8,3 +8,5 @@
 - Les thèmes ne font appel à aucun service tiers, aucune donnée personnelle et aucune animation. Le site conserve son thème normal si le calendrier n'est pas disponible.
 
 - Identité du journal : le logo P. existant est affiché dans l’en-tête public, à côté du nom blanc et du point rouge, également sur les permaliens. Le sapin de Noël est une illustration originale (gravure de sapin vert, étoile rouge, neige blanche, mini-vinyles, guitare électrique et guirlande en forme d’onde sonore), optimisée en WebP (`data/christmas-tree.webp`), servie localement et séparée du titre pour éviter les superpositions. Les autres illustrations saisonnières restent inchangées.
+
+- Dans l’en-tête, le fond noir du logo se fond dans l’anthracite `#141414` de la page, sans modifier le favicon original ni le point rouge.

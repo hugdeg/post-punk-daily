@@ -37,7 +37,8 @@ html[data-ppd-theme]:not([data-ppd-theme="default"]) header::after{content:"";po
 /* Brand masthead: existing P. logo; seasonal illustration never overlaps the title. */
 header h1.ppd-masthead{display:flex;align-items:center;justify-content:space-between;gap:clamp(8px,2vw,28px);font-size:clamp(46px,8vw,112px);margin:24px 0}
 header .ppd-masthead .ppd-home-link{display:flex;align-items:center;gap:clamp(12px,2vw,28px);min-width:0}
-header .ppd-brand-logo{display:block;width:clamp(64px,12vw,152px);height:auto;flex:none}
+header .ppd-brand-logo-bg{display:block;flex:none;background:#141414;isolation:isolate;line-height:0}
+header .ppd-brand-logo{display:block;width:clamp(64px,12vw,152px);height:auto;mix-blend-mode:lighten}
 html header .ppd-masthead .ppd-brand-name,html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-masthead .ppd-brand-name{color:#fff;white-space:nowrap;line-height:.86}
 html header .ppd-masthead .ppd-brand-dot,
 html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-masthead .ppd-brand-dot{color:#ff594d}
