@@ -7,9 +7,9 @@ async function request(path,body,access,method="POST"){const r=await fetch(base+
 async function api(body){if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-analytics-admin",body,token)}
 const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
-function logout(msg=""){token=null;report=null;epoch++;$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","insights"])$(id).replaceChildren()}
+function logout(msg=""){token=null;report=null;epoch++;$("publicationStatus").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
-async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions()}
+async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadPublications()}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
 async function login(){const email=$("email").value.trim(),password=$("password").value;if(!$("email").checkValidity()||!password){$("authStatus").textContent="Renseigne ton adresse et ton mot de passe.";return}const round=++authRound,buttons=$("loginForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("authStatus").textContent="Connexion…";try{const j=await request("/auth/v1/token?grant_type=password",{email,password});if(round!==authRound)return;if(!j.access_token)throw Error("Session absente");token=j.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2===true)await openDashboard(round);else showMfa(status)}catch(e){if(round===authRound)await revokeAndLogout("Connexion impossible : "+e.message)}finally{$("password").value="";buttons.forEach(b=>b.disabled=false)}}
 $("mfaEnroll").onclick=async()=>{if(!token)return;const round=authRound;const button=$("mfaEnroll");button.disabled=true;$("mfaStatus").textContent="Préparation…";try{const r=await request("/auth/v1/factors",{factor_type:"totp",friendly_name:"Post-Punk Daily "+new Date().toISOString().slice(0,19),issuer:"Post-Punk Daily"},token);if(round!==authRound)return;if(!uuid(r.id)||!r.totp||typeof r.totp.secret!=="string")throw Error("Configuration indisponible");factorId=r.id;const qr=r.totp.qr_code;if(typeof qr==="string"&&qr.startsWith("<svg")){$("mfaQr").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr);$("mfaQr").hidden=false}$("mfaSecret").value=r.totp.secret;$("mfaDetails").hidden=false;$("mfaForm").hidden=false;button.hidden=true;$("mfaStatus").textContent="Ajoute la clé à ton application, puis saisis son code.";$("mfaSecret").focus()}catch(e){if(round===authRound)$("mfaStatus").textContent="Configuration impossible : "+e.message}finally{button.disabled=false}};
@@ -31,6 +31,48 @@ $("filters").onsubmit=e=>{e.preventDefault();loadReport()};document.querySelecto
 async function loadComments(){const out=$("commentList");try{const j=await api({action:"comments",status:$("commentStatus").value});if(!token)return;out.replaceChildren();if(!j.comments.length){out.append(el("p","Aucun commentaire.","empty"));return}for(const c of j.comments){const row=el("div","","comment");row.append(el("strong",title(c.artist_id)),el("span"," · "+c.moderation+" · "+new Date(c.updated_at).toLocaleDateString("fr-FR"),"muted"),el("p",c.comment));for(const [s,label,cls] of [["approved","Approuver","positive"],["rejected","Rejeter","reject"],["pending","Remettre en attente","quiet"]])if(s!==c.moderation){const btn=el("button",label,cls);btn.onclick=async()=>{btn.disabled=true;try{await api({action:"moderate",id:c.moderation_id,updated_at:c.updated_at,status:s});$("moderationStatus").textContent="Statut enregistré.";await loadComments();await loadReport()}catch(e){$("moderationStatus").textContent=e.message;btn.disabled=false}};row.append(btn)}out.append(row)}}catch(e){if(e.status===401)logout("Session expirée ou accès non autorisé.");else out.replaceChildren(el("p",e.message,"empty"))}}
 $("commentStatus").onchange=loadComments;
 
+const publicationStates={pending:"En attente",manual:"À partager",sending:"Envoi en cours / à contrôler",published:"Publié",retry:"Nouvelle tentative programmée",blocked:"Bloqué",uncertain:"Résultat incertain"};
+let publicationRound=0;
+async function loadPublications(){
+ if(!token||$("dash").hidden)return;const serial=++publicationRound,round=authRound;
+ const out=$("publicationList"),status=$("publicationStatus");status.textContent="Actualisation…";
+ try{
+  const result=await api({action:"publications"});
+  if(!token||round!==authRound||serial!==publicationRound)return;
+  out.replaceChildren();
+  const rows=Array.isArray(result.publications)?result.publications:[];
+  status.textContent=rows.length?rows.length+" publication(s) suivie(s)"+(result.more?" · historique limité aux 300 dernières":""):"Aucune publication sociale enregistrée. L’automatisation est peut-être désactivée.";
+  const cards=Object.create(null);
+  for(const p of rows){
+   if(!cards[p.artist_id]){const card=el("div","","comment"); card.append(el("h3",p.artist_name),el("p",p.discovery_date,"muted"));out.append(card);cards[p.artist_id]=card}
+   const item=el("div","","comment");
+   item.append(el("strong",names[p.network]||({instagram:"Instagram",facebook:"Facebook",whatsapp:"WhatsApp"}[p.network])||p.network),el("p",publicationStates[p.state]||p.state,"muted"));
+   if(p.attempts)item.append(el("p","Tentatives : "+p.attempts,"hint"));
+   if(p.remote_id)item.append(el("p","Identifiant réseau : "+p.remote_id,"hint"));
+   if(p.state==="manual"&&p.network==="whatsapp"){
+    const copy=el("button","Copier le message");copy.type="button";copy.onclick=async()=>{try{await navigator.clipboard.writeText(p.message);status.textContent="Message copié. Ouvre ta chaîne WhatsApp et colle-le."}catch{status.textContent="Copie non disponible : sélectionne le texte ci-dessous."}};
+    item.append(copy,el("p",p.message));
+   }
+   function action(decision,label,warning){
+    const button=el("button",label,"quiet");button.type="button";
+    button.onclick=async()=>{
+     if(!confirm(warning))return;
+     const payload={action:"publication-action",artist_id:p.artist_id,network:p.network,updated_at:p.updated_at,decision};
+     if(decision==="confirm_published"){const id=prompt("Identifiant de la publication vérifiée sur le réseau");if(!id||! /^[0-9_]{1,100}$/.test(id))return;payload.remote_id=id}
+     button.disabled=true;try{await api(payload);await loadPublications()}catch{if(token&&round===authRound)status.textContent="Action non effectuée. Actualisez."}finally{button.disabled=false}
+    };item.append(button);
+   }
+   if(p.state==="manual"&&p.network==="whatsapp")action("confirm_manual","Marquer partagé","Confirmer uniquement si le message est effectivement publié sur ta chaîne.");
+   if(p.state==="blocked")action("retry_blocked","Relancer après correction","Confirmer que la cause du blocage a été corrigée.");
+   if(p.state==="uncertain"||(p.state==="sending"&&Date.now()-Date.parse(p.updated_at)>3600000)){
+    action("confirm_absent","Vérifié : absent du réseau","Vérifie directement le réseau. Confirme seulement si aucun message correspondant n’a été publié ; une nouvelle tentative sera autorisée.");
+    action("confirm_published","Vérifié : publié","Confirme uniquement après avoir retrouvé la publication sur le réseau.");
+   }
+   cards[p.artist_id].append(item);
+  }
+ }catch{if(token&&round===authRound&&serial===publicationRound){out.replaceChildren();status.textContent="Module non disponible ou non encore installé."}}
+}
+$("refreshPublications").onclick=loadPublications;
 const suggestionStates={pending:"À identifier",reserved:"À identifier",sent:"À identifier",received:"À identifier",researching:"Recherche en cours",awaiting_validation:"À valider",failed:"Recherche à relancer",uncertain:"À vérifier",accepted:"Programmée"};
 let suggestionRound=0;
 function safeResearchLink(text,url){try{const u=new URL(url);if(u.protocol!=="https:"||u.username||u.password)return null;const a=el("a",text);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";return a}catch{return null}}

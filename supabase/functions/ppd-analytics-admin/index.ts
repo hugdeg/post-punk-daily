@@ -50,6 +50,25 @@ Deno.serve(async req=>{
    return reply({ok:true});
   }
   if(b.action==="push-test"){const endpoint=permittedEndpoint(b.endpoint);if(!endpoint)return reply({error:"Adresse invalide."},400);const rows=await db("ppd_admin_push?id=eq.1&select=endpoint");if(rows?.[0]?.endpoint!==endpoint)return reply({result:"not_registered"});const result=await notifyPush(db);return reply({result})}
+  if(b.action==="publications"){
+   const rows=await db("ppd_social_publications?select=artist_id,artist_name,discovery_date,network,message,state,attempts,code,remote_id,updated_at,published_at&order=discovery_date.desc,artist_id.asc,network.asc&limit=301");
+   return reply({publications:rows.slice(0,300),more:rows.length>300});
+  }
+  if(b.action==="publication-action"){
+   if(!validId(b.artist_id)||!["facebook","instagram","whatsapp"].includes(b.network)||!["confirm_manual","retry_blocked","confirm_absent","confirm_published"].includes(b.decision)||typeof b.updated_at!=="string"||b.updated_at.length>50||!Number.isFinite(Date.parse(b.updated_at)))return reply({error:"invalid"},400);
+   const q=new URLSearchParams({artist_id:"eq."+b.artist_id,network:"eq."+b.network,updated_at:"eq."+b.updated_at});
+   const rows=await db("ppd_social_publications?"+q);if(rows.length!==1)return reply({error:"La publication a changé. Actualisez."},409);
+   const row=rows[0],now=new Date().toISOString();
+   let patch;
+   if(b.decision==="confirm_manual"&&row.network==="whatsapp"&&row.state==="manual")patch={state:"published",code:"manual_confirmation",published_at:now};
+   if(b.decision==="retry_blocked"&&row.network!=="whatsapp"&&row.state==="blocked")patch={state:"pending",attempts:0,code:null,next_attempt_at:now};
+   const unresolved=row.state==="uncertain"||(row.state==="sending"&&Date.now()-Date.parse(row.updated_at)>3600000);
+   if(b.decision==="confirm_absent"&&unresolved&&row.network!=="whatsapp")patch={state:"pending",attempts:0,claim:null,code:"manually_checked_absent",next_attempt_at:now};
+   if(b.decision==="confirm_published"&&unresolved&&row.network!=="whatsapp"&&typeof b.remote_id==="string"&&/^[0-9_]{1,100}$/.test(b.remote_id))patch={state:"published",claim:null,remote_id:b.remote_id,code:"manual_confirmation",published_at:now};
+   if(!patch)return reply({error:"Action non disponible pour cet état."},409);
+   const changed=await db("ppd_social_publications?"+q,"PATCH",{...patch,updated_at:now},"return=representation");
+   return changed.length===1?reply({ok:true}):reply({error:"La publication a changé. Actualisez."},409);
+  }
   if(b.action==="suggestions"){
    const select="id,artist_name,artist_url,nickname,created_at,state,checked_at,review,decision_at,published_at";
    const scheduled=new URLSearchParams({select,state:"eq.accepted",published_at:"is.null",decision_at:"not.is.null",order:"decision_at.asc,id.asc",limit:"201"});
