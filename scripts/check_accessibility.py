@@ -185,8 +185,8 @@ try:
             p.evaluate("()=>{document.documentElement.dataset.ppdTheme='new-year';document.documentElement.dataset.ppdNewYear='2027'}")
             assert "new-year-2027.webp" in p.evaluate("()=>getComputedStyle(document.querySelector('.ppd-season-art')).backgroundImage")
             reflow(p,"Nouvel An 2027 "+str(width))
-            p.evaluate("()=>{document.documentElement.dataset.ppdTheme='christmas'}")
-            assert "christmas-fanzine.webp" in p.evaluate("()=>getComputedStyle(document.querySelector('.ppd-season-art')).backgroundImage")
+            p.evaluate("()=>{document.documentElement.dataset.ppdTheme='christmas';delete document.documentElement.dataset.ppdNewYear}")
+            expect(p.locator(".ppd-season-art")).to_have_css("background-image",__import__("re").compile(r"christmas-fanzine\.webp"))
             assert p.evaluate("""()=>{const brand=document.querySelector('.ppd-brand-block').getBoundingClientRect(), title=document.querySelector('.ppd-brand-name').getBoundingClientRect(), art=document.querySelector('.ppd-season').getBoundingClientRect(), wa=document.querySelector('#ppd-whatsapp-channel').getBoundingClientRect(), dz=document.querySelector('#ppd-deezer-playlist').getBoundingClientRect();return title.right<=brand.right+1 && brand.right<=art.left+1 && Math.abs(wa.top-dz.top)<2 && wa.height>=44 && dz.height>=44}"""), "Compact masthead alignment at "+str(width)
             if width<=390: assert p.locator("main>header").bounding_box()["height"]<=310, "Masthead too tall"
             reflow(p,"Noël compact "+str(width))
