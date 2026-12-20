@@ -45,7 +45,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p public
-          cp index.html favicon.ico apple-touch-icon.png public/
+          cp index.html favicon.ico apple-touch-icon.png projet-admin.html public/
           cp -r data public/
           cp -r analytics public/
           cp -r confidentialite public/
