@@ -16,7 +16,7 @@ html[data-ppd-theme]:not([data-ppd-theme="default"]) header::before{content:"";p
 html[data-ppd-theme]:not([data-ppd-theme="default"]) header::after{content:"";position:absolute;z-index:0;pointer-events:none;width:clamp(98px,25vw,250px);height:clamp(105px,20vw,190px);right:10px;bottom:15px;background:var(--theme-art);opacity:.85;clip-path:var(--theme-clip,inset(0));}
 [data-ppd-theme="christmas"]{--theme-accent:#ff594d;--theme-texture:radial-gradient(circle at 18% 24%,#ffffff40 0 1px,transparent 2px),radial-gradient(circle at 53% 73%,#ffffff28 0 1px,transparent 2px),radial-gradient(ellipse at 100% 50%,#ffffff09 0%,transparent 66%);--theme-art:none;}
 [data-ppd-theme="christmas"] header::before{background-size:49px 61px,77px 83px,100% 100%}
-[data-ppd-theme="new-year"]{--theme-accent:#e0d1a0;--theme-texture:radial-gradient(ellipse at right,#38352a,transparent 63%);--theme-art:repeating-conic-gradient(from 25deg,#b7b6ac 0deg 1deg,transparent 1deg 16deg,#b6a36a 16deg 18deg,transparent 18deg 42deg);--theme-clip:circle(48%);}
+[data-ppd-theme="new-year"]{--theme-accent:#ff594d;--theme-texture:radial-gradient(ellipse at right,#ffffff09,transparent 64%);--theme-art:repeating-conic-gradient(from 25deg,#f2eee5 0deg 1deg,transparent 1deg 16deg,#ff594d 16deg 18deg,transparent 18deg 42deg);--theme-clip:circle(48%);}
 [data-ppd-theme="halloween"]{--theme-accent:#ffa269;--theme-texture:radial-gradient(ellipse at right,#49281a,transparent 60%);--theme-art:radial-gradient(circle at 55% 47%,#bd7139 0 35%,transparent 36%),repeating-linear-gradient(0deg,#111 0 8px,transparent 8px 13px);--theme-clip:polygon(4% 28%,35% 48%,46% 16%,55% 29%,64% 16%,70% 48%,96% 28%,85% 70%,64% 60%,55% 91%,44% 60%,22% 70%);}
 [data-ppd-theme="music-day"],[data-ppd-theme="summer"]{--theme-accent:#edcb73;--theme-texture:radial-gradient(ellipse at right,#3d3520,transparent 64%);--theme-art:repeating-radial-gradient(circle at 50% 50%,#b5a15e 0 2px,#37301d 3px 7px,transparent 8px 11px);--theme-clip:circle(48%);}
 [data-ppd-theme="route-hiver"]{--theme-accent:#a8d7e3;--theme-texture:radial-gradient(ellipse at right,#263c47,transparent 60%);--theme-art:repeating-linear-gradient(140deg,#84aabd 0 2px,#263c47 2px 8px,transparent 8px 15px);--theme-clip:polygon(0 100%,38% 12%,59% 58%,80% 0,100% 100%);}
@@ -53,3 +53,16 @@ html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{content:"";displa
 @media(max-width:360px){header h1.ppd-masthead{font-size:28px}header .ppd-brand-logo{width:44px}}
 @media(prefers-contrast:more){html[data-ppd-theme="christmas"] header::before{display:none}}
 @media(forced-colors:active){html[data-ppd-theme="christmas"] header h1.ppd-masthead::after{display:none}html header .ppd-masthead .ppd-brand-name,html header .ppd-masthead .ppd-brand-dot{color:LinkText}}
+
+/* Validated New Year 2027 artwork. The dated asset is never reused in another year. */
+html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header::after{display:none}
+html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead::after{content:"";display:block;flex:0 0 clamp(126px,32vw,420px);height:clamp(148px,23vw,300px);background:url("new-year-2027.webp") center/contain no-repeat;pointer-events:none}
+@media(max-width:760px){
+ html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead::after{flex-basis:clamp(82px,26vw,198px);height:clamp(90px,28vw,170px)}
+}
+@media(max-width:420px){
+ html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead{flex-wrap:wrap;justify-content:center;gap:12px}
+ html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead .ppd-home-link{width:100%}
+ html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead::after{flex-basis:min(100%,240px);height:clamp(125px,39vw,164px)}
+}
+@media(forced-colors:active){html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header h1.ppd-masthead::after{display:none}}

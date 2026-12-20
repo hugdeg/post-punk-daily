@@ -20,6 +20,13 @@
 - [x] Adapter le visuel de référence en sérigraphie punk : guitare, étoile et éclairs rouges, touches de vert et cadeaux.
 - [ ] Confirmer le rendu sur la page déployée, sur mobile et ordinateur.
 
+## Nouvel An — RV-004 (20/12/2026)
+
+- [x] Faire valider la maquette New Year · New Noise.
+- [x] Adapter l’illustration 2027 à l’en-tête et conserver le logo officiel.
+- [x] Programmer le thème du 26 décembre au 5 janvier, sans millésime obsolète les années suivantes.
+- [ ] Confirmer le déploiement et le rendu sur mobile et ordinateur.
+
 ## À faire — Identité graphique (20/12/2026)
 
 - [ ] Retrouver ou récupérer le visuel original de marque Post-Punk Daily (fichier source si possible).

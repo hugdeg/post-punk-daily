@@ -179,6 +179,15 @@ try:
             colors=p.evaluate("(theme)=>{document.documentElement.dataset.ppdTheme=theme;return [getComputedStyle(document.querySelector('#count')).color,getComputedStyle(document.body).backgroundColor]}",palette)
             a,b=sorted(map(lum,colors));assert (b+.05)/(a+.05)>=4.5, "Palette contrast "+palette
         print("PPD_A11Y palettes",len(palettes),"count contrast checks passed")
+        # Preview the scheduled 2027 masthead without changing system time.
+        for width in [320,390,768,1280]:
+            p.set_viewport_size({"width":width,"height":900})
+            p.evaluate("()=>{document.documentElement.dataset.ppdTheme='new-year';document.documentElement.dataset.ppdNewYear='2027'}")
+            assert "new-year-2027.webp" in p.evaluate("()=>getComputedStyle(document.querySelector('h1.ppd-masthead'),'::after').backgroundImage")
+            reflow(p,"Nouvel An 2027 "+str(width))
+        assert p.evaluate("async()=>{const r=await fetch('data/new-year-2027.webp');return r.ok && r.headers.get('content-type').includes('image/webp')}")
+        p.evaluate("()=>document.documentElement.dataset.ppdNewYear='2028'")
+        assert "new-year-2027.webp" not in p.evaluate("()=>getComputedStyle(document.querySelector('h1.ppd-masthead'),'::after').backgroundImage")
         p.close();browser.close()
 finally:
     server.shutdown()
