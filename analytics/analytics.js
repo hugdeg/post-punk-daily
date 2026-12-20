@@ -9,7 +9,7 @@ const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
 function logout(msg=""){token=null;report=null;epoch++;$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
-async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions()}
+async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject()}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
 async function login(){const email=$("email").value.trim(),password=$("password").value;if(!$("email").checkValidity()||!password){$("authStatus").textContent="Renseigne ton adresse et ton mot de passe.";return}const round=++authRound,buttons=$("loginForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("authStatus").textContent="Connexion…";try{const j=await request("/auth/v1/token?grant_type=password",{email,password});if(round!==authRound)return;if(!j.access_token)throw Error("Session absente");token=j.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2===true)await openDashboard(round);else showMfa(status)}catch(e){if(round===authRound)await revokeAndLogout("Connexion impossible : "+e.message)}finally{$("password").value="";buttons.forEach(b=>b.disabled=false)}}
 $("mfaEnroll").onclick=async()=>{if(!token)return;const round=authRound;const button=$("mfaEnroll");button.disabled=true;$("mfaStatus").textContent="Préparation…";try{const r=await request("/auth/v1/factors",{factor_type:"totp",friendly_name:"Post-Punk Daily "+new Date().toISOString().slice(0,19),issuer:"Post-Punk Daily"},token);if(round!==authRound)return;if(!uuid(r.id)||!r.totp||typeof r.totp.secret!=="string")throw Error("Configuration indisponible");factorId=r.id;const qr=r.totp.qr_code;if(typeof qr==="string"&&qr.startsWith("<svg")){$("mfaQr").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr);$("mfaQr").hidden=false}$("mfaSecret").value=r.totp.secret;$("mfaDetails").hidden=false;$("mfaForm").hidden=false;button.hidden=true;$("mfaStatus").textContent="Ajoute la clé à ton application, puis saisis son code.";$("mfaSecret").focus()}catch(e){if(round===authRound)$("mfaStatus").textContent="Configuration impossible : "+e.message}finally{button.disabled=false}};
@@ -104,5 +104,37 @@ $("pushDisable").onclick=()=>pushAction($("pushDisable"),async status=>{
  if(sub){await api({action:"push-unsubscribe",endpoint:sub.endpoint});await sub.unsubscribe()}
  status.textContent="Notifications désactivées sur cet appareil.";
 });
+
+
+const projectLabels={realise:"Réalisé",en_cours:"En cours",a_faire:"À faire",a_verifier:"À vérifier",plus_tard:"Plus tard"};
+async function loadProject(){
+ const status=$("projectStatus"),out=$("projectTasks"),summary=$("projectSummary");
+ if(!token){status.textContent="Connexion MFA nécessaire.";return}
+ status.textContent="Chargement des tâches…";
+ try{
+  const r=await fetch(base+"/rest/v1/ppd_project_tasks?select=id,chantier,title,status,priority&order=chantier.asc,title.asc",{headers:{apikey:key,Authorization:"Bearer "+token},cache:"no-store"});
+  if(!r.ok)throw Error("Accès refusé ou API indisponible (HTTP "+r.status+")");
+  const tasks=await r.json();if(!Array.isArray(tasks))throw Error("Réponse inattendue");
+  out.replaceChildren();
+  summary.textContent=tasks.length+" actions · "+new Set(tasks.map(x=>x.chantier)).size+" chantiers · "+tasks.filter(x=>x.status==="realise").length+" réalisées";
+  status.textContent=tasks.length?"Statuts modifiables par l'administrateur.":"Aucune tâche accessible à ce compte.";
+  for(const t of tasks){
+   const article=el("article","","panel");article.append(el("p",t.chantier+" · "+t.priority,"hint"),el("h3",t.title));
+   const label=el("label","Statut de la tâche : "+t.title);const select=document.createElement("select");
+   for(const [v,title] of Object.entries(projectLabels)){const opt=el("option",title);opt.value=v;select.append(opt)}
+   select.value=t.status;label.append(select);article.append(label);out.append(article);
+   select.onchange=async()=>{
+    select.disabled=true;const wanted=select.value;
+    try{
+     const u=await fetch(base+"/rest/v1/ppd_project_tasks?id=eq."+encodeURIComponent(t.id),{method:"PATCH",headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({status:wanted,updated_at:new Date().toISOString()})});
+     if(!u.ok)throw Error("HTTP "+u.status);
+     const updated=await u.json();if(!Array.isArray(updated)||updated.length!==1)throw Error("Mise à jour non confirmée");
+     t.status=wanted;status.textContent="Statut enregistré.";
+    }catch(e){select.value=t.status;status.textContent="Mise à jour impossible : "+e.message}finally{select.disabled=false}
+   };
+  }
+ }catch(e){out.replaceChildren();summary.textContent="";status.textContent="Plan projet indisponible : "+e.message}
+}
+$("projectRefresh").onclick=loadProject;
 
 })();
