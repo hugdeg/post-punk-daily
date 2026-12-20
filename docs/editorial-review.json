@@ -490,9 +490,14 @@
           "type": "secondary",
           "url": "https://www.mdmarchive.co.uk/artefact/16806/Diagram-Brothers-Press-1980",
           "supports": "Archive de l’entretien NME du 8 novembre 1980, identité et contexte historique."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.deezer.com/fr/track/10989964",
+          "supports": "Morceau exact, album Some Marvels Of Modern Science + Singles et artiste correspondant au profil Deezer."
         }
       ],
-      "note": "Découverte patrimoniale ; date de fiche = validation. Description subjective, droits de réutilisation photo non établis, décision éditoriale explicite de publier en externe uniquement ; Discogs et Deezer non vérifiés."
+      "note": "Découverte patrimoniale ; date de fiche = validation. Description subjective, droits de réutilisation photo non établis, décision éditoriale explicite de publier en externe uniquement ; Profil Deezer et morceau de l’album vérifiés via le catalogue ; fiche artiste Discogs non identifiée."
     }
   }
 }

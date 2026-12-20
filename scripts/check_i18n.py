@@ -1,6 +1,8 @@
-import functools, http.server, threading, pathlib, os
+import functools, http.server, threading, pathlib, os, json, re
 from playwright.sync_api import sync_playwright, expect
 root=pathlib.Path("public").resolve()
+bands=json.loads(re.search(r"const bands=(\[[\s\S]*?\]);", (root/"index.html").read_text(encoding="utf-8")).group(1))
+latest=max(bands,key=lambda band: band["date"])
 server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f"http://127.0.0.1:{server.server_port}/"
@@ -19,7 +21,7 @@ with sync_playwright() as p:
         page.goto(base)
         expect(page.locator("html")).to_have_attribute("lang",lang)
         expect(page.locator("#heading")).to_have_text(heading)
-        expect(page.locator("#cards article").first.locator(".editorial")).to_contain_text("joy of dancing" if lang=="en" else "goût de la danse")
+        expect(page.locator("#cards article").first.locator(".editorial")).to_contain_text(latest["descEn" if lang=="en" else "desc"].replace("*",""))
         expect(page.locator("#cards article").first.locator(".ppd-community")).to_be_visible()
         expect(page.locator("#ppd-suggestion-panel")).to_be_hidden()
         page.locator("[data-language='en']").click()
