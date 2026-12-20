@@ -30,3 +30,14 @@
 - [ ] Si aucune découverte solide ne convient, conserver la découverte quotidienne habituelle.
 
 **État :** proposition de Noël à vérifier et à valider ; aucune publication autorisée.
+
+## À faire — Validation unique et diffusion multiréseaux (20/12/2026)
+
+- [ ] Ajouter dans l'administration Post-Punk Daily un bouton **« Approuver la publication »** comme validation éditoriale unique d'une découverte.
+- [ ] Après validation, préparer le message WhatsApp pour partage assisté (ne pas supposer que l'envoi sur une chaîne WhatsApp est détectable automatiquement).
+- [ ] Déclencher automatiquement la publication sur les réseaux effectivement connectés et autorisés (Facebook, Instagram, Threads, Bluesky en priorité), avec textes et formats adaptés.
+- [ ] Mettre en place une orchestration fiable (GitHub Actions ou service adapté), déduplication, reprises sur erreur et suivi des statuts/liens par réseau dans Supabase.
+- [ ] Ajouter un mode de test sans publication réelle ; tester les autorisations et les API de chaque réseau avant activation.
+- [ ] Bloquer toute diffusion sans approbation explicite et conserver un historique des validations et échecs.
+
+**État :** mécanisme à développer ; aucune publication automatique multiréseaux active.
