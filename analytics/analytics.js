@@ -131,6 +131,7 @@ function applyProjectFilter(){
  const articles=[...out.querySelectorAll(".project-task")];
  let visible=0;
  for(const article of articles){article.hidden=Boolean(filter&&article.dataset.status!==filter);if(!article.hidden)visible++}
+ for(const group of out.querySelectorAll(".project-group"))group.hidden=!Array.from(group.querySelectorAll(".project-task")).some(article=>!article.hidden);
  $("projectFilterCount").textContent=visible+" action"+(visible===1?"":"s")+" affichée"+(visible===1?"":"s")+" sur "+articles.length+(visible===0?" — aucun résultat.":".");
 }
 async function loadProject(){
@@ -138,7 +139,7 @@ async function loadProject(){
  if(!token){status.textContent="Connexion MFA nécessaire.";return}
  status.textContent="Chargement du plan…";
  try{
-  const tasks=await projectGet("ppd_project_tasks?select=id,task_code,chantier,title,status,priority,due_date,updated_at&order=chantier.asc,task_code.asc");
+  const tasks=await projectGet("ppd_project_tasks?select=id,task_code,chantier,title,status,priority,due_date,updated_at,evidence_url&order=priority.asc,chantier.asc,task_code.asc");
   const history=await projectGet("ppd_project_task_history?select=task_id,changed_at,old_status,new_status,old_priority,new_priority,old_due_date,new_due_date&order=changed_at.desc&limit=100");
   if(!Array.isArray(tasks)||!Array.isArray(history))throw Error("Réponse inattendue");
   out.replaceChildren();summary.replaceChildren();
@@ -151,6 +152,11 @@ async function loadProject(){
   status.textContent="Échéances, priorités et statuts modifiables. Historique des 100 dernières modifications.";
   const historyByTask=new Map();
   for(const h of history){if(!historyByTask.has(h.task_id))historyByTask.set(h.task_id,[]);historyByTask.get(h.task_id).push(h)}
+  const groups={};
+  for(const [key,label] of [["active","Chantiers actuels"],["future","Idées futures"]]){
+   const group=el("section","","project-group"),heading=el("h3",label,"project-group-title");
+   heading.id="project-group-"+key;group.setAttribute("aria-labelledby",heading.id);group.append(heading);out.append(group);groups[key]=group;
+  }
   for(const t of tasks){
    const article=el("article","","project-task");
    article.dataset.status=t.status;article.append(el("p",t.task_code+" · "+t.chantier,"hint project-code"),el("h3",t.title));
@@ -181,7 +187,10 @@ async function loadProject(){
     if(h.old_due_date!==h.new_due_date)changes.push("Échéance : "+projectDate(h.old_due_date)+" → "+projectDate(h.new_due_date));
     details.append(el("p",new Date(h.changed_at).toLocaleString("fr-FR")+" · "+changes.join(" ; "),"hint"));
    }
-   article.append(details);out.append(article);
+   if(t.evidence_url){
+    try{const u=new URL(t.evidence_url);if(u.protocol==="https:"){const a=el("a","Voir la preuve","project-evidence");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";article.append(a)}}catch(_){}
+   }
+   article.append(details);groups[t.status==="plus_tard"?"future":"active"].append(article);
   }
   applyProjectFilter();
  }catch(e){out.replaceChildren();summary.replaceChildren();$("projectFilterCount").textContent="";status.textContent="Plan projet indisponible : "+e.message}

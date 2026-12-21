@@ -62,6 +62,7 @@ jobs:
           node scripts/check_themes.mjs
           node scripts/check_community.mjs
           node scripts/check_analytics.mjs
+          node scripts/check_project_dashboard.mjs
       - name: Verify suggestion intake (no real submission)
         run: |
           node --test scripts/check_suggestions.mjs
