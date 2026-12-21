@@ -88,4 +88,10 @@ assert.equal(engine.selectTheme(fixture,new Date("2027-07-15T12:00Z")).id,"binic
 assert.equal(engine.selectTheme(fixture,new Date("2027-07-25T12:00Z")).id,"binic");
 assert.equal(engine.selectTheme(fixture,new Date("2027-07-26T12:00Z")).id,"summer");
 for(const f of config.festivals){assert.equal(f.start===null,f.end===null);if(f.start){assert.ok(engine.validDate(f.start));assert.ok(engine.validDate(f.end));assert.ok(f.start<=f.end)} assert.ok(f.url.startsWith("https://"));}
+// The same celebration year spans December and January in Europe/Paris.
+assert.equal(engine.selectTheme(recurring,new Date("2026-12-25T23:01:00Z")).year,2027);
+assert.equal(engine.selectTheme(recurring,new Date("2027-01-05T22:59:00Z")).year,2027);
+assert.equal(engine.selectTheme(recurring,new Date("2027-01-05T23:01:00Z")).year,undefined);
+assert.equal(engine.selectTheme(recurring,new Date("2027-12-26T12:00:00Z")).year,2028);
+assert.equal(engine.selectTheme(recurring,new Date("2028-01-01T00:00:00Z")).year,2028);
 console.log("Seasonal calendar tests passed");

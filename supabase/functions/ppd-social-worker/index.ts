@@ -34,12 +34,17 @@ Deno.serve(async req=>{
    if(typeof b.artist_name!=="string"||!b.artist_name.trim()||b.artist_name.length>140||!validDate(b.discovery_date)||typeof b.message!=="string"||!b.message.trim()||b.message.length>2400)return reply({error:"invalid"},400);
    await db({on_conflict:"artist_id,network"},"POST",{artist_id:b.artist_id,artist_name:b.artist_name,discovery_date:b.discovery_date,network:b.network,message:b.message,state:b.network==="whatsapp"?"manual":"pending"},"resolution=ignore-duplicates,return=minimal");
   }
-  const rows=await db({...q,select:"state,attempts,claim,updated_at,next_attempt_at"});
+  const rows=await db({...q,select:"state,attempts,claim,updated_at,next_attempt_at,discovery_date,message"});
   if(rows.length!==1)return reply({error:"missing"},404);
   const row=rows[0];
-  if(b.action==="prepare")return reply({state:row.state});
+  if(b.action==="prepare"){
+   if(row.discovery_date!==b.discovery_date||row.message!==b.message)return reply({error:"editorial_version_changed"},409);
+   return reply({state:row.state});
+  }
   if(b.action==="claim"){
    if(b.network==="whatsapp"||!["pending","retry"].includes(row.state)||row.attempts>=5||Date.parse(row.next_attempt_at)>Date.parse(now))return reply({state:row.state});
+   const gate=await db({artist_id:"eq."+b.artist_id,network:"eq.whatsapp",state:"eq.published",discovery_date:"eq."+row.discovery_date,select:"artist_id"});
+   if(gate.length!==1)return reply({state:"pending"});
    const claim=crypto.randomUUID();
    const changed=await db({...q,state:"eq."+row.state,attempts:"eq."+row.attempts,updated_at:"eq."+row.updated_at},"PATCH",{state:"sending",claim,attempts:row.attempts+1,updated_at:now,code:null},"return=representation");
    return reply(changed.length===1?{state:"sending",claim}:{state:"sending"});

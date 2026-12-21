@@ -86,11 +86,26 @@ def collect(html):
         if p.scheme=="https" and p.hostname:result.setdefault(p.hostname,url)
     return result
 
+def collect_registry(html):
+    match=re.search(r"const groups=(\[[\s\S]*?\]);",html)
+    if not match:raise RuntimeError("Missing sources registry")
+    hosts={}
+    for group in json.loads(match.group(1)):
+        for item in group["items"]:
+            url=item.get("url")
+            if isinstance(url,str):
+                p=urlparse(url)
+                if p.scheme=="https" and p.hostname:hosts.setdefault(p.hostname,url)
+    return hosts
+
 def main():
     root=Path(sys.argv[1]) if len(sys.argv)>1 else Path("public")
     index=root/"index.html";cache=root/"data/site-icons.json"
     html=index.read_text(encoding="utf-8")
-    hosts=collect(html);saved=json.loads(cache.read_text()) if cache.exists() else {}
+    registry=root/"sources/index.html"
+    registry_html=registry.read_text(encoding="utf-8") if registry.exists() else None
+    artist_hosts=collect(html);source_hosts=collect_registry(registry_html) if registry_html else {}
+    hosts={**artist_hosts,**source_hosts};saved=json.loads(cache.read_text()) if cache.exists() else {}
     saved={k:v for k,v in saved.items() if k in hosts and isinstance(v,str) and v.startswith("data:image/png;base64,")}
     with ThreadPoolExecutor(max_workers=8) as ex:
         for host,icon in ex.map(find,[(k,v) for k,v in hosts.items() if k not in saved]):
@@ -98,8 +113,13 @@ def main():
             print("PPD favicon",host,"resolved" if icon else "generic fallback",flush=True)
     cache.parent.mkdir(parents=True,exist_ok=True)
     cache.write_text(json.dumps(saved,sort_keys=True,separators=(",",":"))+"\n",encoding="utf-8")
-    updated,n=re.subn(r"const siteFavicons=\{[^\n]*\};",lambda _: "const siteFavicons="+json.dumps(saved,sort_keys=True,separators=(",",":"))+";",html,count=1)
+    updated,n=re.subn(r"const siteFavicons=\{[^\n]*\};",lambda _: "const siteFavicons="+json.dumps({k:v for k,v in saved.items() if k in artist_hosts},sort_keys=True,separators=(",",":"))+";",html,count=1)
     if n!=1:raise RuntimeError("Missing favicon placeholder")
     index.write_text(updated,encoding="utf-8")
+    if registry_html is not None:
+        placeholder="const sourceFavicons={};"
+        if registry_html.count(placeholder)!=1:raise RuntimeError("Missing source favicon placeholder")
+        local_icons={k:v for k,v in saved.items() if k in source_hosts}
+        registry.write_text(registry_html.replace(placeholder,"const sourceFavicons="+json.dumps(local_icons,sort_keys=True,separators=(",",":"))+";",1),encoding="utf-8")
     print("Favicons:",len(saved),"/",len(hosts),flush=True)
 if __name__=="__main__":main()

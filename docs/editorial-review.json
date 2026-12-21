@@ -498,6 +498,76 @@
         }
       ],
       "note": "Découverte patrimoniale ; date de fiche = validation. Description subjective, droits de réutilisation photo non établis, décision éditoriale explicite de publier en externe uniquement ; Profil Deezer et morceau de l’album vérifiés via le catalogue ; fiche artiste Discogs non identifiée."
+    },
+    "peer-pleasure-wexford": {
+      "checkedOn": "2026-12-21",
+      "reviewed": {
+        "name": "Peer Pleasure",
+        "date": "2026-12-21",
+        "city": "Wexford",
+        "country": "Irlande",
+        "genres": [
+          "Post-punk",
+          "Garage punk",
+          "Noise rock",
+          "Spoken word"
+        ],
+        "desc": "*Peer Pleasure* 🇮🇪 — Neuf musiciens irlandais, du saxophone, des guitares nerveuses et un humour bien grinçant. Leur premier album Unvetted Males, paru le 4 décembre 2026, mérite le détour !",
+        "whatsappMessage": "*Peer Pleasure* 🇮🇪 — Neuf musiciens irlandais, du saxophone, des guitares nerveuses et un humour bien grinçant. Leur premier album Unvetted Males, paru le 4 décembre 2026, mérite le détour !\n\nhttps://blowtorchrecords.bandcamp.com/track/dimm",
+        "source": "https://www.blowtorchrecords.com/post/peer-pleasure-release-debut-album-unvetted-males",
+        "bandcamp": "https://blowtorchrecords.bandcamp.com/track/dimm",
+        "youtubeId": "Ljr__yhXtLQ",
+        "albumUrl": "https://blowtorchrecords.bandcamp.com/album/unvetted-males",
+        "infoUrl": "https://www.blowtorchrecords.com/post/peer-pleasure-release-debut-album-unvetted-males"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://www.blowtorchrecords.com/post/peer-pleasure-release-debut-album-unvetted-males",
+          "supports": "Label : formation à neuf, Wexford, premier album le 4 décembre 2026, saxophone, guitares et humour ; photo Anna Moody."
+        },
+        {
+          "type": "primary",
+          "url": "https://blowtorchrecords.bandcamp.com/track/dimm",
+          "supports": "DiMM, titre et date du disque ; URL audio directe vérifiée."
+        },
+        {
+          "type": "primary",
+          "url": "https://blowtorchrecords.bandcamp.com/album/unvetted-males",
+          "supports": "Premier album, sortie numérique et pressage physique distinct."
+        },
+        {
+          "type": "primary",
+          "url": "https://linktr.ee/peerpleasure",
+          "supports": "Comptes officiels reliés par l’artiste."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.hotpress.com/music/new-irish-songs-to-hear-this-week-284-23168811",
+          "supports": "Saxophone et satire de DiMM ; crédit Anna Moody."
+        },
+        {
+          "type": "secondary",
+          "url": "https://musicbrainz.org/release/b26bc386-617e-4f2e-980f-a07914e98f05/disc/1",
+          "supports": "Première sortie numérique 2026-12-04, titre DiMM."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.youtube.com/watch?v=Ljr__yhXtLQ",
+          "supports": "Session de Peer Pleasure au Windmill publiée par Lou Smith le 15 avril 2026 ; activité."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.qobuz.com/ca-en/album/unvetted-males-peer-pleasure/nij1p4g74b06r",
+          "supports": "Page de l’album, artiste, date et piste DiMM."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.deezer.com/track/4404911831",
+          "supports": "DiMM, Peer Pleasure, Unvetted Males (3:40) confirmé via catalogue Deezer dans Soundiiz ; profil artiste lié."
+        }
+      ],
+      "note": "Description éditoriale ; date de fiche = validation. Photo chargée depuis le label, 980 × 651, droits non établis, exception éditoriale explicite du 21/12/2026, lien distant seulement. Discogs et Apple Music directs non identifiés avec certitude ; profil et morceau Deezer confirmés via Soundiiz après publication."
     }
   }
 }

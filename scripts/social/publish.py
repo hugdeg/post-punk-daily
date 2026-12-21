@@ -115,6 +115,14 @@ def run_one(a, network, ledger, adapters=ADAPTERS):
                      state=state,code=code,remote_id=remote)
     return done["state"]
 
+def run_cycle(a, channels, ledger, adapters=ADAPTERS):
+    # The same discovery's manually confirmed WhatsApp publication is the sole
+    # trigger for external network distribution. Creating the manual row is safe.
+    whatsapp=run_one(a,"whatsapp",ledger,adapters)
+    if whatsapp!="published":
+        return [whatsapp]
+    return [run_one(a,channel,ledger,adapters) for channel in sorted(channels-{"whatsapp"})]
+
 def eligible(local,live,start,today):
     if not isinstance(live,list): raise ValueError("Invalid published manifest")
     by_id={x["id"]:x for x in live if isinstance(x,dict) and isinstance(x.get("id"),str)}
@@ -141,9 +149,8 @@ def main():
     ledger=Ledger(required("PPD_SOCIAL_WORKER_TOKEN"))
     failures=0
     for a in eligible(local,live,start,today):
-        for channel in sorted(channels):
-            state=run_one(a,channel,ledger)
-            failures+=state in ("blocked","uncertain","sending","retry")
+        states=run_cycle(a,channels,ledger)
+        failures+=sum(state in ("blocked","uncertain","sending","retry") for state in states)
     print("Publication cycle requires administrator review." if failures else "Publication cycle complete; see private administration for details.")
     return 1 if failures else 0
 

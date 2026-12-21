@@ -15,7 +15,10 @@ function selectTheme(config,date){
     .sort((a,b)=>Number(b.start<=day)-Number(a.start<=day)||a.start.localeCompare(b.start)||a.id.localeCompare(b.id));
   if(festivals.length)return {id:festivals[0].palette||festivals[0].id,festivals};
   const annual=config.annual.find(t=>t.start<=t.end?md>=t.start&&md<=t.end:md>=t.start||md<=t.end);
-  return annual?{id:annual.id,name:annual.name,festivals:[]}:{id:"default",festivals:[]};
+  if(!annual)return {id:"default",festivals:[]};
+  const theme={id:annual.id,name:annual.name,festivals:[]};
+  if(annual.id==="new-year")theme.year=Number(day.slice(0,4))+(md.startsWith("12-")?1:0);
+  return theme;
 }
 if(typeof module!=="undefined"&&module.exports)module.exports={selectTheme,isoDay,validDate};
 if(typeof document==="undefined")return;
@@ -27,6 +30,8 @@ const asDate=s=>new Date(s+"T00:00:00Z");
 function render(config){
   const theme=selectTheme(config,new Date());
   document.documentElement.dataset.ppdTheme=theme.id;
+  if(theme.year)document.documentElement.dataset.ppdNewYear=String(theme.year);
+  else delete document.documentElement.dataset.ppdNewYear;
   slot.replaceChildren();
   slot.hidden=theme.id==="default";
   if(theme.festivals.length){
@@ -48,5 +53,5 @@ fetch(configUrl,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Calendar unav
   const refresh=()=>{const current=isoDay(new Date(),config.timezone);if(current!==previous){previous=current;render(config)}};
   setInterval(refresh,60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
-}).catch(()=>{slot.hidden=true;delete document.documentElement.dataset.ppdTheme;});
+}).catch(()=>{slot.hidden=true;delete document.documentElement.dataset.ppdTheme;delete document.documentElement.dataset.ppdNewYear;});
 })();

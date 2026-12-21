@@ -62,6 +62,15 @@ class SocialTests(unittest.TestCase):
         self.assertEqual(publish.run_one(self.a,"facebook",self.l,{"facebook":lambda a:"123"}),"published")
     def test_whatsapp_manual_only(self):
         self.assertEqual(publish.run_one(self.a,"whatsapp",self.l,{}),"manual")
+    def test_whatsapp_gate_and_no_duplicate(self):
+        calls=[]
+        adapters={"facebook":lambda a:calls.append(a) or "123"}
+        self.assertEqual(publish.run_cycle(self.a,{"facebook"},self.l,adapters),["manual"])
+        self.assertEqual(calls,[])
+        self.l.rows[(self.a["id"],"whatsapp")]["state"]="published"
+        self.assertEqual(publish.run_cycle(self.a,{"facebook"},self.l,adapters),["published"])
+        self.assertEqual(publish.run_cycle(self.a,{"facebook"},self.l,adapters),["published"])
+        self.assertEqual(len(calls),1)
     def test_simulation_no_http(self):
         with patch.object(sys,"argv",["publish.py"]),patch.object(publish,"request",side_effect=AssertionError):
             self.assertEqual(publish.main(),0)

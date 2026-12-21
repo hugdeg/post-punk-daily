@@ -45,10 +45,12 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p public
-          cp index.html favicon.ico apple-touch-icon.png public/
+          cp index.html favicon.ico apple-touch-icon.png projet-admin.html public/
           cp -r data public/
           cp -r analytics public/
           cp -r confidentialite public/
+          cp -r sources public/
+          test -s public/sources/index.html
           node scripts/check_photo_rights.mjs
           python3 scripts/prepare_photos.py
           python3 scripts/resolve_site_icons.py
@@ -61,6 +63,7 @@ jobs:
           node scripts/check_themes.mjs
           node scripts/check_community.mjs
           node scripts/check_analytics.mjs
+          node scripts/check_project_dashboard.mjs
       - name: Verify suggestion intake (no real submission)
         run: |
           node --test scripts/check_suggestions.mjs

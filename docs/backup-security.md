@@ -55,3 +55,14 @@ La septième table privée `ppd_suggestions` est incluse dans le snapshot v4. To
 ### Notifications Web Push (migration 20261219232038)
 
 Le format v4 reste inchangé : sept tables. Ne jamais exporter la table privée `ppd_admin_push`, ni les clés VAPID, jetons ou adresses de livraison dans les sauvegardes, rapports et journaux. Après restauration, la table reste vide et l'administrateur réactive les notifications sur son appareil. Le test de restauration vérifie l'absence de données et de droits publics.
+
+
+## Extension v5 — plan projet privé et historique (21/12/2026)
+
+Le périmètre de sauvegarde quotidienne est désormais explicitement étendu à neuf tableaux applicatifs : les sept tableaux v4, `ppd_project_tasks` et `ppd_project_task_history`. L'export est une lecture transactionnellement cohérente en une instruction SQL, avec les compteurs correspondants, la version de migration effective et le SHA-256 canonique. Les identifiants de propriétaire et d'auteur du changement restent privés. Vérifier les clés primaires, l'unicité et le format des codes action, la référence historique → tâche et la cohérence du propriétaire. La règle des exclusions reste stricte : aucun compte Auth, mot de passe, facteur MFA, donnée de notification Push, secret, allowlist ou compteur anti-abus.
+
+Un premier rattrapage v5 privé a été créé le 21 décembre 2026. Les cinq migrations du plan projet ont été resynchronisées depuis le schéma effectivement appliqué, sans les données d'initialisation privées. Le laboratoire PGlite 0.6.3 couvre maintenant v2 à v5. La recette synthétique et la vraie copie v5 ont réussi localement : intégrité SHA-256, égalité de tous les enregistrements (après remappage du propriétaire vers un compte fictif), contraintes, références et historique, totaux d'audience, tests RLS authentifié sans MFA, non-propriétaire et propriétaire avec MFA, séquences et prochains codes. Les données privées restent exclusivement locales ; les workflows publics n'utilisent que les fixtures synthétiques.
+
+Les codes action sont immuables. Les sauvegardes v5 suivantes doivent comporter la métadonnée `task_code_counters` (préfixes et compteurs hauts, lus dans le même snapshot et protégés par un SHA-256 canonique séparé `task_code_counters_sha256`). Cela préserve les numéros supprimés en plus des codes existants. Les v5 précédentes restent restaurables ; faute de cette métadonnée, le laboratoire reconstruit les compteurs à partir des codes présents et signale la limite. Le test de restauration n'exécute pas de cron et n'inclut ni authentification Supabase réelle, ni secrets, ni déploiement d'une nouvelle instance, qui doivent être reconfigurés et vérifiés avant une vraie bascule.
+
+Conserver la dernière copie et suspendre toute purge si la copie quotidienne, les compteurs ou la recette de restauration échouent. Ne jamais déposer une copie privée dans GitHub.

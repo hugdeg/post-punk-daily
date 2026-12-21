@@ -28,6 +28,7 @@ const mockFetch=async (url,options)=>{
  if(url.endsWith("/auth/v1/user"))return options.headers.Authorization==="Bearer "+one||options.headers.Authorization==="Bearer "+two?Response.json({id:uid,email:fixtureEmail,email_confirmed_at:"2026-12-18T00:00:00Z",factors:[{id:uid,status:"verified",factor_type:"totp",friendly_name:"Fixture"}]}):new Response("",{status:401});
  if(url.includes("/rest/v1/ppd_admins?"))return Response.json([{email:fixtureEmail}]);
  if(url.includes("/rest/v1/rpc/ppd_admin_report")){privateReads++;return Response.json({totals:{sessions:0}})}
+ if(url.includes("/rest/v1/ppd_social_publications?")){privateReads++;return Response.json([{artist_id:"synthetic",network:"whatsapp",state:"manual"}])}
  if(url.includes("/rest/v1/ppd_suggestions?")){
   privateReads++;const q=new URLSearchParams(url.split("?")[1]);
   if(q.get("state")==="eq.accepted"){
@@ -46,6 +47,8 @@ assert.equal((await mockCall(one,"report")).status,403);
 assert.equal((await mockCall(one,"comments")).status,403);
 assert.equal((await mockCall(one,"moderate")).status,403);
 assert.equal((await mockCall(one,"suggestions")).status,403);
+assert.equal((await mockCall(one,"publications")).status,403);
+assert.equal((await mockCall(one,"publication-action")).status,403);
 assert.equal((await mockCall(one,"push-key")).status,403);
 assert.equal((await mockCall(one,"push-test")).status,403);
 assert.equal((await mockCall(one,"suggestion-decision")).status,403);
@@ -57,6 +60,7 @@ assert.equal((await (await mockCall(two,"auth-status")).json()).aal2,true);
 const queueResponse=await mockCall(two,"suggestions");assert.equal(queueResponse.status,200);assert.equal(privateReads,3);
 assert.deepEqual((await queueResponse.json()).suggestions.map(x=>x.id),["first","second","pending"]);
 assert.equal((await mockCall(two,"suggestion-decision")).status,400);assert.equal(privateReads,3);
+const publications=await mockCall(two,"publications");assert.equal(publications.status,200);assert.equal((await publications.json()).publications[0].artist_id,"synthetic");assert.equal(privateReads,4);
 console.log("MFA server gate: password-only and unverified tokens denied; verified AAL2 fixture allowed.");
 
 // Admin's audience opt-out is applied only after the private report succeeds.
@@ -66,7 +70,7 @@ assert.ok(openDashboardSource,"Missing authenticated dashboard entry point");
 async function exerciseOptOut(round,reportFails){
  const writes=[];
  const el={hidden:false,textContent:"",querySelector:()=>({setAttribute(){},focus(){}})};
- const ctx={authRound:2,loadReport:async()=>{if(reportFails)throw Error("denied")},clearMfa(){},loadComments:async()=>{},loadSuggestions:async()=>{},$:()=>el,localStorage:{setItem:(k,v)=>writes.push([k,JSON.parse(v)])},Date};
+ const ctx={authRound:2,loadReport:async()=>{if(reportFails)throw Error("denied")},clearMfa(){},loadComments:async()=>{},loadSuggestions:async()=>{},loadProject:async()=>{},loadPublications:async()=>{},$:()=>el,localStorage:{setItem:(k,v)=>writes.push([k,JSON.parse(v)])},Date};
  const result=vm.runInNewContext(openDashboardSource+"\nopenDashboard("+round+")",ctx);
  if(reportFails&&round===2)await assert.rejects(result,/denied/);else await result;
  return writes;

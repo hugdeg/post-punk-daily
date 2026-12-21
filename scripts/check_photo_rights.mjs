@@ -18,6 +18,8 @@ for(const band of bands){
     if(p.reuse_authorized)throw Error('Unconfirmed photo must not be copied: '+band.id);
  }else if(band.id==='diagram-brothers-manchester'&&entry.status==='pending_editor_approved'&&entry.reviewed_on==='2026-12-20'&&entry.permission_evidence===null&&entry.note.includes('Décision explicite de l’éditeur')&&!p.reuse_authorized&&p.url==="https://4.bp.blogspot.com/-Hmmqg8Tf6eY/Tui-8vLWvCI/AAAAAAAAAD8/u6d5hskOXLw/s320/Simon+Fraser+Andy+Lawrence+with+computer.jpg"){
     console.warn('::warning::'+band.id+' — specific editor-approved pending authorization; external-only');
+ }else if(entry.status==='pending_editor_approved'&&/^\d{4}-\d{2}-\d{2}$/.test(entry.reviewed_on)&&entry.reviewed_on>='2026-12-21'&&entry.permission_evidence===null&&entry.note.includes('Décision explicite de l’éditeur du 21/12/2026')&&!p.reuse_authorized&&/^https:\/\//.test(p.url)&&/^https:\/\//.test(p.source)){
+    console.warn('::warning::'+band.id+' — standing editor-approved pending authorization; external-only, not a licence');
  }else if(entry.status!=='authorized'||typeof entry.permission_evidence!=='string'||!entry.permission_evidence.trim()){
     throw Error('New photo requires documented permission: '+band.id);
  }

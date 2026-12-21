@@ -7,9 +7,9 @@ async function request(path,body,access,method="POST"){const r=await fetch(base+
 async function api(body){if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-analytics-admin",body,token)}
 const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
-function logout(msg=""){token=null;report=null;epoch++;$("publicationStatus").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","insights"])$(id).replaceChildren()}
+function logout(msg=""){token=null;report=null;epoch++;$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
-async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadPublications()}
+async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications()}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
 async function login(){const email=$("email").value.trim(),password=$("password").value;if(!$("email").checkValidity()||!password){$("authStatus").textContent="Renseigne ton adresse et ton mot de passe.";return}const round=++authRound,buttons=$("loginForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("authStatus").textContent="Connexion…";try{const j=await request("/auth/v1/token?grant_type=password",{email,password});if(round!==authRound)return;if(!j.access_token)throw Error("Session absente");token=j.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2===true)await openDashboard(round);else showMfa(status)}catch(e){if(round===authRound)await revokeAndLogout("Connexion impossible : "+e.message)}finally{$("password").value="";buttons.forEach(b=>b.disabled=false)}}
 $("mfaEnroll").onclick=async()=>{if(!token)return;const round=authRound;const button=$("mfaEnroll");button.disabled=true;$("mfaStatus").textContent="Préparation…";try{const r=await request("/auth/v1/factors",{factor_type:"totp",friendly_name:"Post-Punk Daily "+new Date().toISOString().slice(0,19),issuer:"Post-Punk Daily"},token);if(round!==authRound)return;if(!uuid(r.id)||!r.totp||typeof r.totp.secret!=="string")throw Error("Configuration indisponible");factorId=r.id;const qr=r.totp.qr_code;if(typeof qr==="string"&&qr.startsWith("<svg")){$("mfaQr").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr);$("mfaQr").hidden=false}$("mfaSecret").value=r.totp.secret;$("mfaDetails").hidden=false;$("mfaForm").hidden=false;button.hidden=true;$("mfaStatus").textContent="Ajoute la clé à ton application, puis saisis son code.";$("mfaSecret").focus()}catch(e){if(round===authRound)$("mfaStatus").textContent="Configuration impossible : "+e.message}finally{button.disabled=false}};
@@ -146,5 +146,99 @@ $("pushDisable").onclick=()=>pushAction($("pushDisable"),async status=>{
  if(sub){await api({action:"push-unsubscribe",endpoint:sub.endpoint});await sub.unsubscribe()}
  status.textContent="Notifications désactivées sur cet appareil.";
 });
+
+
+const projectLabels={realise:"Réalisé",en_cours:"En cours",a_faire:"À faire",a_verifier:"À vérifier",plus_tard:"Plus tard"};
+const projectPriorities={P0:"P0 · Urgente",P1:"P1 · Haute",P2:"P2 · Normale",P3:"P3 · Basse",V2:"V2 · Plus tard"};
+const projectHeaders=()=>({apikey:key,Authorization:"Bearer "+token});
+const projectDate=x=>x?new Date(x+"T12:00:00Z").toLocaleDateString("fr-FR"):"Non définie";
+async function projectGet(path){
+ const r=await fetch(base+"/rest/v1/"+path,{headers:projectHeaders(),cache:"no-store"});
+ if(!r.ok)throw Error("HTTP "+r.status);
+ return r.json();
+}
+async function projectSave(t,changes){
+ const r=await fetch(base+"/rest/v1/ppd_project_tasks?id=eq."+encodeURIComponent(t.id),{method:"PATCH",headers:{...projectHeaders(),"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(changes)});
+ if(!r.ok)throw Error("HTTP "+r.status);
+ const rows=await r.json();if(!Array.isArray(rows)||rows.length!==1)throw Error("Enregistrement non confirmé");
+ Object.assign(t,rows[0]);
+}
+function projectSelect(values,value){
+ const select=document.createElement("select");
+ for(const [k,v] of Object.entries(values)){const option=el("option",v);option.value=k;select.append(option)}
+ select.value=value;return select;
+}
+function applyProjectFilter(){
+ const filter=$("projectStatusFilter").value, out=$("projectTasks");
+ const articles=[...out.querySelectorAll(".project-task")];
+ let visible=0;
+ for(const article of articles){article.hidden=Boolean(filter&&article.dataset.status!==filter);if(!article.hidden)visible++}
+ for(const group of out.querySelectorAll(".project-group"))group.hidden=!Array.from(group.querySelectorAll(".project-task")).some(article=>!article.hidden);
+ $("projectFilterCount").textContent=visible+" action"+(visible===1?"":"s")+" affichée"+(visible===1?"":"s")+" sur "+articles.length+(visible===0?" — aucun résultat.":".");
+}
+async function loadProject(){
+ const status=$("projectStatus"),out=$("projectTasks"),summary=$("projectSummary"),round=authRound;
+ if(!token){status.textContent="Connexion MFA nécessaire.";return}
+ status.textContent="Chargement du plan…";
+ try{
+  const tasks=await projectGet("ppd_project_tasks?select=id,task_code,chantier,title,status,priority,due_date,updated_at,evidence_url&order=priority.asc,chantier.asc,task_code.asc");
+  const history=await projectGet("ppd_project_task_history?select=task_id,changed_at,old_status,new_status,old_priority,new_priority,old_due_date,new_due_date&order=changed_at.desc&limit=100");
+  if(!token||round!==authRound)return;
+  if(!Array.isArray(tasks)||!Array.isArray(history))throw Error("Réponse inattendue");
+  out.replaceChildren();summary.replaceChildren();
+  const completed=tasks.filter(t=>t.status==="realise").length,active=tasks.filter(t=>t.status!=="plus_tard");
+  const percent=active.length?Math.round(active.filter(t=>t.status==="realise").length/active.length*100):0;
+  summary.append(el("p",tasks.length+" tâches · "+new Set(tasks.map(t=>t.chantier)).size+" chantiers · "+completed+" réalisées","hint"));
+  const progress= document.createElement("progress");progress.max=100;progress.value=percent;progress.setAttribute("aria-label","Tâches terminées hors idées futures");summary.append(progress,el("p",percent+" % de tâches terminées (hors « Plus tard »). Ce taux ne mesure pas l'effort restant.","hint"));
+  const upcoming=tasks.filter(t=>t.due_date&&t.status!=="realise").sort((a,b)=>a.due_date.localeCompare(b.due_date)).slice(0,5);
+  if(upcoming.length){const h=el("h3","Prochaines échéances");summary.append(h);for(const t of upcoming)summary.append(el("p",projectDate(t.due_date)+" — "+t.task_code+" · "+t.title,"hint"))}
+  status.textContent="Échéances, priorités et statuts modifiables. Historique des 100 dernières modifications.";
+  const historyByTask=new Map();
+  for(const h of history){if(!historyByTask.has(h.task_id))historyByTask.set(h.task_id,[]);historyByTask.get(h.task_id).push(h)}
+  const groups={};
+  for(const [key,label] of [["active","Chantiers actuels"],["future","Idées futures"]]){
+   const group=el("section","","project-group"),heading=el("h3",label,"project-group-title");
+   heading.id="project-group-"+key;group.setAttribute("aria-labelledby",heading.id);group.append(heading);out.append(group);groups[key]=group;
+  }
+  for(const t of tasks){
+   const article=el("article","","project-task");
+   article.dataset.status=t.status;article.append(el("p",t.task_code+" · "+t.chantier,"hint project-code"),el("h3",t.title));
+   const controls=el("div","","project-controls");
+   const fields=[
+    ["Statut",projectSelect(projectLabels,t.status),"status"],
+    ["Priorité",projectSelect(projectPriorities,t.priority),"priority"],
+    ["Échéance",document.createElement("input"),"due_date"]
+   ];
+   fields[2][1].type="date";fields[2][1].value=t.due_date||"";
+   for(const [caption,control,field] of fields){
+    const label=el("label",caption);label.append(control);controls.append(label);
+    control.onchange=async()=>{
+     const before=t[field]||"",value=field==="due_date"?(control.value||null):control.value;
+     control.disabled=true;
+     try{await projectSave(t,{[field]:value});status.textContent="Modification enregistrée et historisée.";await loadProject()}
+     catch(e){control.value=before;status.textContent="Enregistrement impossible : "+e.message;control.disabled=false}
+    };
+   }
+   article.append(controls);
+   const entries=historyByTask.get(t.id)||[];
+   const details=document.createElement("details");const head=document.createElement("summary");head.textContent="Historique ("+entries.length+")";details.append(head);
+   if(!entries.length)details.append(el("p","Aucune modification enregistrée depuis l'activation du suivi.","hint"));
+   for(const h of entries){
+    const changes=[];
+    if(h.old_status!==h.new_status)changes.push("Statut : "+(projectLabels[h.old_status]||h.old_status)+" → "+(projectLabels[h.new_status]||h.new_status));
+    if(h.old_priority!==h.new_priority)changes.push("Priorité : "+h.old_priority+" → "+h.new_priority);
+    if(h.old_due_date!==h.new_due_date)changes.push("Échéance : "+projectDate(h.old_due_date)+" → "+projectDate(h.new_due_date));
+    details.append(el("p",new Date(h.changed_at).toLocaleString("fr-FR")+" · "+changes.join(" ; "),"hint"));
+   }
+   if(t.evidence_url){
+    try{const u=new URL(t.evidence_url);if(u.protocol==="https:"){const a=el("a","Voir la preuve","project-evidence");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";article.append(a)}}catch(_){}
+   }
+   article.append(details);groups[t.status==="plus_tard"?"future":"active"].append(article);
+  }
+  applyProjectFilter();
+ }catch(e){if(!token||round!==authRound)return;out.replaceChildren();summary.replaceChildren();$("projectFilterCount").textContent="";status.textContent="Plan projet indisponible : "+e.message}
+}
+$("projectRefresh").onclick=loadProject;
+$("projectStatusFilter").onchange=applyProjectFilter;
 
 })();

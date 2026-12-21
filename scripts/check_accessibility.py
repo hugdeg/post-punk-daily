@@ -134,12 +134,12 @@ try:
             p.locator("#ppd-tour-open").click()
             p.keyboard.press("Escape")
             expect(p.locator("#ppd-tour")).to_be_hidden()
+            # Current public navigation intentionally exposes discoveries only.
             if width<=760 and p.locator("#menu-toggle").get_attribute("aria-expanded")=="false": p.locator("#menu-toggle").click()
-            p.locator('#nav [data-page="albums"]').click()
-            expect(p.locator("#ppd-tour-open")).to_be_hidden()
-            if width<=760: p.locator("#menu-toggle").click()
-            p.locator('#nav [data-page="concerts"]').click()
-            expect(p.locator("#ppd-tour-open")).to_be_hidden()
+            expect(p.locator('#nav [data-page="albums"]')).to_have_count(0)
+            expect(p.locator('#nav [data-page="concerts"]')).to_have_count(0)
+            p.locator('#nav [data-page="all"]').click()
+            expect(p.locator("#ppd-tour-open")).to_be_visible()
             p.locator(".ppd-home-link").click()
             expect(p.locator('#nav [data-page="all"]')).to_have_attribute("aria-pressed","true")
             expect(p.locator("#cards article")).to_have_count(len(ids))
@@ -179,6 +179,22 @@ try:
             colors=p.evaluate("(theme)=>{document.documentElement.dataset.ppdTheme=theme;return [getComputedStyle(document.querySelector('#count')).color,getComputedStyle(document.body).backgroundColor]}",palette)
             a,b=sorted(map(lum,colors));assert (b+.05)/(a+.05)>=4.5, "Palette contrast "+palette
         print("PPD_A11Y palettes",len(palettes),"count contrast checks passed")
+        # Preview the scheduled 2027 masthead without changing system time.
+        for width in [320,390,768,1280]:
+            p.set_viewport_size({"width":width,"height":900})
+            p.evaluate("()=>{document.documentElement.dataset.ppdTheme='new-year';document.documentElement.dataset.ppdNewYear='2027'}")
+            expect(p.locator(".ppd-season-art")).to_have_css("background-image",__import__("re").compile(r"new-year-2027\.webp"))
+            reflow(p,"Nouvel An 2027 "+str(width))
+            p.evaluate("()=>{document.documentElement.dataset.ppdTheme='christmas';delete document.documentElement.dataset.ppdNewYear}")
+            expect(p.locator(".ppd-season-art")).to_have_css("background-image",__import__("re").compile(r"christmas-fanzine\.webp"))
+            alignment=p.evaluate("""()=>{const brand=document.querySelector('.ppd-brand-block').getBoundingClientRect(), title=document.querySelector('.ppd-brand-name').getBoundingClientRect(), art=document.querySelector('.ppd-season').getBoundingClientRect(), wa=document.querySelector('#ppd-whatsapp-channel').getBoundingClientRect(), dz=document.querySelector('#ppd-deezer-playlist').getBoundingClientRect();return {ok:title.right<=brand.right+1 && brand.right<=art.left+1 && Math.abs(wa.top-dz.top)<2 && wa.height>=44 && dz.height>=44,brand:brand.toJSON(),title:title.toJSON(),art:art.toJSON(),wa:wa.toJSON(),dz:dz.toJSON()}}""")
+            assert alignment["ok"], "Compact masthead alignment at "+str(width)+": "+str(alignment)
+            if width<=390: assert p.locator("main>header").bounding_box()["height"]<=310, "Masthead too tall"
+            reflow(p,"Noël compact "+str(width))
+            p.evaluate("()=>{document.documentElement.dataset.ppdTheme='new-year';document.documentElement.dataset.ppdNewYear='2027'}")
+        assert p.evaluate("async()=>{const r=await fetch('data/new-year-2027.webp');return r.ok && r.headers.get('content-type').includes('image/webp')}")
+        p.evaluate("()=>document.documentElement.dataset.ppdNewYear='2028'")
+        expect(p.locator(".ppd-season-art")).not_to_have_css("background-image",__import__("re").compile(r"new-year-2027\.webp"))
         p.close();browser.close()
 finally:
     server.shutdown()

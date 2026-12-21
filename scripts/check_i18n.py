@@ -3,6 +3,14 @@ from playwright.sync_api import sync_playwright, expect
 root=pathlib.Path("public").resolve()
 bands=json.loads(re.search(r"const bands=(\[[\s\S]*?\]);", (root/"index.html").read_text(encoding="utf-8")).group(1))
 latest=max(bands,key=lambda band: band["date"])
+source_groups=json.loads(re.search(r"const groups=(\[[\s\S]*?\]);const sourceFavicons=", (root/"sources"/"index.html").read_text(encoding="utf-8")).group(1))
+source_items=[item for group in source_groups for item in group["items"]]
+source_count=len(source_items)
+assert source_count>0, "Empty source catalogue"
+assert all(item.get("name") and item.get("fr") and item.get("en") for item in source_items), "Incomplete bilingual source"
+assert len({item["name"].casefold() for item in source_items})==source_count, "Duplicate source name"
+source_urls=[item["url"].rstrip("/") for item in source_items if item.get("url")]
+assert len(set(source_urls))==len(source_urls), "Duplicate source URL"
 server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f"http://127.0.0.1:{server.server_port}/"
@@ -32,11 +40,35 @@ with sync_playwright() as p:
         expect(page.locator("html")).to_have_attribute("lang","en")
         expect(page.locator("#heading")).to_have_text("The discovery journal")
         page.locator("#menu-toggle").click()
-        page.locator("#nav [data-page='albums']").click()
-        expect(page.locator("#heading")).to_have_text("Albums we follow")
-        expect(page.locator("#cards")).to_contain_text("Eight-track album")
+        expect(page.locator("#menu-toggle")).to_have_attribute("aria-expanded","true")
+        expect(page.locator("#nav [data-page='all']")).to_be_visible()
+        page.locator("#nav [data-page='all']").click()
+        expect(page.locator("#heading")).to_have_text("The discovery journal")
         page.locator("[data-language='fr']").click()
-        expect(page.locator("#heading")).to_have_text("Albums suivis")
+        expect(page.locator("#heading")).to_have_text("Le journal des découvertes")
+        # Sources must be reachable through the real mobile menu and share the site language.
+        if page.locator("#menu-toggle").get_attribute("aria-expanded")!="true":
+            page.locator("#menu-toggle").click()
+        page.locator("#ppd-sources-menu").click()
+        expect(page).to_have_url(base+"sources/")
+        expect(page.locator("h1")).to_have_text("Sources et intelligence artificielle")
+        expect(page.locator("#intro")).to_contain_text(f"{source_count} sources")
+        expect(page.locator("#catalog li")).to_have_count(source_count)
+        expect(page.locator("#catalog .source-description")).to_have_count(source_count)
+        expect(page.locator("#catalog .source-icon")).to_have_count(source_count)
+        assert all(x.strip() for x in page.locator("#catalog .source-description").all_text_contents())
+        expect(page.locator("#catalog li").filter(has_text="Bandcamp").locator(".source-description")).to_have_text("Écoute et achat de musique indépendante")
+        assert page.locator("#catalog img").count()>0, "No resolved source favicon"
+        assert all(x.startswith("data:image/png;base64,") for x in page.locator("#catalog img").evaluate_all("(imgs)=>imgs.map(i=>i.src)"))
+        page.locator("#en").click()
+        expect(page.locator("h1")).to_have_text("Sources and generative AI")
+        expect(page.locator("#intro")).to_contain_text(f"{source_count} music discovery sources")
+        expect(page.locator("#catalog .source-description")).to_have_count(source_count)
+        expect(page.locator("#catalog li").filter(has_text="Bandcamp").locator(".source-description")).to_have_text("Independent music streaming and purchases")
+        page.locator("#back").click()
+        expect(page.locator("#heading")).to_have_text("The discovery journal")
+        page.locator("[data-language='fr']").click()
+        expect(page.locator("#heading")).to_have_text("Le journal des découvertes")
         page.goto(base+"confidentialite/")
         expect(page.locator("h1")).to_have_text("Confidentialité et droits")
         page.locator("[data-language='en']").click()

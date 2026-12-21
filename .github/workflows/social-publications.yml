@@ -5,6 +5,7 @@ on:
       - 'scripts/social/**'
       - 'tests/test_social.py'
       - 'tests/test_social_db.mjs'
+      - 'tests/test_social_worker.mjs'
       - 'supabase/functions/ppd-social-worker/**'
       - 'supabase/publications-setup.sql'
       - 'analytics/**'
@@ -48,7 +49,11 @@ jobs:
           npm ci --prefix scripts/restore-lab --ignore-scripts --no-audit --no-fund
           node tests/test_social_db.mjs
       - name: Validate admin script
-        run: node --check analytics/analytics.js
+        run: |
+          node --check analytics/analytics.js
+          node --experimental-strip-types tests/test_social_worker.mjs
+          node scripts/check_project_dashboard.mjs
+
   publish:
     needs: checks
     if: >-

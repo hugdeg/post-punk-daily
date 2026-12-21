@@ -1,0 +1,43 @@
+name: Gemini editorial peer review (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      fixture:
+        description: 'Editorial fixture to review'
+        required: true
+        default: 'plum'
+        type: choice
+        options:
+          - plum
+permissions:
+  contents: read
+jobs:
+  peer-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check Gemini secret exists
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Configure repository secret GEMINI_API_KEY before running this test."
+            exit 1
+          fi
+      - name: Run independent peer review (no publication)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-2.5-flash
+        run: python scripts/gemini_peer_review.py tests/fixtures/plum_review.json review-result.json
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-peer-review
+          path: review-result.json
+          if-no-files-found: ignore
+          retention-days: 7
