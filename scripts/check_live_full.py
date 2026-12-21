@@ -80,7 +80,12 @@ try:
             if not card.count():
                 record("photo",artist,"fail","Card absent");record("player",artist,"fail","Card absent");continue
             # Read real rendered links but exclude share actions.
-            for link in card.evaluate("""a=>{const out=[]; for(const row of a.querySelectorAll('.tool-row')){const title=row.querySelector('.tool-heading')?.textContent.trim();if(['Réseaux & plateformes','En savoir plus'].includes(title))for(const x of row.querySelectorAll('a[href]'))out.push(x.href)}for(const x of a.querySelectorAll('a.photo-credit,a.ppd-media-direct'))out.push(x.href);return out}"""):
+            # Match both supported locales, explicitly excluding sharing rows.
+            # Report missing artist source rows instead of silently checking only
+            # photo credits when the browser defaults to English.
+            artist_links=card.evaluate("""a=>{const out=[];for(const row of a.querySelectorAll('.tool-row')){const title=row.querySelector('.tool-heading')?.textContent.trim();if(['Réseaux & plateformes','En savoir plus','Socials & streaming','More information'].includes(title))for(const x of row.querySelectorAll('a[href]'))if(x.href.startsWith('https://'))out.push(x.href)}return [...new Set(out)]}""")
+            record("link_coverage",artist,"ok" if artist_links else "fail",f"{len(artist_links)} source and platform links")
+            for link in artist_links+card.locator("a.photo-credit,a.ppd-media-direct").evaluate_all("a=>a.map(x=>x.href)"):
                 if link.startswith("https://"):links[link].add(artist)
             try:
                 card.scroll_into_view_if_needed(timeout=8000)
