@@ -37,7 +37,7 @@ def request(url,body=False):
                 return "ok",data if body else None,str(res.status)
         except HTTPError as e:
             status=e.code
-            if attempt==0 and status in (404,410,429,500,502,503,504): time.sleep(2);continue
+            if attempt==0 and status in (404,410,500,502,503,504): time.sleep(2);continue
             return ("broken" if status in (404,410) else "unknown"),None,"HTTP "+str(status)
         except (URLError,TimeoutError,OSError,ValueError) as e:
             if attempt==0: time.sleep(1);continue
@@ -71,17 +71,17 @@ def same_embed(left,right):
     a,b=embed_key(left),embed_key(right)
     # A track-specific player can also include its parent album ID.
     return bool(a and b and (a==b or (a<=b and any(k=="track" for k,v in a)) or (b<=a and any(k=="track" for k,v in b))))
-def resolve_one(b):
+def resolve_one(b, public_request=request):
     url=b.get("bandcamp","")
     if not re.fullmatch(r"https://[a-z0-9-]+\.bandcamp\.com/(track|album)/[^/?#]+",url):
         return "unknown",None,"no direct Bandcamp URL"
     kind=urlsplit(url).path.split("/")[1]
-    status,raw,why=request(url,True)
+    status,raw,why=public_request(url,True)
     if status!="ok":return status,None,why
     ident=embed_id(raw.decode("utf-8","replace"),kind)
     if not ident:return "unknown",None,"official embed ID absent"
     candidate=f"https://bandcamp.com/EmbeddedPlayer/{kind}={ident}/size=small/bgcol=333333/linkcol=6bc5d6/transparent=true/"
-    status,_,why=request(candidate)
+    status,_,why=public_request(candidate)
     return status,candidate if status=="ok" else None,why
 
 def parallel(items,func):
@@ -118,8 +118,41 @@ def photo_checks(b,photos):
     if f.get('url') and f['url']!=p.get('url'): result.append(('photo-fallback',f['url']))
     return result
 
+def probe_grouped(urls, public_request, parallel_map=parallel):
+    # Limit third-party requests by hostname; do not retry or continue hammering a rate-limited host.
+    groups={}
+    for url in urls: groups.setdefault(urlsplit(url).hostname,[]).append(url)
+    def group(group_urls):
+        rows=[]; limited=False
+        for url in group_urls:
+            if limited:
+                rows.append((url,"unknown","host rate-limited; deferred"));continue
+            state,_,why=public_request(url)
+            rows.append((url,state,why))
+            if why=="HTTP 429" and urlsplit(url).hostname!=urlsplit(ROOT).hostname: limited=True
+        return rows
+    return [row for rows in parallel_map(list(groups.values()),group) for row in rows]
+
+def cached_public_request():
+    # A full successful official-page fetch also proves its HTTP availability.
+    # Cache only successful body responses; no stale results across executions.
+    import threading
+    cache={};lock=threading.Lock()
+    def fetch(url,body=False):
+        with lock:
+            hit=cache.get(url)
+        if hit is not None:
+            state,raw,why=hit
+            return state,raw if body else None,why
+        state,raw,why=request(url,body)
+        if state=="ok" and body:
+            with lock: cache[url]=(state,raw,why)
+        return state,raw,why
+    return fetch
+
 def monitor():
     checks={}
+    public_request=cached_public_request()
     def add(key,url,kind):
         if isinstance(url,str) and url.startswith("https://"):checks.setdefault(url,[]).append((key,kind))
     results=[]
@@ -160,7 +193,7 @@ def monitor():
             for field in ("url","source"):add(kind+":"+str(row.get("artist"))+":"+field,row.get(field),"external")
     fixes=[]
     fallback_yt={"the-sick-man-of-europe":"MFmZM7AMEUE","bureau-de-change":"lMYkeghqoXI","zipper-melbourne":"BOLGc1qLnIY"}
-    resolved=parallel(bands,resolve_one)
+    resolved=parallel(bands,lambda b:resolve_one(b,public_request))
     for b,(state,candidate,detail) in zip(bands,resolved):
         aid=b["id"]
         add(aid+":page",ROOT+"artistes/"+aid+"/","internal")
@@ -183,10 +216,7 @@ def monitor():
             add(aid+":youtube-player","https://www.youtube.com/oembed?"+urlencode({"url":"https://www.youtube.com/watch?v="+video,"format":"json"}),"player")
         else:result(aid+":player",ROOT+"artistes/"+aid+"/","player","broken","no embedded player")
         if video and re.fullmatch(r"[\w-]{11}",video):add(aid+":youtube","https://www.youtube.com/oembed?"+urlencode({"url":"https://www.youtube.com/watch?v="+video,"format":"json"}),"external")
-    def probe(url):
-        state,_,why=request(url)
-        return url,state,why
-    for url,state,why in parallel(list(checks),probe):
+    for url,state,why in probe_grouped(list(checks),public_request):
         for key,kind in checks[url]:
             result(key,url,kind,("broken" if kind=="internal" and state!="ok" else state),why)
     return finish(results,fixes)
@@ -202,6 +232,12 @@ def finish(results,fixes):
     for r in results:
         if r["status"]=="unknown":reasons[r["detail"]]=reasons.get(r["detail"],0)+1
     print("PPD_HEALTH_UNKNOWN_REASONS",json.dumps(reasons,sort_keys=True))
+    by_kind={}
+    for r in results:
+        counts=by_kind.setdefault(r["kind"],{s:0 for s in ("ok","broken","unknown","repairable")})
+        counts[r["status"]]+=1
+    print("PPD_HEALTH_BY_KIND",json.dumps(by_kind,sort_keys=True))
+    print("PPD_HEALTH_DISTINCT_UNKNOWN_URLS",len({r["url"] for r in results if r["status"]=="unknown"}))
     for r in results:
         if r["status"]!="ok":print("PPD_HEALTH_"+r["status"].upper(),r["key"],r["detail"])
     return report
@@ -216,6 +252,13 @@ def self_test():
     assert photo_checks({"id":"a"},{"a":{"url":"https://example.com/a","externalFallback":{"url":"https://example.net/a"}}})==[("photo","https://example.com/a"),("photo-fallback","https://example.net/a")]
     assert photo_checks({"id":"a","photo":{"url":"https://example.com/direct"}},{"a":{"url":"https://example.com/legacy"}})==[("photo","https://example.com/direct")]
     assert photo_checks({"id":"missing"},{})==[]
+    calls=[]
+    def mock(url,body=False):
+        calls.append(url)
+        return ("unknown",None,"HTTP 429") if url.endswith("/one") else ("ok",None,"200")
+    probes=probe_grouped(["https://example.com/one","https://example.com/two","https://example.net/three"],mock,lambda items,f:list(map(f,items)))
+    assert probes==[("https://example.com/one","unknown","HTTP 429"),("https://example.com/two","unknown","host rate-limited; deferred"),("https://example.net/three","ok","200")]
+    assert calls==["https://example.com/one","https://example.net/three"]
     print("PPD_HEALTH self-tests passed")
 
 if __name__=="__main__":

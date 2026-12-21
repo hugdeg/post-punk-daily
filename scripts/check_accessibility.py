@@ -192,6 +192,34 @@ try:
                 p.locator("#projectStatusFilter").select_option("")
                 reflow(p,"administration tableau de bord");axe(p,"administration tableau de bord simulé")
             p.close()
+        # Cover the menu breakpoint, tablet, laptop and wide desktop in BOTH languages.
+        # All writes and external network traffic remain mocked by new_page.
+        for width in (360,760,761,768,1024,1920):
+            p=new_page(browser,width)
+            for lang in ("fr","en"):
+                p.goto(base,wait_until="domcontentloaded")
+                expect(p.locator("#cards article")).to_have_count(len(ids))
+                p.locator("[data-language='"+lang+"']").click()
+                expect(p.locator("html")).to_have_attribute("lang",lang)
+                reflow(p,f"responsive journal {width} {lang}")
+                assert p.locator("#cards article").evaluate_all("(cards)=>cards.every(c=>{const r=c.getBoundingClientRect();return r.left>=-1&&r.right<=document.documentElement.clientWidth+1&&r.width>0})"), f"Clipped artist card {width} {lang}"
+                menu=p.locator("#menu-toggle")
+                if width<=760:
+                    expect(menu).to_be_visible()
+                    if menu.get_attribute("aria-expanded")!="true":menu.click()
+                    expect(menu).to_have_attribute("aria-expanded","true")
+                    reflow(p,f"responsive menu {width} {lang}")
+                    p.keyboard.press("Escape")
+                    expect(menu).to_have_attribute("aria-expanded","false")
+                else:
+                    expect(menu).to_be_hidden()
+                p.goto(base+"sources/",wait_until="domcontentloaded")
+                expect(p.locator("html")).to_have_attribute("lang",lang)
+                assert p.locator("#catalog li").count()>0, "Empty source catalogue"
+                reflow(p,f"responsive sources {width} {lang}")
+                assert p.locator("#catalog .source-name").evaluate_all("(links)=>links.every(a=>{const r=a.getBoundingClientRect();return r.left>=-1&&r.right<=document.documentElement.clientWidth+1&&r.width>0})"), f"Clipped source link {width} {lang}"
+                print("PPD_RESPONSIVE",width,lang,"journal/menu/sources OK",flush=True)
+            p.close()
         # Validate all seasonal palettes, not just the current Christmas theme.
         p=new_page(browser,390);p.goto(base,wait_until="networkidle")
         palettes=["default","christmas","new-year","halloween","music-day","summer","route-hiver","route-ete","binic","kouign","pies","very-rock-trip","trans"]

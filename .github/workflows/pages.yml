@@ -45,7 +45,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p public
-          cp index.html favicon.ico apple-touch-icon.png projet-admin.html public/
+          cp index.html favicon.ico apple-touch-icon.png projet-admin.html robots.txt public/
           cp -r data public/
           cp -r analytics public/
           cp -r confidentialite public/
@@ -117,3 +117,7 @@ jobs:
           SITE_URL: ${{ steps.deploy.outputs.page_url }}
         run: python3 scripts/check_photos.py "$SITE_URL"
 
+      - name: Diagnose real cross-provider playback (local copy, no site writes)
+        if: success() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[real-player-check]')))
+        continue-on-error: true
+        run: python3 scripts/check_real_players.py

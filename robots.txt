@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://post-punk-daily.deghorain.com/sitemap.xml

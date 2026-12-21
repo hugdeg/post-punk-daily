@@ -50,7 +50,13 @@ def check(live=False):
     expected={BASE+p for p in paths}
     locs=[x.text for x in ET.fromstring(read("sitemap.xml")).findall("s:url/s:loc",NS)]
     assert len(locs)==len(expected) and set(locs)==expected, "sitemap missing or extra URLs"
-    assert "noindex" in Page(read("analytics/")).meta.get("robots",""), "admin indexing regression"
+    # Crawl access is separate from indexability: allow crawlers to see noindex.
+    robots = [l.strip() for l in read("robots.txt").splitlines() if l.strip() and not l.startswith("#")]
+    assert robots == ["User-agent: *", "Allow: /", "Sitemap: "+BASE+"sitemap.xml"], "robots.txt crawl and sitemap policy"
+    for private in ("analytics/", "projet-admin.html"):
+        assert "noindex" in Page(read(private)).meta.get("robots",""), "admin indexing regression "+private
+        assert BASE+private not in locs, "admin URL in sitemap "+private
+    print("PPD_DETAIL seo robots sitemap discovery and noindex on both administration entry points ok")
     titles=set()
     for path in paths:
         page=Page(read(path)); url=BASE+path
