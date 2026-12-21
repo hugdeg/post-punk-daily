@@ -1,0 +1,87 @@
+name: Social publications
+on:
+  pull_request:
+    paths:
+      - 'scripts/social/**'
+      - 'tests/test_social.py'
+      - 'tests/test_social_db.mjs'
+      - 'tests/test_social_worker.mjs'
+      - 'supabase/functions/ppd-social-worker/**'
+      - 'supabase/publications-setup.sql'
+      - 'analytics/**'
+      - '.github/workflows/social-publications.yml'
+  workflow_run:
+    workflows: ["Publish Post-Punk Daily"]
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: "19 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: social-publications-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'main' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests and dry run
+        run: |
+          python -m unittest discover -s tests -p test_social.py -v
+          python scripts/social/publish.py
+      - name: Validate social cards
+        run: |
+          python -m pip install Pillow
+          mkdir -p public/data
+          cp index.html public/
+          python scripts/social/catalog.py
+      - name: Validate private publication schema (local PostgreSQL/WASM)
+        run: |
+          npm ci --prefix scripts/restore-lab --ignore-scripts --no-audit --no-fund
+          node tests/test_social_db.mjs
+      - name: Validate admin script
+        run: |
+          node --check analytics/analytics.js
+          node --experimental-strip-types tests/test_social_worker.mjs
+          node scripts/check_project_dashboard.mjs
+
+  publish:
+    needs: checks
+    if: >-
+      false &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)) &&
+      vars.PPD_SOCIAL_LIVE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Publish only deployed discoveries
+        env:
+          PPD_SOCIAL_LIVE: ${{ vars.PPD_SOCIAL_LIVE }}
+          PPD_SOCIAL_START_DATE: ${{ vars.PPD_SOCIAL_START_DATE }}
+          PPD_SOCIAL_NETWORKS: ${{ vars.PPD_SOCIAL_NETWORKS }}
+          PPD_META_VERSION: ${{ vars.PPD_META_VERSION }}
+          PPD_FB_PAGE_ID: ${{ vars.PPD_FB_PAGE_ID }}
+          PPD_IG_USER_ID: ${{ vars.PPD_IG_USER_ID }}
+          PPD_FB_TOKEN: ${{ secrets.PPD_FB_TOKEN }}
+          PPD_IG_TOKEN: ${{ secrets.PPD_IG_TOKEN }}
+          PPD_SOCIAL_WORKER_TOKEN: ${{ secrets.PPD_SOCIAL_WORKER_TOKEN }}
+        run: python scripts/social/publish.py --live

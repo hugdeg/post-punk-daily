@@ -1,0 +1,64 @@
+// Single-purpose credential. Never accept a service-role key from GitHub.
+const base=Deno.env.get("SUPABASE_URL")||"";
+function envKey(){try{return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||""}catch{return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||""}}
+const key=envKey(), secret=Deno.env.get("PPD_SOCIAL_WORKER_TOKEN")||"";
+const headers={"Content-Type":"application/json","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
+const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
+async function auth(value:string){
+ if(secret.length<32||value.length<32||value.length>512)return false;
+ const encoder=new TextEncoder();
+ const [a,b]=await Promise.all([secret,value].map(async s=>new Uint8Array(await crypto.subtle.digest("SHA-256",encoder.encode(s)))));
+ let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
+}
+async function db(query:Record<string,string>,method="GET",body?:unknown,prefer?:string){
+ const rsp=await fetch(base+"/rest/v1/ppd_social_publications?"+new URLSearchParams(query),{
+  method,headers:{apikey:key,...(key.startsWith("eyJ")?{Authorization:"Bearer "+key}:{}),"Content-Type":"application/json",...(prefer?{Prefer:prefer}:{})},
+  ...(body===undefined?{}:{body:JSON.stringify(body)})
+ });
+ if(!rsp.ok)throw Error("ledger failure");const text=await rsp.text();return text?JSON.parse(text):null;
+}
+const isId=(s:unknown)=>typeof s==="string"&&s.length<=100&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
+const validDate=(s:unknown)=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+const uuid=(s:unknown)=>typeof s==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s);
+Deno.serve(async req=>{
+ if(req.method!=="POST")return reply({error:"method"},405);
+ if(!await auth(req.headers.get("x-ppd-worker")||""))return reply({error:"forbidden"},403);
+ try{
+  if(Number(req.headers.get("content-length")||0)>10000)return reply({error:"size"},413);
+  const raw=await req.text();if(raw.length>10000)return reply({error:"size"},413);
+  let b;try{b=JSON.parse(raw)}catch{return reply({error:"invalid"},400)}
+  if(!b||!isId(b.artist_id)||!["facebook","instagram","whatsapp"].includes(b.network))return reply({error:"invalid"},400);
+  const q={artist_id:"eq."+b.artist_id,network:"eq."+b.network};
+  const now=new Date().toISOString();
+  if(b.action==="prepare"){
+   if(typeof b.artist_name!=="string"||!b.artist_name.trim()||b.artist_name.length>140||!validDate(b.discovery_date)||typeof b.message!=="string"||!b.message.trim()||b.message.length>2400)return reply({error:"invalid"},400);
+   await db({on_conflict:"artist_id,network"},"POST",{artist_id:b.artist_id,artist_name:b.artist_name,discovery_date:b.discovery_date,network:b.network,message:b.message,state:b.network==="whatsapp"?"manual":"pending"},"resolution=ignore-duplicates,return=minimal");
+  }
+  const rows=await db({...q,select:"state,attempts,claim,updated_at,next_attempt_at,discovery_date,message"});
+  if(rows.length!==1)return reply({error:"missing"},404);
+  const row=rows[0];
+  if(b.action==="prepare"){
+   if(row.discovery_date!==b.discovery_date||row.message!==b.message)return reply({error:"editorial_version_changed"},409);
+   return reply({state:row.state});
+  }
+  if(b.action==="claim"){
+   if(b.network==="whatsapp"||!["pending","retry"].includes(row.state)||row.attempts>=5||Date.parse(row.next_attempt_at)>Date.parse(now))return reply({state:row.state});
+   const gate=await db({artist_id:"eq."+b.artist_id,network:"eq.whatsapp",state:"eq.published",discovery_date:"eq."+row.discovery_date,select:"artist_id"});
+   if(gate.length!==1)return reply({state:"pending"});
+   const claim=crypto.randomUUID();
+   const changed=await db({...q,state:"eq."+row.state,attempts:"eq."+row.attempts,updated_at:"eq."+row.updated_at},"PATCH",{state:"sending",claim,attempts:row.attempts+1,updated_at:now,code:null},"return=representation");
+   return reply(changed.length===1?{state:"sending",claim}:{state:"sending"});
+  }
+  if(b.action==="finish"){
+   if(!uuid(b.claim)||!["published","retry","blocked","uncertain"].includes(b.state)||typeof b.code!=="string"||! /^[a-z_]{1,50}$/.test(b.code)||!(b.state==="published"?typeof b.remote_id==="string"&&/^[0-9_]{1,100}$/.test(b.remote_id):b.remote_id===null))return reply({error:"invalid"},400);
+   if(row.state!=="sending"||row.claim!==b.claim)return reply({error:"conflict"},409);
+   const state=b.state==="retry"&&row.attempts>=5?"blocked":b.state;
+   const changed=await db({...q,state:"eq.sending",claim:"eq."+b.claim},"PATCH",{
+    state,claim:null,code:state!==b.state?"retry_limit":b.code,remote_id:b.remote_id,updated_at:now,
+    published_at:state==="published"?now:null,next_attempt_at:new Date(Date.now()+Math.min(3600,120*2**row.attempts)*1000).toISOString()
+   },"return=representation");
+   return changed.length===1?reply({state}):reply({error:"conflict"},409);
+  }
+  return reply({error:"invalid"},400);
+ }catch{return reply({error:"unavailable"},503)}
+});
