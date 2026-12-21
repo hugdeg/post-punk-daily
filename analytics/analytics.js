@@ -7,7 +7,7 @@ async function request(path,body,access,method="POST"){const r=await fetch(base+
 async function api(body){if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-analytics-admin",body,token)}
 const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
-function logout(msg=""){token=null;report=null;epoch++;$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","insights"])$(id).replaceChildren()}
+function logout(msg=""){token=null;report=null;epoch++;$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
 async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject()}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
@@ -135,12 +135,13 @@ function applyProjectFilter(){
  $("projectFilterCount").textContent=visible+" action"+(visible===1?"":"s")+" affichée"+(visible===1?"":"s")+" sur "+articles.length+(visible===0?" — aucun résultat.":".");
 }
 async function loadProject(){
- const status=$("projectStatus"),out=$("projectTasks"),summary=$("projectSummary");
+ const status=$("projectStatus"),out=$("projectTasks"),summary=$("projectSummary"),round=authRound;
  if(!token){status.textContent="Connexion MFA nécessaire.";return}
  status.textContent="Chargement du plan…";
  try{
   const tasks=await projectGet("ppd_project_tasks?select=id,task_code,chantier,title,status,priority,due_date,updated_at,evidence_url&order=priority.asc,chantier.asc,task_code.asc");
   const history=await projectGet("ppd_project_task_history?select=task_id,changed_at,old_status,new_status,old_priority,new_priority,old_due_date,new_due_date&order=changed_at.desc&limit=100");
+  if(!token||round!==authRound)return;
   if(!Array.isArray(tasks)||!Array.isArray(history))throw Error("Réponse inattendue");
   out.replaceChildren();summary.replaceChildren();
   const completed=tasks.filter(t=>t.status==="realise").length,active=tasks.filter(t=>t.status!=="plus_tard");
@@ -193,7 +194,7 @@ async function loadProject(){
    article.append(details);groups[t.status==="plus_tard"?"future":"active"].append(article);
   }
   applyProjectFilter();
- }catch(e){out.replaceChildren();summary.replaceChildren();$("projectFilterCount").textContent="";status.textContent="Plan projet indisponible : "+e.message}
+ }catch(e){if(!token||round!==authRound)return;out.replaceChildren();summary.replaceChildren();$("projectFilterCount").textContent="";status.textContent="Plan projet indisponible : "+e.message}
 }
 $("projectRefresh").onclick=loadProject;
 $("projectStatusFilter").onchange=applyProjectFilter;

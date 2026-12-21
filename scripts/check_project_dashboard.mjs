@@ -15,7 +15,7 @@ const el=(...args)=>new E(...args);
 const nodes=Object.fromEntries(['projectStatusFilter','projectTasks','projectStatus','projectSummary','projectFilterCount','projectRefresh'].map(k=>[k,el('div')]));
 const $=k=>nodes[k];
 const sample=[{id:1,task_code:'PI-001',chantier:'Pilotage',title:'Current',status:'a_faire',priority:'P1',evidence_url:'https://example.invalid/proof'},{id:2,task_code:'V2-001',chantier:'V2',title:'Future',status:'plus_tard',priority:'V2',evidence_url:'javascript:alert(1)'}];
-const ctx=vm.createContext({el,$,document:{createElement:tag=>el(tag)},URL,Date,Map,Set,key:'synthetic',token:'synthetic',base:'https://example.invalid',fetch:async(url)=>({ok:true,json:async()=>url.includes('history')?[]:sample})});
+const ctx=vm.createContext({el,$,document:{createElement:tag=>el(tag)},URL,Date,Map,Set,authRound:1,key:'synthetic',token:'synthetic',base:'https://example.invalid',fetch:async(url)=>({ok:true,json:async()=>url.includes('history')?[]:sample})});
 vm.runInContext(section,ctx);
 await vm.runInContext('loadProject()',ctx);
 const groups=nodes.projectTasks.querySelectorAll('.project-group');
@@ -30,4 +30,10 @@ assert.equal(groups[0].hidden,true);assert.equal(groups[1].hidden,false);assert.
 nodes.projectStatusFilter.value='a_verifier';
 vm.runInContext('applyProjectFilter()',ctx);
 assert(groups.every(g=>g.hidden));assert.match(nodes.projectFilterCount.textContent,/aucun résultat/);
-console.log('PASS project groups, filter, safe evidence links');
+// A response that finishes after logout must not render private rows.
+nodes.projectTasks.replaceChildren();
+const pending=vm.runInContext('loadProject()',ctx);
+ctx.token=null;ctx.authRound++;
+await pending;
+assert.equal(nodes.projectTasks.children.length,0);
+console.log('PASS project groups, filter, safe evidence links and stale-session guard');
