@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+const source=readFileSync('analytics/analytics.js','utf8');
+const section=source.slice(source.indexOf('const publicationNetworks='),source.indexOf('async function loadPublications()'));
+assert(section.includes('function publicationLinks'));
+class E{constructor(tag,text='',cls=''){this.tag=tag;this.textContent=text;this.className=cls;this.dataset={};this.children=[]}append(...items){this.children.push(...items)}replaceChildren(){this.children=[]}}
+const el=(...args)=>new E(...args);
+const nodes={publicationNetworkSummary:el('div'),publicationConnectionState:el('p')};nodes.publicationConnectionState.dataset.dispatchLock='locked';
+const ctx=vm.createContext({el,$:id=>nodes[id],safeResearchLink:(text,url)=>({tag:'a',text,url})});
+vm.runInContext(section,ctx);
+ctx.sample=[{network:'whatsapp',state:'published'},{network:'facebook',state:'pending'}];
+vm.runInContext('renderPublicationNetworks(sample,true)',ctx);
+assert.match(nodes.publicationConnectionState.textContent,/verrouillée/);
+assert.match(nodes.publicationConnectionState.textContent,/autorisations.*ne sont pas testées/);
+assert(nodes.publicationNetworkSummary.children.some(x=>x.textContent?.includes('1/1 publié(s)')));
+assert(nodes.publicationNetworkSummary.children.some(x=>x.textContent?.includes('300 dernières lignes')));
+ctx.item={artist_id:'plum-chicago',network:'whatsapp'};
+const links=vm.runInContext('publicationLinks(item)',ctx);
+assert.equal(links.length,3);
+assert(links.some(x=>x.url==='https://post-punk-daily.deghorain.com/data/social/plum-chicago.jpg'));
+assert(links.some(x=>x.url==='https://whatsapp.com/channel/0029Vb9dXuVFCCoLiP47dX1d'));
+ctx.item={artist_id:'../evil<script>',network:'facebook'};
+assert.equal(vm.runInContext('publicationLinks(item)',ctx).length,0);
+nodes.publicationConnectionState.dataset.dispatchLock='unknown';
+vm.runInContext('renderPublicationNetworks([],false)',ctx);
+assert.match(nodes.publicationConnectionState.textContent,/à vérifier/);
+console.log('PASS admin connection states, actual-registry counts and safe official WhatsApp/preview links');

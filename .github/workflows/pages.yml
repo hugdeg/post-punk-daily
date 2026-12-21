@@ -57,6 +57,7 @@ jobs:
           node scripts/generate_artist_pages.mjs
           python3 scripts/social/catalog.py
           python3 scripts/check_social_manifest.py
+          python3 scripts/social/readiness.py
           python3 scripts/check_seo.py
           python3 scripts/check_favicon.py
       - name: Verify community API
@@ -66,6 +67,7 @@ jobs:
           node scripts/check_analytics.mjs
           node scripts/check_project_dashboard.mjs
           node scripts/check_social_live.mjs
+          node scripts/check_publication_admin.mjs
           node scripts/check_suggestions_attribution.mjs
       - name: Verify suggestion intake (no real submission)
         run: |

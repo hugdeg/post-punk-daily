@@ -7,7 +7,7 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie."
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : l’artiste présente un contact presse officiel https://www.agathaisdead.com/kontakt ; aucune licence explicite établie pour la photo VISIONS. Ne pas prétendre disposer d'une permission sans preuve."
   },
   {
     "artist": "bart-and-the-brats",
@@ -47,7 +47,7 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie."
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : https://www.norulespr.com/necklace présente matériel de presse et crédit Ilze Mari Wessels ; ne pas assimiler un autre fichier presse à la photo Punkinfocus sans concordance exacte ni autorisation."
   },
   {
     "artist": "position-nuit",
@@ -57,7 +57,7 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Dossier de presse officiel ; photo créditée. Portée précise de la réutilisation à confirmer."
+    "note": "Dossier de presse officiel ; photo créditée. Portée précise de la réutilisation à confirmer. Recontrôle 21/12 : dossier presse officiel https://positionnuit.com/electronic-press-kit-epk avec crédits distincts par image ; aucune portée de licence explicite relevée ; conserver crédit actuel, pas de copie locale."
   },
   {
     "artist": "schonwald",
@@ -87,7 +87,7 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie."
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : agence https://intersection.be/fr/artists/turquoise attribue le visuel à Paul Marique ; aucune clause de réutilisation explicite relevée."
   },
   {
     "artist": "zipper-melbourne",
@@ -107,7 +107,7 @@
     "status": "authorized",
     "reviewed_on": "2026-12-19",
     "permission_evidence": "Dossier de presse officiel https://plumtheband.com/press : « High-resolution JPGs, free to use for press about Plum. Please credit the photographer or artist. » Photo Shannon Marks, vérifié le 19/12/2026. Autorisation éditoriale presse uniquement.",
-    "note": "Aperçus WhatsApp/réseaux non explicitement couverts ; décision explicite de l'éditeur le 19/12/2026 d'utiliser la photo malgré cette incertitude. Image distante, sans copie locale ni déclaration d'autorisation de partage étendue."
+    "note": "Aperçus WhatsApp/réseaux non explicitement couverts ; décision explicite de l'éditeur le 19/12/2026 d'utiliser la photo malgré cette incertitude. Image distante, sans copie locale ni déclaration d'autorisation de partage étendue. Recontrôle 21/12 : https://plumtheband.com/press présente des photos presse téléchargeables et demande de créditer les photographes ; ne pas étendre l’autorisation presse antérieure aux partages promotionnels hors contexte. Maintenir le crédit Shannon Marks."
   },
   {
     "artist": "diagram-brothers-manchester",
@@ -117,7 +117,7 @@
     "status": "pending_editor_approved",
     "reviewed_on": "2026-12-20",
     "permission_evidence": null,
-    "note": "Photographie d’archive sur le site d’Andy Diagram ; photographe et autorisation de réutilisation non établis. Décision explicite de l’éditeur le 20/12/2026 de procéder comme pour les précédentes fiches. Lien distant uniquement ; pas de copie locale, ni affirmation de licence."
+    "note": "Photographie d’archive sur le site d’Andy Diagram ; photographe et autorisation de réutilisation non établis. Décision explicite de l’éditeur le 20/12/2026 de procéder comme pour les précédentes fiches. Lien distant uniquement ; pas de copie locale, ni affirmation de licence. Recontrôle 21/12 : page d’Andy Diagram confirme le contexte historique, sans licence photo ou attribution individuelle explicite relevée."
   },
   {
     "artist": "peer-pleasure-wexford",
@@ -127,7 +127,7 @@
     "status": "pending_editor_approved",
     "reviewed_on": "2026-12-21",
     "permission_evidence": null,
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : autorisation éditoriale de publier la photo distante créditée sans copie locale et sans demande de confirmation systématique. Droits de réutilisation et aperçus à confirmer auprès du titulaire ; aucune licence affirmée."
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : autorisation éditoriale de publier la photo distante créditée sans copie locale et sans demande de confirmation systématique. Droits de réutilisation et aperçus à confirmer auprès du titulaire ; aucune licence affirmée. Recontrôle 21/12 : https://www.blowtorchrecords.com/post/peer-pleasure-release-debut-album-unvetted-males crédite Anna Moody ; aucune licence de réutilisation explicite relevée."
   },
   {
     "artist": "the-sick-man-of-europe",

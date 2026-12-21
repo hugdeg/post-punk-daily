@@ -7,7 +7,7 @@ async function request(path,body,access,method="POST"){const r=await fetch(base+
 async function api(body){if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-analytics-admin",body,token)}
 const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
-function logout(msg=""){token=null;report=null;epoch++;$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
+function logout(msg=""){token=null;report=null;epoch++;$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
 async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications()}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
@@ -33,6 +33,35 @@ $("commentStatus").onchange=loadComments;
 
 const publicationStates={pending:"En attente",manual:"À partager",sending:"Envoi en cours / à contrôler",published:"Publié",retry:"Nouvelle tentative programmée",blocked:"Bloqué",uncertain:"Résultat incertain"};
 let publicationRound=0;
+const publicationNetworks=[
+ ["whatsapp","WhatsApp","Chaîne : partage manuel"],["facebook","Facebook","Autorisations non vérifiées"],
+ ["instagram","Instagram","Autorisations non vérifiées"],["threads","Threads","Hors V1"],
+ ["telegram","Telegram","Hors V1"],["mastodon","Mastodon","Hors V1"],
+ ["bluesky","Bluesky","Hors V1"],["x","X","Automatisation non retenue (coût)"]
+];
+function renderPublicationNetworks(rows,more){
+ const out=$("publicationNetworkSummary"),lock=$("publicationConnectionState");
+ lock.textContent=(lock.dataset.dispatchLock==="locked"?"Diffusion automatique verrouillée dans le workflow au moment du déploiement. ":"Verrou de diffusion à vérifier dans GitHub. ")+"Les autorisations des comptes ne sont pas testées depuis cette interface.";
+ out.replaceChildren();
+ const summary=el("p","Suivi du registre"+(more?" (300 dernières lignes)":"")+" : états de publication, pas les statistiques d’audience des réseaux.","hint");out.append(summary);
+ for(const [id,name,state] of publicationNetworks){
+  const n=rows.filter(p=>p.network===id),published=n.filter(p=>p.state==="published").length;
+  const item=el("p",name+" — "+state+(n.length?" · "+published+"/"+n.length+" publié(s) dans le registre":" · aucune entrée"),"hint");
+  out.append(item);
+ }
+ const chain=safeResearchLink("Ouvrir la chaîne WhatsApp","https://whatsapp.com/channel/0029Vb9dXuVFCCoLiP47dX1d");
+ if(chain)out.append(chain);
+}
+function publicationLinks(p){
+ const links=[];
+ if(typeof p.artist_id==="string"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.artist_id)&&p.artist_id.length<=100){
+  const slug=encodeURIComponent(p.artist_id);
+  links.push(safeResearchLink("Voir la fiche publiée","https://post-punk-daily.deghorain.com/artistes/"+slug+"/"),
+    safeResearchLink("Voir le visuel social","https://post-punk-daily.deghorain.com/data/social/"+slug+".jpg"));
+ }
+ if(p.network==="whatsapp")links.push(safeResearchLink("Ouvrir la chaîne WhatsApp","https://whatsapp.com/channel/0029Vb9dXuVFCCoLiP47dX1d"));
+ return links.filter(Boolean);
+}
 async function loadPublications(){
  if(!token||$("dash").hidden)return;const serial=++publicationRound,round=authRound;
  const out=$("publicationList"),status=$("publicationStatus");status.textContent="Actualisation…";
@@ -41,6 +70,7 @@ async function loadPublications(){
   if(!token||round!==authRound||serial!==publicationRound)return;
   out.replaceChildren();
   const rows=Array.isArray(result.publications)?result.publications:[];
+  renderPublicationNetworks(rows,Boolean(result.more));
   status.textContent=rows.length?rows.length+" publication(s) suivie(s)"+(result.more?" · historique limité aux 300 dernières":""):"Aucune publication sociale enregistrée. L’automatisation est peut-être désactivée.";
   const cards=Object.create(null);
   for(const p of rows){
@@ -49,6 +79,7 @@ async function loadPublications(){
    item.append(el("strong",names[p.network]||({instagram:"Instagram",facebook:"Facebook",whatsapp:"WhatsApp"}[p.network])||p.network),el("p",publicationStates[p.state]||p.state,"muted"));
    if(p.attempts)item.append(el("p","Tentatives : "+p.attempts,"hint"));
    if(p.remote_id)item.append(el("p","Identifiant réseau : "+p.remote_id,"hint"));
+   if(p.network==="whatsapp"&&p.state==="manual"){const links=el("div","","publication-links");links.append(...publicationLinks(p));item.append(links)}
    if(p.state==="manual"&&p.network==="whatsapp"){
     const copy=el("button","Copier le message");copy.type="button";copy.onclick=async()=>{try{await navigator.clipboard.writeText(p.message);status.textContent="Message copié. Ouvre ta chaîne WhatsApp et colle-le."}catch{status.textContent="Copie non disponible : sélectionne le texte ci-dessous."}};
     item.append(copy,el("p",p.message));
@@ -70,7 +101,7 @@ async function loadPublications(){
    }
    cards[p.artist_id].append(item);
   }
- }catch{if(token&&round===authRound&&serial===publicationRound){out.replaceChildren();status.textContent="Module non disponible ou non encore installé."}}
+ }catch{if(token&&round===authRound&&serial===publicationRound){out.replaceChildren();$("publicationNetworkSummary").replaceChildren();status.textContent="Module non disponible ; connexion et données non vérifiées."}}
 }
 $("refreshPublications").onclick=loadPublications;
 const suggestionStates={pending:"À identifier",reserved:"À identifier",sent:"À identifier",received:"À identifier",researching:"Recherche en cours",awaiting_validation:"À valider",failed:"Recherche à relancer",uncertain:"À vérifier",accepted:"Programmée"};
