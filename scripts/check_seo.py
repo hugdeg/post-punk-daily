@@ -9,11 +9,13 @@ class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.meta = {}; self.canonical = []; self.titles = []; self.links = []
-        self.articles = []; self.images = []; self.graph = []; self.edit = []
+        self.articles = []; self.images = []; self.graph = []; self.edit = []; self.alternates = {}; self.lang = None
         self.capture = None; self.buf = []
         self.feed(html)
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "html": self.lang = a.get("lang")
+        if tag == "link" and a.get("rel") == "alternate" and a.get("hreflang"): self.alternates[a["hreflang"]] = a.get("href")
         if tag == "meta": self.meta[a.get("property") or a.get("name")] = a.get("content", "")
         if tag == "link" and a.get("rel") == "canonical": self.canonical.append(a.get("href"))
         if tag == "a": self.links.append(a.get("href"))
@@ -41,7 +43,10 @@ def check(live=False):
         return (Path("public")/(path+"index.html" if not path or path.endswith("/") else path)).read_text(encoding="utf-8")
     ids=json.loads(read("data/artists.json"))
     assert ids and len(ids)==len(set(ids)) and all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",x) for x in ids)
-    paths=[""]+["artistes/"+x+"/" for x in ids]+["confidentialite/","sources/"]
+    all_fr=["artistes/"+x+"/" for x in ids]
+    en_ids=[x for x in ids if Page(read("artistes/"+x+"/")).alternates.get("en")==BASE+"en/artistes/"+x+"/"]
+    assert en_ids, "English artist pages not linked"
+    paths=[""]+all_fr+["en/"]+["en/artistes/"+x+"/" for x in en_ids]+["confidentialite/","sources/"]
     expected={BASE+p for p in paths}
     locs=[x.text for x in ET.fromstring(read("sitemap.xml")).findall("s:url/s:loc",NS)]
     assert len(locs)==len(expected) and set(locs)==expected, "sitemap missing or extra URLs"
@@ -58,6 +63,13 @@ def check(live=False):
             assert "../" in page.links and "Sources" in page.titles[0], "Sources navigation and page content"
             continue
         if path=="confidentialite/": continue
+        language="en" if path.startswith("en/") else "fr"
+        assert page.lang==language and page.meta.get("og:locale")==("en_GB" if language=="en" else "fr_FR"), "language metadata "+path
+        fr_path=path.removeprefix("en/")
+        paired=not fr_path or fr_path.rstrip("/").split("/")[-1] in en_ids
+        if paired:
+            assert page.alternates=={"fr":BASE+fr_path,"en":BASE+"en/"+fr_path,"x-default":BASE+fr_path}, "reciprocal language metadata "+path
+        else: assert not page.alternates, "alternate must exist "+path
         assert page.meta.get("og:url")==url and page.meta.get("og:title")==page.titles[0], "Open Graph "+path
         assert page.meta.get("og:description")==page.meta["description"], "OG description "+path
         image=page.meta.get("og:image")
@@ -65,15 +77,21 @@ def check(live=False):
             assert urlsplit(image).scheme=="https" and image in page.images and page.meta.get("twitter:image")==image, "inconsistent preview "+path
         else: print("::warning::SEO: image preview absent",path or "home")
         assert page.meta.get("twitter:card") in ("summary","summary_large_image")
-        if not path:
-            assert page.meta["description"] == "Journal musical indépendant : découvrez chaque jour un groupe post-punk, punk, new wave, cold wave ou garage du monde entier. Écoutez et partagez.", "public discovery-only homepage description"
+        if path in ("","en/"):
+            desc="Independent music journal: discover a post-punk, punk, new wave, cold wave or garage band from around the world every day. Listen and share." if language=="en" else "Journal musical indépendant : découvrez chaque jour un groupe post-punk, punk, new wave, cold wave ou garage du monde entier. Écoutez et partagez."
+            assert page.meta["description"] == desc, "public discovery-only homepage description"
             assert set(page.articles)==set(ids) and len(page.articles)==len(ids), "static homepage cards"
-            assert expected-{BASE,BASE+"confidentialite/",BASE+"sources/"} <= set(page.links), "crawlable artist links"
+            assert {BASE+("en/" if language=="en" and x in en_ids else "")+"artistes/"+x+"/" for x in ids} <= set(page.links), "crawlable localized artist links"
             assert any(n["@type"]=="CollectionPage" for n in page.graph)
             assert "sources/" in page.links, "Sources menu link missing"
         else:
-            assert page.articles==[path.split("/")[1]] and len(page.edit)==1 and page.edit[0].strip(), "static editorial "+path
+            assert page.articles==[path.rstrip("/").split("/")[-1]] and len(page.edit)==1 and page.edit[0].strip(), "static editorial "+path
             assert {"MusicGroup","BlogPosting","WebPage"} <= {n["@type"] for n in page.graph}, "structured data "+path
+            article=next(n for n in page.graph if n["@type"]=="BlogPosting")
+            assert article["inLanguage"]==language and article["mainEntityOfPage"]==url, "localized structured data "+path
+            if language=="en":
+                original=Page(read(fr_path))
+                assert page.edit[0]!=original.edit[0] and page.meta["description"]!=original.meta["description"], "English translation missing "+path
     print("PPD_DETAIL seo sitemap ok",len(locs),"URLs,",len(ids),"artist pages, metadata and static links validated")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:out.write(f"\n## SEO\n{len(locs)} URLs, {len(ids)} fiches, métadonnées et contenu statique validés.\n")

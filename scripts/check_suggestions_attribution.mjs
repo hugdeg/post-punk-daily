@@ -19,6 +19,7 @@ assert.equal(vm.runInContext('suggestionCredit(b)',ctx),'');
 assert(!vm.runInContext('shareEditorial(b,"whatsapp")',ctx).includes('<script>'));
 const gen=readFileSync('scripts/generate_artist_pages.mjs','utf8');
 const line=gen.split('\n').find(l=>l.startsWith('const visitorCredit='));
-assert(line&&gen.includes("body(b)+(visitorCredit(b)?"));
+assert(line&&gen.includes("const creditText=visitorCredit(b).replace")&&gen.includes("localBody(b,lang)+(creditText?"));
+assert(gen.includes("Suggested by: "));
 assert.equal(vm.runInNewContext(line+'\nvisitorCredit({suggestedBy:"Punk Fan"})'),'Proposé par : Punk Fan');
 console.log('PASS nickname attribution in journal, WhatsApp and static artist pages; invalid nickname rejected');

@@ -5,7 +5,9 @@ const key="ppd-language",valid=v=>v==="en"||v==="fr";
 let saved;try{saved=localStorage.getItem(key)}catch{}
 const explicit=new URLSearchParams(location.search).get("lang");
 const browser=(navigator.languages?.length?navigator.languages:[navigator.language]).map(l=>String(l||"").toLowerCase().split("-")[0]).find(valid);
-const lang=valid(explicit)?explicit:valid(saved)?saved:browser||"en";
+const indexed=location.pathname==="/en/"||location.pathname.startsWith("/en/artistes/");
+const lang=indexed?"en":valid(explicit)?explicit:valid(saved)?saved:browser||"en";
+if(indexed)try{localStorage.setItem(key,"en")}catch{}
 const en=lang==="en",dictionary=Object.freeze({
   "Aller aux découvertes": "Skip to discoveries",
   "Ouvrir le menu": "Open menu",
@@ -165,13 +167,14 @@ const en=lang==="en",dictionary=Object.freeze({
 const t=s=>en&&Object.prototype.hasOwnProperty.call(dictionary,s)?dictionary[s]:s;
 document.documentElement.lang=lang;
 function apply(){
+ const skip=document.querySelector('a.skip-link[href$="#heading"]');if(skip){const target=new URL(location.href);target.hash="heading";skip.href=target.href;}
  const alternate=document.querySelector("template#ppd-privacy-en");if(en&&alternate){document.querySelector("main").replaceChildren(alternate.content.cloneNode(true));document.title="Privacy and rights — Post-Punk Daily";}
  if(!en){for(const e of document.querySelectorAll("header .eyebrow[lang='en']")){if(e.textContent==="Independent music discovery journal")e.textContent="Journal indépendant de découvertes musicales";if(e.textContent==="Discover · Listen · Share")e.textContent="Découvrir · Écouter · Partager";e.lang="fr";}}
  if(en&&!alternate&&!document.body.dataset.artist&&document.querySelector("#cards")){const title="Post-Punk Daily — Post-punk, punk and new wave discoveries",desc="Independent music journal: discover a post-punk, punk, new wave, cold wave or garage band from around the world every day. Listen and share.";document.title=title;for(const selector of ['meta[name="description"]','meta[property="og:description"]','meta[name="twitter:description"]']){const meta=document.querySelector(selector);if(meta)meta.content=desc;}for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]']){const meta=document.querySelector(selector);if(meta)meta.content=title;}const og=document.querySelector('meta[property="og:locale"]');if(og)og.content="en_GB";}
  const walk=document.createTreeWalker(document.querySelector("main"),NodeFilter.SHOW_TEXT);
  let n;while((n=walk.nextNode())){if(n.parentElement.closest("script,style,template,#cards,[data-language]"))continue;const value=n.nodeValue,trimmed=value.trim();if(trimmed&&t(trimmed)!==trimmed)n.nodeValue=value.replace(trimmed,t(trimmed));}
  if(en)for(const e of document.querySelectorAll("main [aria-label],main [placeholder],main [title]"))for(const name of ["aria-label","placeholder","title"])if(e.hasAttribute(name))e.setAttribute(name,t(e.getAttribute(name)));
- for(const b of document.querySelectorAll("[data-language]")){b.setAttribute("aria-pressed",String(b.dataset.language===lang));b.onclick=()=>{const choice=b.dataset.language;if(!valid(choice))return;try{localStorage.setItem(key,choice)}catch{};if(choice===lang)return;const url=new URL(location.href);url.searchParams.set("lang",choice);const nav=document.querySelector("#nav button[aria-pressed='true']");if(nav)url.searchParams.set("view",nav.dataset.page);location.assign(url.href)}}
+ for(const b of document.querySelectorAll("[data-language]")){b.setAttribute("aria-pressed",String(b.dataset.language===lang));b.onclick=()=>{const choice=b.dataset.language;if(!valid(choice))return;try{localStorage.setItem(key,choice)}catch{};const url=new URL(location.href);const journal=Boolean(document.querySelector("#cards"));if(journal){const artist=document.body.dataset.artist;const translated=!artist||Boolean(document.querySelector('link[rel="alternate"][hreflang="en"]'));if(choice==="en"&&translated){url.pathname=artist?"/en/artistes/"+encodeURIComponent(artist)+"/":"/en/";url.searchParams.delete("lang")}else if(choice==="fr"){url.pathname=artist?"/artistes/"+encodeURIComponent(artist)+"/":"/";url.searchParams.set("lang",choice)}else url.searchParams.set("lang",choice)}else url.searchParams.set("lang",choice);if(url.href===location.href)return;const nav=document.querySelector("#nav button[aria-pressed='true']");if(nav)url.searchParams.set("view",nav.dataset.page);location.assign(url.href)}}
 }
 window.PPDLanguage=Object.freeze({lang,en,t,apply,locale:en?"en-GB":"fr-FR"});
 })();

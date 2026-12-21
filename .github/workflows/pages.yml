@@ -56,6 +56,7 @@ jobs:
           python3 scripts/resolve_site_icons.py
           node scripts/generate_artist_pages.mjs
           python3 scripts/social/catalog.py
+          python3 scripts/check_social_manifest.py
           python3 scripts/check_seo.py
           python3 scripts/check_favicon.py
       - name: Verify community API
@@ -102,6 +103,8 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
       - name: Verify published SEO
         run: python3 scripts/check_seo.py --live
+      - name: Verify published social assets
+        run: python3 scripts/check_social_manifest.py --live
       - name: Verify published photos
         continue-on-error: true
         env:
