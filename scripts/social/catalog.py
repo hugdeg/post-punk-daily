@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 BASE = "https://post-punk-daily.deghorain.com/"
@@ -26,12 +27,18 @@ def catalog(source=Path("index.html")):
         if not (name and desc and genre and origin) or len(name)>140:
             raise ValueError("Incomplete discovery " + slug)
         url = BASE + "artistes/" + slug + "/"
-        text = f"🎧 {name}\n{genre} • {origin}\n\n{desc}\n\nÉcoutez : {url}\n\n#PostPunkDaily #PostPunk #DecouverteMusicale"
+        nick = b.get("suggestedBy")
+        credit = ""
+        if nick is not None:
+            if not isinstance(nick,str) or not 2<=len(nick)<=32 or nick!=nick.strip() or unicodedata.category(nick[0])[0] not in "LN" or not all(unicodedata.category(c)[0] in "LN" or c in " _-" for c in nick) or not any(unicodedata.category(c)[0]=="L" for c in nick):
+                raise ValueError("Invalid public suggestion nickname: " + slug)
+            credit = "\n\nProposé par : "+nick
+        text = f"🎧 {name}\n{genre} • {origin}\n\n{desc}{credit}\n\nÉcoutez : {url}\n\n#PostPunkDaily #PostPunk #DecouverteMusicale"
         if len(text)>2000:
             raise ValueError("Caption too long: " + slug)
         out.append(dict(id=slug, date=date, name=name, genre=genre, origin=origin,
                         text=text, url=url, image=BASE+"data/social/"+slug+".jpg",
-                        whatsapp=f"*{name}*\n{genre} • {origin}\n\n{desc}\n\n🎧 {url}"))
+                        whatsapp=f"*{name}*\n{genre} • {origin}\n\n{desc}{credit}\n\n🎧 {url}"))
     return sorted(out, key=lambda a: (a["date"], a["id"]))
 
 def make_card(artist, target):
@@ -41,8 +48,8 @@ def make_card(artist, target):
         return ImageFont.truetype(str(fonts / ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf")), n)
     image = Image.new("RGB", (1080, 1080), "#151515")
     d = ImageDraw.Draw(image)
-    d.rectangle((0,0,1080,18), fill="#e7ff52")
-    d.text((76,76), "POST-PUNK DAILY.", font=font(45, True), fill="#e7ff52")
+    d.rectangle((0,0,1080,18), fill="#ff594d")
+    d.text((76,76), "POST-PUNK DAILY.", font=font(45, True), fill="#ff594d")
     d.line((76,156,1004,156),fill="#686868",width=2)
     d.text((76,205), "DÉCOUVERTE MUSICALE", font=font(31,True),fill="#d0d0d0")
     def fit_lines(text, max_size, min_size, max_width, max_lines, bold):
@@ -64,7 +71,7 @@ def make_card(artist, target):
         d.text((76,y),row,font=f,fill="#f7f5ee",anchor="lt")
         y+=size+18
     y=max(y+38,700)
-    for value,color in [(artist["genre"],"#e7ff52"),(artist["origin"],"#e5e5e5")]:
+    for value,color in [(artist["genre"],"#ff594d"),(artist["origin"],"#e5e5e5")]:
         rows,f,size=fit_lines(value,40,22,925,2,False)
         for row in rows:
             d.text((76,y),row,font=f,fill=color,anchor="lt");y+=size+8

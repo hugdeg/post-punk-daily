@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const html=readFileSync('index.html','utf8');
+const pick=name=>html.split('\n').find(l=>l.startsWith('function '+name+'('));
+const src=['suggestionCredit','editorialView','shareEditorial'].map(pick);
+assert(src.every(Boolean));
+function el(tag,text=''){return {tag,text,children:[],style:{},append(...nodes){this.children.push(...nodes)}}}
+const ctx=vm.createContext({el,document:{createTextNode:v=>v},en:false,tr:s=>s,editorial:b=>b.desc,artistUrl:()=>'https://example.invalid/artist'});
+vm.runInContext(src.join('\n'),ctx);
+const b={desc:'Synthetic editorial',suggestedBy:'Punk Fan'};
+ctx.b=b;
+assert.equal(vm.runInContext('suggestionCredit(b)',ctx),'Proposé par : Punk Fan');
+const view=vm.runInContext('editorialView(b)',ctx);
+assert(view.children.some(x=>typeof x==='string'&&x.includes('Proposé par : Punk Fan')));
+assert.match(vm.runInContext('shareEditorial(b,"whatsapp")',ctx),/Proposé par : Punk Fan/);
+ctx.b={desc:'Synthetic editorial',suggestedBy:'<script>'};
+assert.equal(vm.runInContext('suggestionCredit(b)',ctx),'');
+assert(!vm.runInContext('shareEditorial(b,"whatsapp")',ctx).includes('<script>'));
+const gen=readFileSync('scripts/generate_artist_pages.mjs','utf8');
+const line=gen.split('\n').find(l=>l.startsWith('const visitorCredit='));
+assert(line&&gen.includes("body(b)+(visitorCredit(b)?"));
+assert.equal(vm.runInNewContext(line+'\nvisitorCredit({suggestedBy:"Punk Fan"})'),'Proposé par : Punk Fan');
+console.log('PASS nickname attribution in journal, WhatsApp and static artist pages; invalid nickname rejected');

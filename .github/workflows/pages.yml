@@ -65,6 +65,7 @@ jobs:
           node scripts/check_analytics.mjs
           node scripts/check_project_dashboard.mjs
           node scripts/check_social_live.mjs
+          node scripts/check_suggestions_attribution.mjs
       - name: Verify suggestion intake (no real submission)
         run: |
           node --test scripts/check_suggestions.mjs

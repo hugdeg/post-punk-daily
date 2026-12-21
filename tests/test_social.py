@@ -1,4 +1,6 @@
 import os
+import json
+import tempfile
 import sys
 import unittest
 from pathlib import Path
@@ -33,6 +35,19 @@ class SocialTests(unittest.TestCase):
         self.assertEqual(len(rows),len({x["id"] for x in rows}))
         self.assertTrue(all("/artistes/" in x["url"] and x["image"].endswith(".jpg") for x in rows))
         self.assertFalse(any("suggestedBy" in x for x in rows))
+    def test_public_suggestion_credit_and_invalid_nickname(self):
+        # Only the approved nickname in the already public artist entry is used.
+        a={"id":"synthetic-credit","name":"Synthetic","date":"2026-12-19","city":"Rennes","country":"France","genres":["Post-punk"],"desc":"A synthetic discovery.","suggestedBy":"Punk Fan"}
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"index.html"
+            p.write_text("const bands="+json.dumps([a])+";",encoding="utf-8")
+            result=catalog.catalog(p)[0]
+            self.assertIn("Proposé par : Punk Fan",result["whatsapp"])
+            self.assertIn("Proposé par : Punk Fan",result["text"])
+            self.assertNotIn("suggestedBy",result)
+            a["suggestedBy"]="<script>"
+            p.write_text("const bands="+json.dumps([a])+";",encoding="utf-8")
+            with self.assertRaises(ValueError):catalog.catalog(p)
     def test_no_backfill_no_future_and_matching_deploy(self):
         self.assertEqual(publish.eligible([self.a],[self.a],"9999-01-01","9999-01-02"),[])
         self.assertEqual(publish.eligible([self.a],[self.a],"2000-01-01","2000-01-02"),[])
