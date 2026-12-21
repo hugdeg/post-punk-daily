@@ -24,17 +24,18 @@ try {
     // Python matches the canonical checksum produced by the backup job.
     const verified = execFileSync('python3',['-c',`import json, hashlib, sys
 p=json.load(open(sys.argv[1]))
-assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6')
+assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7')
 assert p['project_ref']=='gyyhspebogiqwberxnid'
 assert hashlib.sha256(json.dumps(p['tables'], sort_keys=True, ensure_ascii=False, separators=(',',':')).encode()).hexdigest()==p['sha256']
 expected={'ppd_artists','ppd_votes','ppd_events','ppd_retention_aggregates','ppd_audience_counts'}
-if p['format'] in ('ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6'): expected.add('ppd_registry_events')
-if p['format'] in ('ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6'): expected.add('ppd_suggestions')
-if p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6'): expected.update(('ppd_project_tasks','ppd_project_task_history'))
-if p['format']=='ppd-data-backup-v6': expected.add('ppd_social_publications')
+if p['format'] in ('ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7'): expected.add('ppd_registry_events')
+if p['format'] in ('ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7'): expected.add('ppd_suggestions')
+if p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7'): expected.update(('ppd_project_tasks','ppd_project_task_history'))
+if p['format'] in ('ppd-data-backup-v6','ppd-data-backup-v7'): expected.add('ppd_social_publications')
+if p['format']=='ppd-data-backup-v7': expected.add('ppd_suggestion_identities')
 assert set(p['tables'])==set(p['counts'])==expected
 if 'task_code_counters' in p:
-    assert p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6')
+    assert p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7')
     raw=p['task_code_counters']
     assert isinstance(raw,list) and len({r['prefix'] for r in raw})==len(raw)
     assert hashlib.sha256(json.dumps(raw,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()==p['task_code_counters_sha256']
@@ -77,6 +78,8 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   if(hasPlan) tables.push(...planTables);
   const hasSocial=(await db.query("SELECT to_regclass('public.ppd_social_publications') IS NOT NULL AS present")).rows[0].present;
   if(hasSocial) tables.push('ppd_social_publications');
+  const hasRetention=(await db.query("SELECT to_regclass('public.ppd_suggestion_identities') IS NOT NULL AS present")).rows[0].present;
+  if(hasRetention) tables.push('ppd_suggestion_identities');
   if(!fixture) assert.deepEqual(Object.keys(JSON.parse(payload).tables).sort(),[...tables].sort());
   phase='prepare snapshot';
   if(fixture){
@@ -87,6 +90,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
       INSERT INTO public.ppd_audience_counts(day,kind,artist_id,target,source,device,n) VALUES ('2026-12-19','page','','journal','direct','desktop',3);`);
     if(hasRegistry) await db.exec("INSERT INTO public.ppd_registry_events(entity_kind,entity_id,name,field,value,effective_on,origin) VALUES ('artist','restore-fixture','Synthetic','discovery','known','2026-12-19','explicit')");
     if(hasSuggestions) await db.exec("INSERT INTO public.ppd_suggestions(artist_name,artist_url) VALUES ('Synthetic visitor artist','https://example.com')");
+    if(hasRetention) await db.exec("INSERT INTO public.ppd_suggestion_identities(artist_name,origin,country,outcome) VALUES ('synthetic artist','synthetic city','synthetic country','refused')");
     if(hasPlan){
       await db.exec(`INSERT INTO public.ppd_project_tasks(chantier,title,status,priority,owner_uid) VALUES ('Pilotage','Synthetic plan task','a_faire','P1','${labOwner}');
         UPDATE public.ppd_project_tasks SET status='en_cours' WHERE owner_uid='${labOwner}';`);
@@ -197,13 +201,14 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
     await db.exec("RESET ROLE; SELECT set_config('request.jwt.claims','{}',true); DELETE FROM public.ppd_admins WHERE email='admin@example.invalid';");
   }
   if(hasRegistry){const grant=await db.query("SELECT has_table_privilege('service_role','public.ppd_registry_events','SELECT,INSERT,UPDATE,DELETE') AS exposed");assert.equal(grant.rows[0].exposed,false);}
+  if(hasRetention){const grant=await db.query("SELECT has_table_privilege('service_role','public.ppd_suggestion_identities','SELECT,INSERT,UPDATE,DELETE') AS exposed, has_function_privilege('service_role','ppd_retention_internal.suggestions(boolean)','EXECUTE') AS callable");assert.deepEqual(grant.rows[0],{exposed:false,callable:false}); const preview=(await db.query('SELECT ppd_retention_internal.suggestions(false) AS r')).rows[0].r; assert.equal(preview.deleted,0);}
   const priv=await db.query("SELECT has_function_privilege('anon','public.ppd_admin_report(date,date,text[])','EXECUTE') AS anon,has_function_privilege('authenticated','public.ppd_admin_report(date,date,text[])','EXECUTE') AS auth");
   assert.deepEqual(priv.rows[0],{anon:false,auth:false});
   assert.equal((await db.query('SELECT count(*)::text AS n FROM public.ppd_admins')).rows[0].n,'0');
   assert.equal((await db.query('SELECT count(*)::text AS n FROM public.ppd_daily_quota')).rows[0].n,'0');
-  assert.equal((await db.query('SELECT count(*)::text AS n FROM cron.restore_lab_jobs')).rows[0].n,'2');
+  assert.equal((await db.query('SELECT count(*)::text AS n FROM cron.restore_lab_jobs')).rows[0].n,hasRetention?'3':'2');
   await db.exec('COMMIT;');
-  console.log(JSON.stringify({status:'passed',mode:fixture?'synthetic':'private',migration:selected.at(-1).split('_')[0],tables:counts,audienceEvents:audience.rows[0].n,recordEquality:true,accessChecks:true,publicationDedupChecks:hasSocial,planMfaChecks:hasPlan,planOwnerRemapped:hasPlan,taskCodeCounterCoverage:hasPlan?(snapshot.task_code_counters?'snapshot high-water and restored rows':'restored rows only; deleted-code high-water not in snapshot'):null,reportTotals:true,cron:'registrations only; no jobs executed',scope:'local PostgreSQL application data only'}));
+  console.log(JSON.stringify({status:'passed',mode:fixture?'synthetic':'private',migration:selected.at(-1).split('_')[0],tables:counts,audienceEvents:audience.rows[0].n,recordEquality:true,accessChecks:true,suggestionRetentionChecks:hasRetention,publicationDedupChecks:hasSocial,planMfaChecks:hasPlan,planOwnerRemapped:hasPlan,taskCodeCounterCoverage:hasPlan?(snapshot.task_code_counters?'snapshot high-water and restored rows':'restored rows only; deleted-code high-water not in snapshot'):null,reportTotals:true,cron:'registrations only; no jobs executed',scope:'local PostgreSQL application data only'}));
 }catch(e){
   console.error(JSON.stringify({status:'failed',phase,errorType:e?.name||'Error'}));
   process.exitCode=1;
