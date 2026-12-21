@@ -1,7 +1,7 @@
 # Publications multiréseaux — préparation V1
 
 ## État et sécurité
-Préparation uniquement : aucun compte n'est connecté, aucune publication externe n'est exécutée, aucune base n'est modifiée par ce code. La PR doit être vérifiée avant fusion. Les workflows de branche/PR simulent sans appels réseau sociaux ; le workflow de production exige explicitement `PPD_SOCIAL_LIVE=true`. Arrêt d'urgence : passer cette variable à `false` et, si nécessaire, annuler la tâche en cours (un envoi déjà accepté ne peut pas être annulé par cette mesure).
+Préparation uniquement : aucun compte n'est connecté, aucune publication externe n'est exécutée, aucune base n'est modifiée par ce code. La fusion de préparation est autorisée après recette synthétique, sans serveur ni compte connecté. Le job de publication a un verrou explicite `false &&` en plus des autres gates : il est impossible à lancer depuis Actions même si une variable a été activée par erreur. Retirer ce verrou dans un changement revu seulement après installation, tests non publiants, sauvegarde du registre et validation de la date, puis vérifier `PPD_SOCIAL_LIVE=true`. Les workflows de branche/PR simulent sans appels réseau sociaux. Arrêt d'urgence : passer cette variable à `false` et, si nécessaire, annuler la tâche en cours (un envoi déjà accepté ne peut pas être annulé par cette mesure).
 
 ## Circuit
 1. Le processus éditorial existant valide et publie une découverte dans `index.html`. Albums, concerts, refus et registre privé restent hors du circuit.
@@ -26,8 +26,8 @@ Préparation uniquement : aucun compte n'est connecté, aucune publication exter
 4. Dans GitHub, Settings > Secrets and variables > Actions, renseigner :
    - Secrets : PPD_SOCIAL_WORKER_TOKEN, PPD_FB_TOKEN, PPD_IG_TOKEN (seulement les réseaux utilisés).
    - Variables : PPD_FB_PAGE_ID, PPD_IG_USER_ID, PPD_META_VERSION (version Graph API supportée par l'application, à confirmer au moment de la connexion), PPD_SOCIAL_NETWORKS (ex. facebook,instagram,whatsapp sans espaces), PPD_SOCIAL_START_DATE (date ISO de la première découverte à publier ; choisir la prochaine découverte pour éviter tout rattrapage), PPD_SOCIAL_LIVE=false.
-5. Fusionner seulement après tests et installation du serveur. Laisser Pages déployer et vérifier les cartes via le manifest, puis contrôler l'administration. Tester les credentials par des requêtes GET non publiantes sur les comptes et confirmer les droits. Ne jamais créer de publication publique de test sans accord.
-6. Activer PPD_SOCIAL_LIVE=true uniquement après vérification et choix de date. Lancer manuellement Social publications si besoin ; en routine le succès Pages et le cron suffisent. Pour désactiver un canal, le retirer de PPD_SOCIAL_NETWORKS ; ne pas effacer l'historique.
+5. Fusionner uniquement la préparation avec le verrou de publication maintenu à false ; laisser Pages déployer et vérifier les cartes via le manifeste. Le module admin peut signaler non installé jusqu'au déploiement serveur. Après installation, contrôler l'administration. Tester les credentials par des requêtes GET non publiantes sur les comptes et confirmer les droits. Ne jamais créer de publication publique de test sans accord.
+6. Retirer le verrou de lancement `false &&` uniquement après vérification complète et choix de date validé ; activer PPD_SOCIAL_LIVE=true seulement ensuite. Lancer manuellement Social publications si besoin ; en routine le succès Pages et le cron suffisent. Pour désactiver un canal, le retirer de PPD_SOCIAL_NETWORKS ; ne pas effacer l'historique.
 7. Avant activation, ajouter le nouveau registre à la sauvegarde privée Supabase et valider sa restauration sans réémettre les publications. En cas de perte/restauration du registre, couper PPD_SOCIAL_LIVE, réconcilier l'historique distant et ne le réactiver qu'après vérification. Pas de purge automatique de ce registre, nécessaire contre les doublons.
 
 ## Tests locaux
