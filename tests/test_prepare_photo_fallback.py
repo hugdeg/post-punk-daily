@@ -1,0 +1,57 @@
+"""Synthetic tests of build-time photo fallback; no external network or copies."""
+import io
+import json
+import os
+import pathlib
+import re
+import runpy
+import tempfile
+import unittest
+from unittest.mock import patch
+from PIL import Image
+
+SCRIPT=pathlib.Path(__file__).resolve().parents[1]/"scripts"/"prepare_photos.py"
+PRIMARY={"url":"https://first.example/image.jpg","credit":"First credit","source":"https://first.example/artist","creditEn":"First EN"}
+SECOND={"url":"https://second.example/image.jpg","credit":"Second credit","source":"https://second.example/artist","creditEn":"Second EN"}
+class Response(io.BytesIO):
+    class Headers:
+        def get_content_type(self): return "image/jpeg"
+    headers=Headers()
+
+class PhotoFallbackTest(unittest.TestCase):
+    def run_case(self, working):
+        image=io.BytesIO()
+        Image.new("RGB",(200,200)).save(image,format="JPEG")
+        attempts=[]
+        def fetch(req,timeout):
+            attempts.append(req.full_url)
+            if req.full_url not in working:
+                raise TimeoutError("synthetic")
+            return Response(image.getvalue())
+        with tempfile.TemporaryDirectory() as d:
+            old=os.getcwd()
+            try:
+                os.chdir(d)
+                pathlib.Path("public").mkdir()
+                path=pathlib.Path("public/index.html")
+                path.write_text("const photos="+json.dumps({"artist":{**PRIMARY,"externalFallback":SECOND}})+";const photo=")
+                with patch("urllib.request.urlopen",side_effect=fetch),patch.dict(os.environ,{},clear=True):
+                    runpy.run_path(str(SCRIPT),run_name="__main__")
+                result=json.loads(re.search(r'const photos=(\{.*?\});const photo=',path.read_text()).group(1))["artist"]
+                self.assertEqual(list(pathlib.Path("public").iterdir()),[path])
+                return result,attempts
+            finally: os.chdir(old)
+    def test_primary_success(self):
+        actual,attempts=self.run_case({PRIMARY["url"]})
+        self.assertEqual(attempts,[PRIMARY["url"]])
+        self.assertEqual(actual,{**PRIMARY,"externalFallback":SECOND})
+    def test_secondary_success_swaps_all_attribution(self):
+        actual,attempts=self.run_case({SECOND["url"]})
+        self.assertEqual(attempts,[PRIMARY["url"],SECOND["url"]])
+        self.assertEqual(actual,{**SECOND,"externalFallback":PRIMARY})
+    def test_both_fail_preserves_registered_urls_for_browser(self):
+        actual,attempts=self.run_case(set())
+        self.assertEqual(attempts,[PRIMARY["url"],SECOND["url"]])
+        self.assertEqual(actual,{**PRIMARY,"externalFallback":SECOND})
+
+if __name__=="__main__": unittest.main()

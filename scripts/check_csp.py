@@ -4,7 +4,7 @@ from threading import Thread
 from functools import partial
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import base64, json
+import base64, json, re
 
 root = Path("public").resolve()
 artists = json.loads((root / "data/artists.json").read_text())
@@ -96,6 +96,30 @@ try:
             assert any("script-src" in s for s in page.evaluate("window.__cspViolations")), "CSP block not observed"
             print("PASS",url,expected,"cards, default players, opt-out, voting controls; injected script blocked")
             page.close()
+        # Force the credited alternate image and then a double failure, using real rendered HTML and synthetic HTTP responses.
+        photos=json.loads(re.search(r'const photos=(\{.*?\});const photo=',(root/"index.html").read_text()).group(1))
+        photo=photos["bureau-de-change"]
+        alternate=photo["externalFallback"]
+        for path in ("artistes/bureau-de-change/","en/artistes/bureau-de-change/"):
+            for double_fail in (False,True):
+                page=browser.new_page(locale="fr-FR",viewport={"width":390,"height":844})
+                page.route("https://**/*",mock)
+                page.route(re.compile("^"+re.escape(photo["url"])+"$"),lambda r:r.fulfill(status=503,body="unavailable"))
+                if double_fail:
+                    page.route(re.compile("^"+re.escape(alternate["url"])+"$"),lambda r:r.fulfill(status=503,body="unavailable"))
+                page.goto(base+path,wait_until="domcontentloaded")
+                card=page.locator("#bureau-de-change")
+                page.wait_for_function("(u)=>document.querySelector('#bureau-de-change .photo-credit')?.href===u",arg=alternate["source"])
+                expected_credit=alternate["creditEn"] if path.startswith("en/") else alternate["credit"]
+                assert card.locator(".photo-credit").inner_text()==expected_credit
+                if double_fail:
+                    card.locator(".cover a").wait_for(state="visible")
+                    assert card.locator(".cover a").get_attribute("href")==alternate["source"]
+                    assert card.locator("img.artist-photo").count()==0
+                else:
+                    page.wait_for_function("(u)=>{const i=document.querySelector('#bureau-de-change img.artist-photo');return i?.currentSrc===u&&i.complete&&i.naturalWidth>0}",arg=alternate["url"])
+                page.close()
+        print("PASS external photo fallback and matching FR/EN attribution, including double failure (synthetic)")
         # The privacy page exposes direct independent choices without tracking.
         page=browser.new_page(locale="fr-FR",viewport={"width":390,"height":844})
         page.route("https://**/*",mock)

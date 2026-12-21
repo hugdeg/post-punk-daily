@@ -24,7 +24,9 @@ def fetch(url):
         im.verify()
     return data, {"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[mime]
 for artist, photo in photos.items():
-    candidates = [dict(photo)] + [c for c in photo.get("alternatives",[]) if c.get("reuse_authorized") and c.get("credit") and c.get("source")]
+    original = {k: photo[k] for k in ("url","credit","source","creditEn") if k in photo}
+    fallback = photo.get("externalFallback")
+    candidates = [dict(photo)] + ([fallback] if fallback else []) + [c for c in photo.get("alternatives",[]) if c.get("reuse_authorized") and c.get("credit") and c.get("source")]
     errors = []
     for candidate in candidates:
         try:
@@ -32,6 +34,12 @@ for artist, photo in photos.items():
                 raise ValueError("Missing attribution")
             data, ext = fetch(candidate["url"])
             photo.update({k:candidate[k] for k in ("url","credit","source")})
+            if candidate is fallback:
+                photo["externalFallback"] = original
+                if candidate.get("creditEn"):
+                    photo["creditEn"] = candidate["creditEn"]
+                else:
+                    photo.pop("creditEn", None)
             if candidate.get("reuse_authorized"):
                 dest = pathlib.Path("images") / (artist+"."+ext)
                 (root/dest).parent.mkdir(exist_ok=True)
@@ -46,7 +54,10 @@ for artist, photo in photos.items():
     else:
         status = "Unavailable — source link retained; no substitute misidentified"
         print(f"::warning::{artist}: {status}; {'; '.join(errors)}")
-        photo["url"] = ""
+        # A registered second host still deserves a real browser attempt;
+        # a build-time failure is not proof that both public images are gone.
+        if not fallback:
+            photo["url"] = ""
     report.append(f"- **{artist}**: {status}")
 html = html[:match.start(1)] + json.dumps(photos, ensure_ascii=False) + html[match.end(1):]
 path.write_text(html, encoding="utf-8")

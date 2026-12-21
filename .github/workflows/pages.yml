@@ -52,6 +52,7 @@ jobs:
           cp -r sources public/
           test -s public/sources/index.html
           node scripts/check_photo_rights.mjs
+          python3 -m unittest discover -s tests -p test_prepare_photo_fallback.py -v
           python3 scripts/prepare_photos.py
           python3 scripts/resolve_site_icons.py
           node scripts/generate_artist_pages.mjs
