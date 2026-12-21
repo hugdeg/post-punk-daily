@@ -159,7 +159,7 @@ try:
             expect(p.locator("#cards article")).to_have_count(len(ids))
             expect(p.locator("#ppd-tour-open")).to_be_visible()
             p.close()
-        for path,name in [("artistes/"+ids[0]+"/","fiche artiste"),("confidentialite/","confidentialité"),("analytics/","administration connexion")]:
+        for path,name in [("artistes/"+ids[0]+"/","fiche artiste"),("sources/","sources"),("confidentialite/","confidentialité"),("analytics/","administration connexion")]:
             p=new_page(browser,390);p.goto(base+path,wait_until="networkidle")
             reflow(p,name);axe(p,name)
             if path.startswith("artistes/"):

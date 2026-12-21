@@ -24,7 +24,7 @@ header #menu-toggle{background:transparent;border:0;padding:8px 2px 8px 8px;gap:
 header #menu-toggle svg{width:24px;height:24px}
 .ppd-masthead-row{display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,3vw,32px)}
 .ppd-brand-block{min-width:0;flex:1}
-header h1.ppd-masthead{font-size:clamp(46px,6.6vw,90px);line-height:.89;margin:0;font-weight:950;letter-spacing:-.075em}
+header .ppd-masthead{font-size:clamp(46px,6.6vw,90px);line-height:.89;margin:0;font-weight:950;letter-spacing:-.075em}
 header .ppd-masthead .ppd-home-link{display:flex;align-items:center;gap:clamp(12px,2vw,24px);width:fit-content;max-width:100%}
 header .ppd-brand-logo-bg{display:block;flex:none;background:#141414;isolation:isolate;line-height:0}
 header .ppd-brand-logo{display:block;width:clamp(62px,10vw,120px);height:auto;mix-blend-mode:lighten}
@@ -50,7 +50,7 @@ header #ppd-whatsapp-channel:hover,header #ppd-deezer-playlist:hover{background:
  main>header{padding-bottom:12px}
  header .header-top{justify-content:space-between;margin-bottom:8px}
  .ppd-masthead-row{gap:10px}
- header h1.ppd-masthead{font-size:clamp(28px,7.5vw,54px)}
+ header .ppd-masthead{font-size:clamp(28px,7.5vw,54px)}
  header .ppd-masthead .ppd-home-link{gap:8px}
  header .ppd-brand-logo{width:clamp(43px,12vw,76px)}
  header .ppd-brand-description{font-size:13px;margin-top:8px}
@@ -60,7 +60,28 @@ header #ppd-whatsapp-channel:hover,header #ppd-deezer-playlist:hover{background:
  .ppd-header-links{margin-top:10px}
  header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{flex:1 1 0;padding-inline:6px;gap:6px;font-size:13px}
 }
-@media(max-width:360px){header h1.ppd-masthead{font-size:21px;letter-spacing:-.06em}header .ppd-masthead .ppd-home-link{gap:6px}header .ppd-brand-logo{width:34px}html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-season{flex-basis:68px}header .ppd-brand-description{font-size:12px}header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{font-size:12px}}
+@media(max-width:360px){header .ppd-masthead{font-size:21px;letter-spacing:-.06em}header .ppd-masthead .ppd-home-link{gap:6px}header .ppd-brand-logo{width:34px}html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-season{flex-basis:68px}header .ppd-brand-description{font-size:12px}header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{font-size:12px}}
 @media(forced-colors:active){header .ppd-season-art{display:none}header .ppd-masthead .ppd-brand-name,header .ppd-masthead .ppd-brand-dot{color:LinkText}header .ppd-language button[aria-pressed="true"]{outline:2px solid Highlight}}
 
 header .ppd-header-links>a{align-self:stretch;box-sizing:border-box;min-height:44px!important;margin-block:0!important}
+
+/* Secondary public pages use the same generated masthead as the journal. */
+body.ppd-secondary *{box-sizing:border-box}
+body.ppd-secondary main{max-width:1440px;padding:28px clamp(16px,3vw,40px) 60px}
+body.ppd-secondary main>header{display:block}
+body.ppd-secondary .ppd-page-content{max-width:1050px;margin:0 auto}
+body.ppd-secondary[data-public-page="privacy"] .ppd-page-content{max-width:780px}
+body.ppd-secondary .ppd-language{display:inline-flex;flex-shrink:0}
+body.ppd-secondary .ppd-home-link{color:inherit;text-decoration:none}
+body.ppd-secondary .ppd-home-link:focus-visible,body.ppd-secondary header a:focus-visible,body.ppd-secondary header button:focus-visible{outline:3px solid #f2eee5;outline-offset:3px}
+body.ppd-secondary header #menu-toggle{display:inline-flex;align-items:center;color:#f2eee5;cursor:pointer}
+body.ppd-secondary #menu-toggle .menu-close,body.ppd-secondary #menu-toggle[aria-expanded="true"] .menu-lines{display:none}
+body.ppd-secondary #menu-toggle[aria-expanded="true"] .menu-close{display:block}
+body.ppd-secondary #navigation-panel[hidden]{display:none}
+body.ppd-secondary #navigation-panel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+body.ppd-secondary #navigation-panel a{color:#f2eee5;text-decoration:none;padding:10px 12px;border:1px solid #808080;border-radius:4px;min-height:44px}
+body.ppd-secondary #navigation-panel a[aria-current="page"]{color:#ff594d;border-color:#ff594d}
+body.ppd-secondary #ppd-whatsapp-channel svg{fill:#25d366}
+body.ppd-secondary #ppd-deezer-playlist svg{fill:#a238ff}
+body.ppd-secondary .ppd-header-links a{text-decoration:none;border-radius:4px}
+@media(max-width:760px){body.ppd-secondary main{padding-block:20px 60px}}

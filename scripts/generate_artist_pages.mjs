@@ -146,13 +146,24 @@ for(const lang of ['fr','en']){
   const target=isEn?join(root,'en'):root;mkdirSync(target,{recursive:true});
   writeFileSync(join(target,'index.html'),protect(localized(inject(homeTitle,homeMeta,sorted.map(b=>staticCard(b,false,lang)).join('\n')).replace('class="skip-link" href="#heading"','class="skip-link" href="'+(isEn?'en/':'')+'#heading"'),lang)));
 }
+// Use the original journal masthead as the single source of truth for public pages.
+const masthead=html.match(/<header>[\s\S]*?<\/header>/)?.[0];
+if(!masthead)throw Error("Missing shared journal masthead");
+function sharedHeader(page,kind){
+  const nav='<nav id="navigation-panel" aria-label="Rubriques" hidden><a href="../">Découvertes</a><a href="../sources/"'+(kind==='sources'?' aria-current="page"':'')+'>Sources</a><a href="../confidentialite/"'+(kind==='privacy'?' aria-current="page"':'')+'>Confidentialité</a></nav>';
+  const header=masthead.replace('href="./"','href="../"').replace('src="data/favicon.png','src="../data/favicon.png').replace('<h1 class="ppd-masthead">','<div class="ppd-masthead">').replace('</h1>','</div>').replace('data-language="fr"','id="fr" data-language="fr"').replace('data-language="en"','id="en" data-language="en"').replace('</header>',nav+'</header>');
+  const marker=/<!-- ppd-shared-header -->[\s\S]*?<!-- \/ppd-shared-header -->/g;
+  const count=[...page.matchAll(marker)].length;
+  if(count!==(kind==='privacy'?2:1))throw Error("Invalid shared header markers: "+kind);
+  return page.replace(marker,()=>header);
+}
 const privacyUrl=base+'confidentialite/';
 const privacyPath=join(root,'confidentialite','index.html');
-const privacy=readFileSync(privacyPath,'utf8');
+const privacy=sharedHeader(readFileSync(privacyPath,'utf8'),'privacy');
 writeFileSync(privacyPath,privacy.replace('</title>','</title><link rel="canonical" href="'+privacyUrl+'"><meta name="description" content="Politique de confidentialité, données personnelles et droits photographiques de Post-Punk Daily.">'));
 const sourcesUrl=base+'sources/';
 const sourcesPath=join(root,'sources','index.html');
-const sources=readFileSync(sourcesPath,'utf8');
+const sources=sharedHeader(readFileSync(sourcesPath,'utf8'),'sources');
 // Preserve a fully crawlable, accessible French catalogue before JavaScript.
 // The existing client still renders FR/EN and favicons from the same data.
 const sourceMatch=sources.match(/const groups=(\[[\s\S]*?\]);const sourceFavicons=/);
