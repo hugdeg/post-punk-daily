@@ -55,3 +55,12 @@ La septième table privée `ppd_suggestions` est incluse dans le snapshot v4. To
 ### Notifications Web Push (migration 20261219232038)
 
 Le format v4 reste inchangé : sept tables. Ne jamais exporter la table privée `ppd_admin_push`, ni les clés VAPID, jetons ou adresses de livraison dans les sauvegardes, rapports et journaux. Après restauration, la table reste vide et l'administrateur réactive les notifications sur son appareil. Le test de restauration vérifie l'absence de données et de droits publics.
+
+
+## Extension v5 — plan projet privé et historique (21/12/2026)
+
+Le périmètre de sauvegarde quotidienne est désormais explicitement étendu à neuf tableaux applicatifs : les sept tableaux v4, `ppd_project_tasks` et `ppd_project_task_history`. L'export est une lecture transactionnellement cohérente en une instruction SQL, avec les compteurs correspondants, la version de migration effective et le SHA-256 canonique. Les identifiants de propriétaire et d'auteur du changement restent privés. Vérifier les clés primaires, l'unicité et le format des codes action, la référence historique → tâche et la cohérence du propriétaire. La règle des exclusions reste stricte : aucun compte Auth, mot de passe, facteur MFA, donnée de notification Push, secret, allowlist ou compteur anti-abus.
+
+Un premier rattrapage v5 privé a été créé le 21 décembre 2026 ; intégrité des tableaux, compteurs, clés, références et relecture locale vérifiées avant dépôt. Le format v5 **n'est pas encore couvert par le laboratoire de restauration**. Les migrations après 20261219232038 relatives au plan d'administration doivent être alignées et auditées avant tout exercice v5. Ne pas importer les données Auth depuis la sauvegarde ; recréer l'administrateur dans l'environnement de récupération et remapper explicitement owner_uid et changed_by au moyen d'une correspondance vérifiée, préserver les IDs/relations des actions et réinitialiser leurs séquences après insertion. Tester les contraintes, RLS propriétaire/MFA et l'historique dans un environnement isolé sans secrets ni données privées dans GitHub Actions. Les formats précédents restent récupérables selon leur propre schéma.
+
+**Aucune purge de sauvegarde avant une recette v5 hors production concluante.** Un reçu de dépôt et un checksum valides ne prouvent pas la capacité de restaurer la totalité du système. Le test de restauration synthétique v4 reste distinct du test v5 à réaliser. Le suivi des opérations restantes est dans le plan administrateur privé.
