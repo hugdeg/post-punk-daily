@@ -110,6 +110,14 @@ def resolve_local():
     target.write_text(json.dumps(output,indent=2,sort_keys=True)+"\n")
     print("PPD_PLAYER_SUMMARY",len(output),"/",len(bands))
 
+def photo_checks(b,photos):
+    p=b.get('photo') or photos.get(b['id']) or {}
+    result=[]
+    if p.get('url'): result.append(('photo',p['url']))
+    f=p.get('externalFallback') or {}
+    if f.get('url') and f['url']!=p.get('url'): result.append(('photo-fallback',f['url']))
+    return result
+
 def monitor():
     checks={}
     def add(key,url,kind):
@@ -138,6 +146,7 @@ def monitor():
     players=live_json("data/players.json") or {}
     if not isinstance(players,dict):
         result("players-schema",ROOT+"data/players.json","internal","broken","not an object");players={}
+    photos=literal(page,"photos",{})
     fixed=literal(page,"verifiedEmbeds",{})
     social=literal(page,"artistSocials",{})
     verified=literal(page,"verifiedSocials",{})
@@ -156,7 +165,7 @@ def monitor():
         aid=b["id"]
         add(aid+":page",ROOT+"artistes/"+aid+"/","internal")
         for field in ("bandcamp","albumUrl","source","infoUrl"):add(aid+":"+field,b.get(field),"external")
-        add(aid+":photo",(b.get("photo") or {}).get("url"),"photo")
+        for key,url in photo_checks(b,photos):add(aid+":"+key,url,"photo")
         for key,url in {**social.get(aid,{}),**b.get("socials",{}),**verified.get(aid,{})}.items():add(aid+":"+key,url,"external")
         for src in sources.get(aid,[]): add(aid+":source",src.get("url"),"external")
         # Must match the player selection in index.html.
@@ -189,6 +198,10 @@ def finish(results,fixes):
     pathlib.Path("monitoring").mkdir(exist_ok=True)
     pathlib.Path("monitoring/health.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
     print("PPD_HEALTH_SUMMARY",json.dumps(summary))
+    reasons={}
+    for r in results:
+        if r["status"]=="unknown":reasons[r["detail"]]=reasons.get(r["detail"],0)+1
+    print("PPD_HEALTH_UNKNOWN_REASONS",json.dumps(reasons,sort_keys=True))
     for r in results:
         if r["status"]!="ok":print("PPD_HEALTH_"+r["status"].upper(),r["key"],r["detail"])
     return report
@@ -200,6 +213,9 @@ def self_test():
     assert same_embed("https://bandcamp.com/EmbeddedPlayer/track=3/","https://bandcamp.com/EmbeddedPlayer/album=2/track=3/")
     assert not same_embed("https://bandcamp.com/EmbeddedPlayer/album=2/","https://bandcamp.com/EmbeddedPlayer/track=3/")
     assert not embed_key("https://example.com/EmbeddedPlayer/track=3/")
+    assert photo_checks({"id":"a"},{"a":{"url":"https://example.com/a","externalFallback":{"url":"https://example.net/a"}}})==[("photo","https://example.com/a"),("photo-fallback","https://example.net/a")]
+    assert photo_checks({"id":"a","photo":{"url":"https://example.com/direct"}},{"a":{"url":"https://example.com/legacy"}})==[("photo","https://example.com/direct")]
+    assert photo_checks({"id":"missing"},{})==[]
     print("PPD_HEALTH self-tests passed")
 
 if __name__=="__main__":
