@@ -50,4 +50,4 @@ Tests de simulation : déduplication, incertitude/arrêt, reprise, activation ex
 
 
 ## Avancement du 21/12/2026
-La PR de préparation est fusionnée, job d'émission hard-disabled. Migration 20261221113104 appliquée et droits vérifiés. Sauvegarde privée v6 et exercices isolés v6 validés ; registre initialement vide. Le module admin nécessite le serveur correspondant ; aucune connexion Meta, aucun token, aucune émission réelle. La date de démarrage et le périmètre des réseaux ne sont pas activés.
+La PR de préparation est fusionnée, job d'émission hard-disabled. Migration 20261221113104 appliquée et droits vérifiés. Sauvegarde privée v6 et exercices isolés v6 validés ; registre initialement vide. Fonctions en production : ppd-analytics-admin v7 (MFA existant inchangé) et ppd-social-worker v1 (authentification dédiée, refuse sans secret). Aucun compte Meta connecté, aucun jeton de publication configuré ni émission réelle ; job publish verrouillé et sauté par CI. La date de démarrage et le périmètre des réseaux ne sont pas activés.
