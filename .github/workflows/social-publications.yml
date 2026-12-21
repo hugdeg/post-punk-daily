@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/social/**'
       - 'tests/test_social.py'
+      - 'tests/test_social_preflight.py'
       - 'tests/test_social_db.mjs'
       - 'tests/test_social_worker.mjs'
       - 'supabase/functions/ppd-social-worker/**'
@@ -36,7 +37,7 @@ jobs:
           python-version: "3.12"
       - name: Unit tests and dry run
         run: |
-          python -m unittest discover -s tests -p test_social.py -v
+          python -m unittest discover -s tests -p 'test_social*.py' -v
           python scripts/social/publish.py
       - name: Validate social cards
         run: |

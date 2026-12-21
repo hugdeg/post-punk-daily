@@ -61,6 +61,12 @@ def check(live=False):
         assert "noindex" not in page.meta.get("robots",""), "public page noindex "+path
         if path=="sources/":
             assert "../" in page.links and "Sources" in page.titles[0], "Sources navigation and page content"
+            groups=json.loads(re.search(r"const groups=(\[[\s\S]*?\]);const sourceFavicons=",read(path)).group(1))
+            source_urls=[item["url"] for group in groups for item in group["items"]]
+            assert source_urls and len(set(source_urls))==len(source_urls), "Source catalogue empty or duplicated"
+            assert all(page.links.count(url)==1 for url in source_urls), "Source catalogue not available before JavaScript"
+            assert all(urlsplit(url).scheme=="https" for url in source_urls)
+            print("PPD_DETAIL seo sources static links",len(source_urls))
             continue
         if path=="confidentialite/": continue
         language="en" if path.startswith("en/") else "fr"

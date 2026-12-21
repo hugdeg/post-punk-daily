@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from monitor_photo import inspect_photo, record_photo_result, verify_photo_retry
 BASE="https://post-punk-daily.deghorain.com/"
 UA="Mozilla/5.0 (compatible; PostPunkDaily-Monitor/1.0)"
 results=[]; links=defaultdict(set)
@@ -75,6 +76,7 @@ try:
         # Players are intentionally present on a fresh page; never click Play.
         player_count=page.locator("#cards iframe.player-frame").count()
         record("browser","players by default","ok" if player_count==len(ids) else "fail",f"{player_count}/{len(ids)} rendered")
+        photo_failures=[]
         for artist in ids:
             card=page.locator("#"+artist)
             if not card.count():
@@ -87,16 +89,10 @@ try:
             record("link_coverage",artist,"ok" if artist_links else "fail",f"{len(artist_links)} source and platform links")
             for link in artist_links+card.locator("a.photo-credit,a.ppd-media-direct").evaluate_all("a=>a.map(x=>x.href)"):
                 if link.startswith("https://"):links[link].add(artist)
-            try:
-                card.scroll_into_view_if_needed(timeout=8000)
-                img=card.locator("img.artist-photo")
-                img.wait_for(state="visible",timeout=10000)
-                page.wait_for_function("(id)=>{const i=document.querySelector('#'+id+' img.artist-photo');return i&&i.complete&&i.naturalWidth>0}",arg=artist,timeout=10000)
-                data=img.evaluate("i=>({url:i.currentSrc,w:i.naturalWidth,h:i.naturalHeight})")
-                credit=card.locator(".photo-credit").inner_text(timeout=3000).strip()
-                if not credit or data["w"]<160 or data["h"]<160:raise ValueError("Credit missing or image too small")
-                record("photo",artist,"ok",f"{data['w']}×{data['h']}; credit present",data["url"])
-            except Exception as e:record("photo",artist,"fail",str(e))
+            try:record_photo_result(record,artist,inspect_photo(page,artist))
+            except Exception as e:
+                photo_failures.append(artist)
+                record("photo_retry",artist,"indeterminate","Initial failure: "+str(e))
             try:
                 frame=card.locator("iframe.player-frame")
                 frame.wait_for(state="visible",timeout=8000)
@@ -112,6 +108,7 @@ try:
                 elif code in (404,410):record("player",artist,"fail","Embed HTTP "+str(code),src)
                 else:record("player",artist,"indeterminate","Embed HTTP "+str(code)+"; provider/network",src)
             except Exception as e:record("player",artist,"fail",str(e))
+        verify_photo_retry(page,photo_failures,record)
         # Verify the actual privacy page in a second tab of the same isolated
         # context. Disabling players must remove iframes, enabling restores them.
         try:

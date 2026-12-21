@@ -153,7 +153,24 @@ writeFileSync(privacyPath,privacy.replace('</title>','</title><link rel="canonic
 const sourcesUrl=base+'sources/';
 const sourcesPath=join(root,'sources','index.html');
 const sources=readFileSync(sourcesPath,'utf8');
-writeFileSync(sourcesPath,sources.replace('</title>','</title><link rel="canonical" href="'+sourcesUrl+'"><meta name="description" content="Sources musicales, labels, médias et utilisation de l’intelligence artificielle par Post-Punk Daily.">'));
+// Preserve a fully crawlable, accessible French catalogue before JavaScript.
+// The existing client still renders FR/EN and favicons from the same data.
+const sourceMatch=sources.match(/const groups=(\[[\s\S]*?\]);const sourceFavicons=/);
+if(!sourceMatch)throw Error('Missing source catalogue');
+const sourceGroups=JSON.parse(sourceMatch[1]), sourceNames=new Set(), sourceLinks=new Set();
+const sourceCards=sourceGroups.map(group=>'<section><h2>'+esc(group.name)+' ('+group.items.length+')</h2><ul>'+group.items.map(item=>{
+  if(!item.name||!item.fr||!item.en||sourceNames.has(item.name.toLowerCase()))throw Error('Invalid or duplicate source name');
+  sourceNames.add(item.name.toLowerCase());
+  const u=new URL(item.url);
+  if(u.protocol!=='https:'||u.username||u.password||sourceLinks.has(u.href.replace(/\/$/,'')))throw Error('Invalid or duplicate source URL');
+  sourceLinks.add(u.href.replace(/\/$/,''));
+  const icon=item.name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  return '<li><span class="source-icon" aria-hidden="true">'+esc(icon)+'</span><div class="source-text"><a class="source-name" href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.name)+'</a><small class="source-description">'+esc(item.fr)+'</small></div></li>';
+}).join('')+'</ul></section>').join('');
+if(!sourceNames.size||!sources.includes('<div id="catalog"></div>'))throw Error('Missing source catalogue mount');
+const staticSources=sources.replace('<div id="catalog"></div>','<div id="catalog">'+sourceCards+'</div>')
+  .replace('</title>','</title><link rel="canonical" href="'+sourcesUrl+'"><meta name="description" content="Sources musicales, labels, médias et utilisation de l’intelligence artificielle par Post-Punk Daily.">');
+writeFileSync(sourcesPath,protect(staticSources));
 const urls=[base,...sorted.map(b=>urlFor(b)),base+'en/',...sorted.filter(english).map(b=>urlFor(b,'en')),privacyUrl,sourcesUrl];
 // Do not invent modification dates.
 writeFileSync(join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+esc(u)+'</loc></url>').join('\n')+'\n</urlset>\n');

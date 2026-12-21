@@ -9,3 +9,7 @@
 - Le suivi ChatGPT horaire et le bilan hebdomadaire existants ont vocation à consolider les anomalies, sans répéter les incidents inchangés ni traiter les blocages externes comme des pannes avérées.
 
 Procédure : consulter le détail de l'exécution, vérifier la ressource et corriger seulement après confirmation (notamment droits photographiques et liens officiels). Relancer le workflow après correction.
+
+## Qualification des contrôles (21 décembre 2026)
+Un échec initial de photo déclenche un seul rechargement du journal pour toutes les images concernées. L'échec initial reste visible dans la catégorie photo_retry (indéterminée) ; une photo encore absente après ce rechargement reste une panne média et fait échouer le contrôle complet. Un lien de repli, une image de substitution ou une réponse HTTP seule ne compte pas comme photo affichée. Les tests de reprise sont synthétiques, sans accès réseau. Aucun téléchargement, changement de photo, contournement de TLS ou de restriction fournisseur.
+Les deux workflows portent le même nom : distinguer monitor.yml (contrôle disponibilité/médias) de health.yml (diagnostics de liens/lecteurs). Le succès de health.yml, d'un push ou d'une exécution manuelle ne prouve pas la ponctualité des déclenchements schedule de monitor.yml. Le suivi indépendant doit filtrer le champ path des résultats GitHub et signaler un retard de contrôle sans déclarer le site indisponible sur ce seul fait.
