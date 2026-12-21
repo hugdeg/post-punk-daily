@@ -24,16 +24,17 @@ try {
     // Python matches the canonical checksum produced by the backup job.
     const verified = execFileSync('python3',['-c',`import json, hashlib, sys
 p=json.load(open(sys.argv[1]))
-assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5')
+assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6')
 assert p['project_ref']=='gyyhspebogiqwberxnid'
 assert hashlib.sha256(json.dumps(p['tables'], sort_keys=True, ensure_ascii=False, separators=(',',':')).encode()).hexdigest()==p['sha256']
 expected={'ppd_artists','ppd_votes','ppd_events','ppd_retention_aggregates','ppd_audience_counts'}
-if p['format'] in ('ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5'): expected.add('ppd_registry_events')
-if p['format'] in ('ppd-data-backup-v4','ppd-data-backup-v5'): expected.add('ppd_suggestions')
-if p['format']=='ppd-data-backup-v5': expected.update(('ppd_project_tasks','ppd_project_task_history'))
+if p['format'] in ('ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6'): expected.add('ppd_registry_events')
+if p['format'] in ('ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6'): expected.add('ppd_suggestions')
+if p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6'): expected.update(('ppd_project_tasks','ppd_project_task_history'))
+if p['format']=='ppd-data-backup-v6': expected.add('ppd_social_publications')
 assert set(p['tables'])==set(p['counts'])==expected
 if 'task_code_counters' in p:
-    assert p['format']=='ppd-data-backup-v5'
+    assert p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6')
     raw=p['task_code_counters']
     assert isinstance(raw,list) and len({r['prefix'] for r in raw})==len(raw)
     assert hashlib.sha256(json.dumps(raw,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()==p['task_code_counters_sha256']
@@ -74,6 +75,8 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   if(hasSuggestions) tables.push('ppd_suggestions');
   const hasPlan=(await db.query("SELECT to_regclass('public.ppd_project_tasks') IS NOT NULL AS present")).rows[0].present;
   if(hasPlan) tables.push(...planTables);
+  const hasSocial=(await db.query("SELECT to_regclass('public.ppd_social_publications') IS NOT NULL AS present")).rows[0].present;
+  if(hasSocial) tables.push('ppd_social_publications');
   if(!fixture) assert.deepEqual(Object.keys(JSON.parse(payload).tables).sort(),[...tables].sort());
   phase='prepare snapshot';
   if(fixture){
@@ -88,6 +91,10 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
       await db.exec(`INSERT INTO public.ppd_project_tasks(chantier,title,status,priority,owner_uid) VALUES ('Pilotage','Synthetic plan task','a_faire','P1','${labOwner}');
         UPDATE public.ppd_project_tasks SET status='en_cours' WHERE owner_uid='${labOwner}';`);
     }
+    if(hasSocial) await db.exec(`INSERT INTO public.ppd_social_publications(artist_id,artist_name,discovery_date,network,message,state,published_at,remote_id) VALUES
+      ('restore-fixture','Synthetic','2026-12-19','whatsapp','Synthetic message','published',now(),NULL),
+      ('restore-fixture','Synthetic','2026-12-19','facebook','Synthetic message','published',now(),'123'),
+      ('restore-fixture','Synthetic','2026-12-19','instagram','Synthetic message','uncertain',NULL,NULL);`);
     const {rows}=await db.query('SELECT jsonb_build_object('+tables.map(t=>"'"+t+"', (SELECT coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb) FROM public."+t+" t)").join(',')+') AS data');
     const syntheticCounters=hasPlan?[{prefix:'PI',last_number:3}]:undefined;
     payload=JSON.stringify({task_code_counters:syntheticCounters,tables:rows[0].data,counts:Object.fromEntries(tables.map(t=>[t,rows[0].data[t].length])),totals:{audience_events:3}});
@@ -147,6 +154,20 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
     assert.equal(BigInt(next.split('-')[1]),BigInt(before)+1n);
     await db.exec('ROLLBACK TO SAVEPOINT new_task; RELEASE SAVEPOINT new_task;');
   }
+  if(hasSocial){
+    phase='verify publication registry and deduplication';
+    const p=(await db.query("SELECT has_table_privilege('service_role','public.ppd_social_publications','SELECT') AS read,has_table_privilege('service_role','public.ppd_social_publications','INSERT') AS ins,has_table_privilege('service_role','public.ppd_social_publications','UPDATE') AS upd,has_table_privilege('service_role','public.ppd_social_publications','DELETE') AS del")).rows[0];
+    assert.deepEqual(p,{read:true,ins:true,upd:true,del:false});
+    // ON CONFLICT must preserve all existing states, including uncertain/sending.
+    const before=(await db.query("SELECT jsonb_agg(to_jsonb(t) ORDER BY artist_id,network) AS value FROM public.ppd_social_publications t")).rows[0].value;
+    if(counts.ppd_social_publications){
+      const first=snapshot.tables.ppd_social_publications[0];
+      const duplicate=await db.query("INSERT INTO public.ppd_social_publications(artist_id,artist_name,discovery_date,network,message,state) VALUES($1,$2,$3,$4,$5,'pending') ON CONFLICT(artist_id,network) DO NOTHING RETURNING state",[first.artist_id,first.artist_name,first.discovery_date,first.network,first.message]);
+      assert.equal(duplicate.rows.length,0);
+    }
+    const after=(await db.query("SELECT jsonb_agg(to_jsonb(t) ORDER BY artist_id,network) AS value FROM public.ppd_social_publications t")).rows[0].value;
+    assert.deepEqual(after,before);
+  }
   phase='verify counters and aggregate views';
   const audience=await db.query('SELECT coalesce(sum(n),0)::text AS n FROM public.ppd_audience_counts');
   assert.equal(audience.rows[0].n,String(snapshot.totals.audience_events));
@@ -182,7 +203,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   assert.equal((await db.query('SELECT count(*)::text AS n FROM public.ppd_daily_quota')).rows[0].n,'0');
   assert.equal((await db.query('SELECT count(*)::text AS n FROM cron.restore_lab_jobs')).rows[0].n,'2');
   await db.exec('COMMIT;');
-  console.log(JSON.stringify({status:'passed',mode:fixture?'synthetic':'private',migration:selected.at(-1).split('_')[0],tables:counts,audienceEvents:audience.rows[0].n,recordEquality:true,accessChecks:true,planMfaChecks:hasPlan,planOwnerRemapped:hasPlan,taskCodeCounterCoverage:hasPlan?(snapshot.task_code_counters?'snapshot high-water and restored rows':'restored rows only; deleted-code high-water not in snapshot'):null,reportTotals:true,cron:'registrations only; no jobs executed',scope:'local PostgreSQL application data only'}));
+  console.log(JSON.stringify({status:'passed',mode:fixture?'synthetic':'private',migration:selected.at(-1).split('_')[0],tables:counts,audienceEvents:audience.rows[0].n,recordEquality:true,accessChecks:true,publicationDedupChecks:hasSocial,planMfaChecks:hasPlan,planOwnerRemapped:hasPlan,taskCodeCounterCoverage:hasPlan?(snapshot.task_code_counters?'snapshot high-water and restored rows':'restored rows only; deleted-code high-water not in snapshot'):null,reportTotals:true,cron:'registrations only; no jobs executed',scope:'local PostgreSQL application data only'}));
 }catch(e){
   console.error(JSON.stringify({status:'failed',phase,errorType:e?.name||'Error'}));
   process.exitCode=1;

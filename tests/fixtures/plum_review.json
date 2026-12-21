@@ -1,10 +1,19 @@
 {
   "id": "plum",
-  "text": "PLUM est un groupe de Chicago associé au post-punk, à la new wave et au dance-punk. Cette fiche est un exemple de test non destiné à la publication.",
+  "text": "PLUM est un trio post-punk de Chicago. Le groupe mêle une rythmique dansante, une basse mélodique, des guitares anguleuses et des structures irrégulières. Bodies in Motion est son deuxième album, paru en août 2026. La comparaison avec Talking Heads et Gang of Four est une appréciation critique. Exemple de revue, non destiné à une nouvelle publication.",
   "sources": [
     {
-      "url": "https://bandcamp.com/",
-      "evidence": "Page d'accueil de la plateforme uniquement ; ne prouve aucune affirmation sur PLUM."
+      "url": "https://plumtheband.com/press",
+      "evidence": "Le dossier de presse officiel décrit un trio de Chicago, les guitares anguleuses, la basse mélodique, la batterie influencée par le funk, une musique dansante et son deuxième album autoproduit en août 2026 ; date indiquée 20 août."
+    },
+    {
+      "url": "https://plumbandchicago.bandcamp.com/album/bodies-in-motion",
+      "evidence": "Page officielle de l'album Bodies In Motion, de Plum ; la discographie et la date de sortie constituent des preuves primaires."
+    },
+    {
+      "url": "https://www.popmatters.com/plum-bodies-in-motion",
+      "evidence": "Critique du 9 septembre 2026 : deuxième album du trio de Chicago, post-punk anguleux et comparaison avec Talking Heads, XTC et Gang of Four. Date indiquée 21 août 2026."
     }
-  ]
+  ],
+  "note": "Vérifié le 21 décembre 2026. Ne pas trancher entre les dates 20 et 21 août sans preuve supplémentaire ; distinction fait et appréciation. Données publiques seulement, sans photo ni identifiant visiteur."
 }

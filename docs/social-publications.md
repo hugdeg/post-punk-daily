@@ -47,3 +47,7 @@ Tests de simulation : déduplication, incertitude/arrêt, reprise, activation ex
 - WhatsApp : https://developers.facebook.com/documentation/business-messaging/whatsapp/overview/
 - GitHub Actions : https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
 - Supabase Edge auth : https://supabase.com/docs/guides/functions/auth
+
+
+## Avancement du 21/12/2026
+La PR de préparation est fusionnée, job d'émission hard-disabled. Migration 20261221113104 appliquée et droits vérifiés. Sauvegarde privée v6 et exercices isolés v6 validés ; registre initialement vide. Le module admin nécessite le serveur correspondant ; aucune connexion Meta, aucun token, aucune émission réelle. La date de démarrage et le périmètre des réseaux ne sont pas activés.
