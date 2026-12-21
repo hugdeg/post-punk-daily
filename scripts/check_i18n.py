@@ -16,6 +16,13 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f"http://127.0.0.1:{server.server_port}/"
 def block(route):
     if route.request.url.startswith(base): route.continue_()
+    elif "ppd-suggestions" in route.request.url:
+        if route.request.method=="OPTIONS":
+            route.fulfill(status=204,headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"POST,OPTIONS"})
+        else:
+            assert route.request.method=="POST"
+            assert route.request.post_data_json=={"name":"Synthetic artist","nickname":"PunkFan","url":"","website":""}
+            route.fulfill(status=202,headers={"Access-Control-Allow-Origin":"*"},content_type="application/json",body='{"ok":true}')
     elif "supabase" in route.request.url: route.fulfill(status=200,content_type="application/json",body='{"results":[],"votes":[]}')
     else: route.abort()
 with sync_playwright() as p:
@@ -35,7 +42,16 @@ with sync_playwright() as p:
             expect(page.locator(selector)).to_have_attribute("content",expected_desc)
         expect(page.locator("#cards article").first.locator(".editorial")).to_contain_text(latest["descEn" if lang=="en" else "desc"].replace("*",""))
         expect(page.locator("#cards article").first.locator(".ppd-community")).to_be_visible()
-        expect(page.locator("#ppd-suggestion-panel")).to_be_hidden()
+        expect(page.locator("#ppd-suggestion-panel")).to_be_visible()
+        panel=page.locator("#ppd-suggestion-panel")
+        panel.locator("summary").click()
+        expect(page.locator("#ppd-suggestion-name")).to_be_visible()
+        page.locator("#ppd-suggestion-name").fill("Synthetic artist")
+        page.locator("#ppd-suggestion-nickname").fill("PunkFan")
+        page.locator("#ppd-suggestion-remember").uncheck()
+        page.locator("#ppd-suggestion-form button[type=submit]").click()
+        expect(page.locator("#ppd-suggestion-status")).to_contain_text("Thank you!" if lang=="en" else "Merci !")
+        panel.locator("summary").click()
         page.locator("[data-language='en']").click()
         expect(page).to_have_url(re.compile(re.escape(base)+"en/.*"))
         expect(page.locator("html")).to_have_attribute("lang","en")
@@ -78,6 +94,7 @@ with sync_playwright() as p:
         page.goto(base+"artistes/plum-chicago/")
         expect(page.locator("html")).to_have_attribute("lang","en")
         expect(page.locator("#cards article")).to_have_count(1)
+        expect(page.locator("#ppd-suggestion-panel")).to_be_hidden()
         expect(page.locator("#cards .editorial")).to_contain_text("joy of dancing")
         # Direct English URL overrides French browser preference; switch to canonical counterpart.
         page.goto(base+"en/artistes/plum-chicago/")

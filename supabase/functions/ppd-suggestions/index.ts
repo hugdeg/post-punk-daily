@@ -1,6 +1,6 @@
-import {createHandler} from './handler.mjs';
+import {createHandler,finishSubmission} from './handler.mjs';
 import {notifyPush} from './push.mjs';
-const INTAKE_ENABLED=false; // Reopen only after admin and notification acceptance tests.
+const INTAKE_ENABLED=true; // Owner confirmed actual iPhone push reception 2026-12-21.
 const BASE=Deno.env.get('SUPABASE_URL')||'';
 const KEY=(()=>{try{return JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}').default||Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||''}catch{return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||''}})();
 const encode=new TextEncoder();
@@ -29,8 +29,9 @@ Deno.serve(createHandler(async(data:{name:string,url:string|null,nickname:string
       const r=await fetch(BASE+'/rest/v1/'+path,{method,headers:{apikey:KEY,...(KEY.startsWith('eyJ')?{Authorization:'Bearer '+KEY}:{}),'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(5000)});
       if(!r.ok)throw Error("db unavailable");const t=await r.text();return t?JSON.parse(t):null;
     };
-    await notifyPush(db); // Accepted submission must stay recorded even if push delivery fails.
-    return 'accepted';
+    // The database commit comes first; do not hold the visitor response for push delivery.
+    const runtime=(globalThis as typeof globalThis & { EdgeRuntime?: { waitUntil: (p:Promise<unknown>)=>void } }).EdgeRuntime;
+    return finishSubmission(state,()=>notifyPush(db),runtime?promise=>runtime.waitUntil(promise):undefined);
   }
   return state;
-}));
+},{enabled:INTAKE_ENABLED&&Boolean(BASE&&KEY)}));

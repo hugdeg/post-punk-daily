@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const tr=window.PPDLanguage?.t||((s)=>s);
 const form=document.getElementById('ppd-suggestion-form'),panel=document.getElementById('ppd-suggestion-panel');
-const INTAKE_ENABLED=false; // Reopen only after immediate notification and complete admin acceptance tests.
+const INTAKE_ENABLED=true; // iPhone notification test confirmed; moderation remains mandatory.
 if(!INTAKE_ENABLED||!form||!panel||document.body.hasAttribute('data-artist'))return;
 const nickname=form.elements.nickname,remember=document.getElementById('ppd-suggestion-remember'),storageKey='ppd-suggestion-nickname';
 try{const saved=localStorage.getItem(storageKey);if(saved)nickname.value=saved}catch{}

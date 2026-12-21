@@ -4,6 +4,7 @@ const headers={
   'Access-Control-Allow-Origin':ORIGIN,
   'Access-Control-Allow-Methods':'POST, OPTIONS',
   'Access-Control-Allow-Headers':'content-type,apikey',
+  'Access-Control-Expose-Headers':'X-PPD-Intake',
   'Vary':'Origin',
   'Content-Type':'application/json; charset=utf-8',
   'Cache-Control':'no-store',
@@ -43,15 +44,24 @@ async function boundedJSON(req){
     return {body:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))};
   }catch{return {status:400};}finally{reader.releaseLock();}
 }
-export function createHandler(submit){
+export async function finishSubmission(state,notify,waitUntil){
+  if(state!=='created')return state;
+  // Notification failure never changes the already committed submission result.
+  const delivery=Promise.resolve().then(notify).catch(()=>{});
+  if(typeof waitUntil==='function'){try{waitUntil(delivery)}catch{await delivery}}
+  else await delivery;
+  return 'accepted';
+}
+export function createHandler(submit,{enabled=true}={}){
   return async req=>{
     // Origin is a browser boundary, not authentication. Quotas are always enforced server-side.
     if(req.headers.get('origin')!==ORIGIN)return response(403,{error:'forbidden'});
-    if(req.method==='OPTIONS')return response(204);
+    if(req.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'X-PPD-Intake':enabled?'open':'closed'}});
     if(req.method!=='POST')return response(405,{error:'method'});
     const parsed=await boundedJSON(req);if(parsed.status)return response(parsed.status,{error:'invalid'});
     const data=validate(parsed.body);if(!data)return response(400,{error:'invalid'});
     if(data.trap)return response(202,{ok:true}); // bot trap; no write, no email
+    if(!enabled)return response(503,{error:'unavailable'});
     try{
       const result=await submit(data,req);
       if(result==='accepted')return response(202,{ok:true});

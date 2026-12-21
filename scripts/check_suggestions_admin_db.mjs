@@ -25,11 +25,17 @@ try{
  await db.exec(readFileSync('supabase/migrations/20261219232038_ppd_admin_web_push.sql','utf8'));
  const pushPriv=(await db.query("SELECT has_function_privilege('service_role','public.ppd_submit_suggestion_v3(text,text,text,text,text)','EXECUTE') AS intake,has_table_privilege('anon','public.ppd_admin_push','SELECT') AS anon,has_table_privilege('authenticated','public.ppd_admin_push','SELECT') AS auth,has_table_privilege('service_role','public.ppd_admin_push','SELECT') AS service")).rows[0];
  assert.deepEqual(pushPriv,{intake:false,anon:false,auth:false,service:true});
- await db.exec("GRANT EXECUTE ON FUNCTION public.ppd_submit_suggestion_v3(text,text,text,text,text) TO service_role; SET ROLE service_role");
+ await db.exec(readFileSync('supabase/migrations/20261221154547_ppd_reopen_visitor_suggestions_v3.sql','utf8'));
+ const livePriv=(await db.query("SELECT has_function_privilege('service_role','public.ppd_submit_suggestion_v3(text,text,text,text,text)','EXECUTE') AS intake,has_function_privilege('anon','public.ppd_submit_suggestion_v3(text,text,text,text,text)','EXECUTE') AS anon,has_function_privilege('authenticated','public.ppd_submit_suggestion_v3(text,text,text,text,text)','EXECUTE') AS auth,has_function_privilege('service_role','public.ppd_submit_suggestion_v2(text,text,text,text,text)','EXECUTE') AS old_intake")).rows[0];
+ assert.deepEqual(livePriv,{intake:true,anon:false,auth:false,old_intake:false});
+ await db.exec('SET ROLE service_role');
  const submit=async()=>(await db.query("SELECT public.ppd_submit_suggestion_v3('Synthetic unique test',null,'PunkFan','suggest:n:'||repeat('a',64),'suggest:m:'||repeat('b',64)) AS result")).rows[0].result;
  assert.equal(await submit(),'created');
  assert.equal(await submit(),'accepted');
+ await db.exec('RESET ROLE');
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM public.ppd_suggestions WHERE artist_name='Synthetic unique test'")).rows[0].n,1);
+ await db.exec('SET ROLE service_role');
  await db.exec("RESET ROLE; REVOKE EXECUTE ON FUNCTION public.ppd_submit_suggestion_v3(text,text,text,text,text) FROM service_role");
- console.log('Push: private credentials, closed intake, and one notification per distinct submission passed.');
- console.log('Admin: closed intake, role guards, stale approval, single decision, queue, nickname passed.');
+ console.log('Push: private credentials, v3 service-only intake, and duplicate insertion guard passed.');
+ console.log('Admin: historical closure, role guards, stale approval, single decision, queue, nickname passed.');
 }finally{await db.close()}

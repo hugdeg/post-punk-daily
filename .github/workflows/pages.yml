@@ -72,6 +72,7 @@ jobs:
       - name: Verify suggestion intake (no real submission)
         run: |
           node --test scripts/check_suggestions.mjs
+          node --experimental-strip-types scripts/check_suggestions_edge.mjs
           node scripts/check_suggestions_live.mjs
           npm ci --prefix scripts/restore-lab --ignore-scripts --no-audit --no-fund
           node scripts/check_suggestions_admin_db.mjs
