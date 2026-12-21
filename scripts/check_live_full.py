@@ -55,21 +55,26 @@ try:
     assert isinstance(ids,list) and ids and len(ids)==len(set(ids))
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
-        page=browser.new_page(viewport={"width":1280,"height":900})
-        # Fresh browser, refuse statistics; also block every accidental mutation request.
-        page.route("https://gyyhspebogiqwberxnid.supabase.co/**",lambda r:r.abort() if r.request.method not in ("GET","OPTIONS") else r.continue_())
+        context=browser.new_context(viewport={"width":1280,"height":900})
+        # Refuse anonymous audience measurement before the first script runs.
+        # Apply the mutation guard to every page in this isolated context.
+        context.add_init_script("""if (location.origin === 'https://post-punk-daily.deghorain.com') {
+          localStorage.setItem('ppd-audience', JSON.stringify({value:'no',version:3,at:Date.now()}));
+        }""")
+        context.route("https://gyyhspebogiqwberxnid.supabase.co/**",lambda r:r.abort() if r.request.method not in ("GET","OPTIONS") else r.continue_())
+        page=context.new_page()
         responses={}
         page.on("response", lambda r:responses.update({r.url:(r.status,r.headers.get("content-type",""))}))
         start=time.monotonic()
         page.goto(BASE+"?ppd_monitor="+str(int(time.time())),wait_until="domcontentloaded",timeout=45000)
         page.wait_for_selector("#cards article",timeout=15000)
-        page.locator("#ppd-audience-no").click(timeout=5000)
-        page.wait_for_timeout(500)
         found=page.locator("#cards article").evaluate_all("(a)=>a.map(x=>x.id)")
         record("browser","journal","ok" if set(found)==set(ids) else "fail",f"{len(found)}/{len(ids)} cards; DOM {round((time.monotonic()-start)*1000)} ms")
-        if page.locator("#cards iframe").count():record("privacy","external players","fail","Loaded before consent")
-        global_media=page.locator("#ppd-media-yes").count()>0
-        if global_media:page.locator("#ppd-media-yes").click(timeout=5000)
+        choice=page.evaluate("JSON.parse(localStorage.getItem('ppd-audience') || 'null')?.value")
+        record("privacy","audience opt-out","ok" if choice=="no" else "fail","Measurement disabled before navigation; writes blocked")
+        # Players are intentionally present on a fresh page; never click Play.
+        player_count=page.locator("#cards iframe.player-frame").count()
+        record("browser","players by default","ok" if player_count==len(ids) else "fail",f"{player_count}/{len(ids)} rendered")
         for artist in ids:
             card=page.locator("#"+artist)
             if not card.count():
@@ -87,12 +92,10 @@ try:
                 if not credit or data["w"]<160 or data["h"]<160:raise ValueError("Credit missing or image too small")
                 record("photo",artist,"ok",f"{data['w']}×{data['h']}; credit present",data["url"])
             except Exception as e:record("photo",artist,"fail",str(e))
-            gate=card.locator(".ppd-media-control")
-            if not global_media and not gate.count():record("player",artist,"fail","No player activation");continue
             try:
-                if not global_media:gate.click(timeout=8000)
                 frame=card.locator("iframe.player-frame")
                 frame.wait_for(state="visible",timeout=8000)
+                frame.scroll_into_view_if_needed(timeout=8000)
                 src=frame.get_attribute("src")
                 if not src or not(src.startswith("https://bandcamp.com/EmbeddedPlayer/") or src.startswith("https://www.youtube-nocookie.com/embed/")):raise ValueError("Unexpected player source")
                 # Navigation to the official embed, not playback. No audio is started.
@@ -103,14 +106,25 @@ try:
                     record("player",artist,"ok","Embed HTTP "+str(code)+"; playback not tested",src)
                 elif code in (404,410):record("player",artist,"fail","Embed HTTP "+str(code),src)
                 else:record("player",artist,"indeterminate","Embed HTTP "+str(code)+"; provider/network",src)
-                if not global_media:
-                    gate.click(timeout=5000)
-                    if card.locator("iframe").count():record("privacy",artist,"fail","Player remains after withdrawal")
             except Exception as e:record("player",artist,"fail",str(e))
-        if global_media:
-            page.locator("#ppd-media-settings").click(timeout=5000)
-            page.locator("#ppd-media-no").click(timeout=5000)
-            if page.locator("#cards iframe").count():record("privacy","external players","fail","Players remain after global withdrawal")
+        # Verify the actual privacy page in a second tab of the same isolated
+        # context. Disabling players must remove iframes, enabling restores them.
+        try:
+            settings=context.new_page()
+            settings.goto(BASE+"confidentialite/",wait_until="domcontentloaded",timeout=30000)
+            settings.locator("#media-disable").click(timeout=8000)
+            page.reload(wait_until="domcontentloaded",timeout=45000)
+            page.wait_for_selector("#cards article",timeout=15000)
+            page.wait_for_function("document.querySelectorAll('#cards iframe.player-frame').length === 0",timeout=10000)
+            record("privacy","external players disabled","ok","No player iframe after withdrawal")
+            settings.locator("#media-enable").click(timeout=8000)
+            page.reload(wait_until="domcontentloaded",timeout=45000)
+            page.wait_for_selector("#cards article",timeout=15000)
+            page.wait_for_function("n=>document.querySelectorAll('#cards iframe.player-frame').length === n",arg=player_count,timeout=10000)
+            record("privacy","external players re-enabled","ok",f"{player_count} iframes restored, no audio started")
+            settings.close()
+        except Exception as e:record("privacy","external player preference","fail",str(e))
+        context.close()
         browser.close()
     for name in ("albums","concerts"):
         try:
