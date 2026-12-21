@@ -1,6 +1,6 @@
 # Registre des droits photographiques — Post-Punk Daily
 
-Mise à jour : 20/12/2026. **Le crédit n'est pas une licence.** La décision de l'éditeur de conserver temporairement les photos existantes ne remplace pas l'autorisation des ayants droit. Le fichier photo-rights.json conserve les URLs et les états de suivi.
+Mise à jour : 21/12/2026. **Le crédit n'est pas une licence.** La décision de l'éditeur de conserver temporairement les photos existantes ne remplace pas l'autorisation des ayants droit. Le fichier photo-rights.json conserve les URLs et les états de suivi.
 
 | Artiste | Crédit/source indiqué | État |
 |---|---|---|
@@ -18,6 +18,7 @@ Mise à jour : 20/12/2026. **Le crédit n'est pas une licence.** La décision de
 | plum-chicago | [© Shannon Marks · Dossier de presse officiel PLUM](https://plumtheband.com/press) | Presse autorisée ; aperçus à confirmer |
 
 | diagram-brothers-manchester | [Photo d’archive · Site d’Andy Diagram · Photographe non identifié](https://andydiagram.com/about/past/) | À confirmer — exception éditoriale du 20/12/2026 |
+| peer-pleasure-wexford | [© Anna Moody · Blowtorch Records](https://www.blowtorchrecords.com/post/peer-pleasure-release-debut-album-unvetted-males) | À confirmer — exception éditoriale du 21/12/2026 |
 
 The Diagram Brothers : [photo d’archive des quatre membres](https://4.bp.blogspot.com/-Hmmqg8Tf6eY/Tui-8vLWvCI/AAAAAAAAAD8/u6d5hskOXLw/s320/Simon+Fraser+Andy+Lawrence+with+computer.jpg) publiée par Andy Diagram. Photographe et droits de republication/aperçus non établis. Décision explicite de l’éditeur de publier comme les précédentes fiches, exclusivement via lien distant sans copie locale. Cette décision n’est pas une autorisation du titulaire des droits.
 
@@ -28,7 +29,7 @@ POSITION NUIT : dossier de presse officiel et crédit Kourosh Erfanian. La prés
 ## Règles des publications futures
 
 - Identifier le visuel exact, son titulaire, sa licence/autorisation et la portée (journal, aperçu WhatsApp/réseaux, hébergement, adaptations éventuelles). Conserver une preuve datée et le crédit demandé.
-- Les images actuellement présentes sont une exception transitoire demandée par Hugues. Pas de copie locale sans autorisation. Toute nouvelle image doit avoir une preuve vérifiable avant publication ou une décision explicite de l'éditeur si le cas est incertain. Le contrôle automatique exige un enregistrement cohérent, ne prouve pas une autorisation juridique.
+- Les images actuellement présentes sont une exception transitoire demandée par Hugues. Pas de copie locale sans autorisation. Toute nouvelle image doit avoir une preuve vérifiable avant publication. Depuis le 21/12/2026, l’éditeur a explicitement décidé que les découvertes validées peuvent utiliser, sans nouvelle confirmation au cas par cas, une image authentique et créditée (ou crédit non identifié) liée à distance uniquement si les droits restent à confirmer. Enregistrer `pending_editor_approved`, la source, la date et la référence de cette décision ; aucune licence ni autorisation juridique du titulaire n’est présumée. Respecter les restrictions explicites et toute demande de retrait. Le contrôle automatique exige un enregistrement cohérent, ne prouve pas une autorisation juridique.
 - Ne pas exposer les correspondances privées dans ce dépôt public : noter la référence de preuve, sans publier courriels ni données personnelles.
 - En cas de demande de retrait, retirer rapidement l'image et ses métadonnées de partage, nettoyer les copies locales et demander la purge des caches si possible.
 
