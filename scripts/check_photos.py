@@ -11,7 +11,15 @@ with sync_playwright() as p:
     page.add_init_script("if(location.hostname==='post-punk-daily.deghorain.com')localStorage.setItem('ppd-audience',JSON.stringify({value:'no',version:3,at:Date.now()}))")
     page.route("https://gyyhspebogiqwberxnid.supabase.co/**",lambda r:r.abort() if r.request.method not in ("GET","OPTIONS") else r.continue_())
     responses = {}
-    page.on("response", lambda r: responses.update({r.url: (r.status, r.headers.get("content-type",""))}))
+    def record_response(response):
+        # currentSrc remains the requested URL even when the browser follows redirects.
+        # Associate the final response with each URL in its actual request chain.
+        value = (response.status, response.headers.get("content-type", ""))
+        request = response.request
+        while request:
+            responses[request.url] = value
+            request = request.redirected_from
+    page.on("response", record_response)
     expected = open("public/index.html", encoding="utf-8").read()
     photos = json.loads(re.search(r'const photos=(\{.*?\});const photo=', expected).group(1))
     bands=json.loads(re.search(r'const bands=(\[.*?\]);',expected).group(1))
@@ -38,7 +46,7 @@ with sync_playwright() as p:
             if credit != expected_photo["credit"] or card.locator(".photo-credit").get_attribute("href") != expected_photo["source"]:
                 raise ValueError("Credit/source missing or incorrect")
             status, mime = responses.get(url, (None, ""))
-            if status is None or status >= 400 or not mime.startswith("image/"):
+            if status is None or not 200 <= status < 300 or not mime.startswith("image/"):
                 raise ValueError(f"Image HTTP={status}, MIME={mime}")
             req = urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0"})
             with urllib.request.urlopen(req,timeout=20) as r:
