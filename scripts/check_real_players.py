@@ -24,7 +24,8 @@ def media_play(page,frame,provider):
             frame.locator("#big_play_button").click(timeout=15000)
             media=frame.locator("audio").first
         else:
-            frame.locator("button.ytp-large-play-button").click(timeout=15000)
+            # YouTube shows either the large overlay or the normal native control.
+            frame.locator("button.ytp-large-play-button:visible,button.ytp-play-button:visible").first.click(timeout=15000)
             media=frame.locator("video").first
         # A media element must actually advance; frame HTTP status alone is not enough.
         media.wait_for(state="attached",timeout=12000)
@@ -38,7 +39,14 @@ def media_play(page,frame,provider):
         raise ProviderUnavailable(f"{provider} media did not advance")
     except PWTimeout:
         # Third-party errors or missing controls are not proof that the app is broken.
-        raise ProviderUnavailable(f"{provider} native control or media unavailable")
+        # Record only native visible errors, not entire provider DOM or session data.
+        detail=""
+        if provider=="youtube":
+            try:
+                notice=frame.locator(".ytp-error:visible,.ytp-error-content-wrap:visible").first
+                if notice.count():detail="; "+re.sub(r"\s+"," ",notice.inner_text(timeout=2000))[:220]
+            except Exception:pass
+        raise ProviderUnavailable(f"{provider} native control or media unavailable{detail}")
 
 try:
     with sync_playwright() as p:
@@ -59,12 +67,18 @@ try:
             media_play(page,bc.content_frame,"bandcamp")
             old=bc.element_handle()
             yt.scroll_into_view_if_needed()
-            media_play(page,yt.content_frame,"youtube")
+            # Hover selects the visible destination in our app. Test destruction of
+            # the previous real browsing context separately from provider playback.
+            yt.hover(timeout=5000)
             page.wait_for_function("(el)=>!el.isConnected",arg=old,timeout=5000)
+            print("PPD_REAL_ISOLATION Bandcamp frame destroyed on YouTube selection",flush=True)
+            media_play(page,yt.content_frame,"youtube")
             old=yt.element_handle()
             bc.scroll_into_view_if_needed()
-            media_play(page,bc.content_frame,"bandcamp")
+            bc.hover(timeout=5000)
             page.wait_for_function("(el)=>!el.isConnected",arg=old,timeout=5000)
+            print("PPD_REAL_ISOLATION YouTube frame destroyed on Bandcamp selection",flush=True)
+            media_play(page,bc.content_frame,"bandcamp")
             assert page.locator('.ppd-player-slot[data-selected="true"]').count()==1
             print("PPD_REAL_PLAYERS_PASS Bandcamp to YouTube to Bandcamp; media advanced and previous frame removed",flush=True)
         except ProviderUnavailable as exc:

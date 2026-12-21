@@ -29,7 +29,7 @@ main{max-width:1440px;padding-inline:clamp(16px,3vw,40px)}
  #navigation-panel .filters>*{width:100%;min-height:44px;font-size:16px}
  #cards{gap:16px}
 }
-@media(max-width:380px){#navigation-panel .filters{grid-template-columns:1fr}article section{padding:16px}}
+@media(max-width:380px){#navigation-panel .filters{grid-template-columns:1fr}#cards{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}#cards article{width:100%;max-width:100%;min-width:0}article section{padding:16px}}
 
 /* Journal introduction: title first, with clear breathing room before the cards. */
 .journal-intro{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:22px 0 26px}
@@ -184,7 +184,7 @@ function player(b,bc){
  let frame=null;
  function mount(){
   if(frame)frame.remove();
-  frame=el("iframe","","player-frame "+(audio?"audio":"video"));frame.title=provider+" : "+b.name;frame.loading="lazy";frame.allow="encrypted-media";frame.allowFullscreen=true;frame.src=src;
+  frame=el("iframe","","player-frame "+(audio?"audio":"video"));frame.title=provider+" : "+b.name;frame.loading="lazy";frame.allow="encrypted-media";frame.allowFullscreen=true;if(!audio)frame.referrerPolicy="strict-origin-when-cross-origin";frame.src=src;
   frameKeys.set(frame,key);
   frame.addEventListener("focus",()=>selectPlayer(key));
   // Cross-origin widgets cannot reliably signal Play to their parent.

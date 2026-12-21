@@ -194,15 +194,22 @@ try:
             p.close()
         # Cover the menu breakpoint, tablet, laptop and wide desktop in BOTH languages.
         # All writes and external network traffic remain mocked by new_page.
-        for width in (360,760,761,768,1024,1920):
+        for width in (320,360,375,380,381,760,761,768,1024,1920):
             p=new_page(browser,width)
             for lang in ("fr","en"):
                 p.goto(base,wait_until="domcontentloaded")
                 expect(p.locator("#cards article")).to_have_count(len(ids))
                 p.locator("[data-language='"+lang+"']").click()
+                # Language selection may replace the document and its static cards.
+                # Wait for the final rendered journal, not a transient layout during navigation.
                 expect(p.locator("html")).to_have_attribute("lang",lang)
+                p.wait_for_load_state("networkidle")
+                expect(p.locator("#cards article")).to_have_count(len(ids))
+                expect(p.locator("#cards article .ppd-discovery-summary")).to_have_count(len(ids))
+                p.evaluate("async()=>{await document.fonts.ready}")
                 reflow(p,f"responsive journal {width} {lang}")
-                assert p.locator("#cards article").evaluate_all("(cards)=>cards.every(c=>{const r=c.getBoundingClientRect();return r.left>=-1&&r.right<=document.documentElement.clientWidth+1&&r.width>0})"), f"Clipped artist card {width} {lang}"
+                bounds=p.locator("#cards article").evaluate_all("(cards)=>cards.map(c=>{const r=c.getBoundingClientRect();return {id:c.id,left:r.left,right:r.right,width:r.width,viewport:document.documentElement.clientWidth}})")
+                assert len(bounds)==len(ids) and all(c["left"]>=-1 and c["right"]<=c["viewport"]+1 and c["width"]>0 for c in bounds), f"Clipped artist card {width} {lang}: {bounds}"
                 menu=p.locator("#menu-toggle")
                 if width<=760:
                     expect(menu).to_be_visible()

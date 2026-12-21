@@ -46,23 +46,46 @@ def request(url,body=False):
 
 class Metadata(HTMLParser):
     def __init__(self):
-        super().__init__();self.meta={};self.tralbum=[]
+        super().__init__();self.meta={};self.tralbum=[];self.embed_urls=[]
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=="meta": self.meta[a.get("property") or a.get("name")]=a.get("content","")
         if a.get("data-tralbum"): self.tralbum.append(a["data-tralbum"])
+        # Only trust actual Bandcamp embed URLs explicitly exposed in provider markup.
+        if tag in ("iframe","link","meta"):
+            for k in ("src","href","content"):
+                if a.get(k):self.embed_urls.append(a[k])
+        if a.get("data-embed"):self.embed_urls.append(a["data-embed"])
 def embed_id(page,kind):
     p=Metadata();p.feed(page)
-    for prop in ("og:video:secure_url","og:video","twitter:player"):
-        m=re.search(r"/"+kind+r"=(\d+)",p.meta.get(prop,""))
-        if m:return m[1]
+    def from_url(raw):
+        try:
+            u=urlsplit(html.unescape(raw))
+        except ValueError:
+            return None
+        if u.scheme=="https" and u.hostname=="bandcamp.com" and u.path.startswith("/EmbeddedPlayer/"):
+            m=re.search(r"/"+kind+r"=(\d+)(?:/|$)",u.path)
+            if m:return m[1]
+        return None
+    ids=set()
+    for raw in [p.meta.get(prop,"") for prop in ("og:video:secure_url","og:video","og:video:url","twitter:player")]:
+        ident=from_url(raw)
+        if ident:ids.add(ident)
     for value in p.tralbum:
         try:
             current=json.loads(value).get("current") or {}
-            if current.get("id") and current.get("type") in (kind,kind[0]) and str(current["id"]).isdigit():return str(current["id"])
-        except (ValueError,TypeError):pass
-    m=re.search(r"https://bandcamp\.com/EmbeddedPlayer/[^\s\"<>]*?"+kind+r"=(\d+)",html.unescape(page))
-    return m[1] if m else None
+            if current.get("id") and current.get("type") in (kind,kind[0]) and str(current["id"]).isdigit():ids.add(str(current["id"]))
+        except (ValueError,TypeError,AttributeError):pass
+    if ids:return next(iter(ids)) if len(ids)==1 else None
+    for raw in p.embed_urls:
+        ident=from_url(raw)
+        if ident:ids.add(ident)
+    # Escaped URLs in provider markup: do not repair when multiple IDs are present.
+    normalized=html.unescape(page).replace(r"\/","/")
+    for url in re.findall(r"https://bandcamp\.com/EmbeddedPlayer/[^\s\"<>]+",normalized):
+        ident=from_url(url)
+        if ident:ids.add(ident)
+    return next(iter(ids)) if len(ids)==1 else None
 def embed_key(url):
     if not isinstance(url,str) or not re.match(r"^https://bandcamp\.com/EmbeddedPlayer/",url):return None
     ids=re.findall(r"/(album|track)=(\d+)",url)
@@ -238,6 +261,13 @@ def finish(results,fixes):
         counts[r["status"]]+=1
     print("PPD_HEALTH_BY_KIND",json.dumps(by_kind,sort_keys=True))
     print("PPD_HEALTH_DISTINCT_UNKNOWN_URLS",len({r["url"] for r in results if r["status"]=="unknown"}))
+    by_host={}
+    for r in results:
+        if r["status"]=="unknown":
+            host=urlsplit(r["url"]).hostname or "unknown-host"
+            reasons=by_host.setdefault(host,{})
+            reasons[r["detail"]]=reasons.get(r["detail"],0)+1
+    print("PPD_HEALTH_UNKNOWN_BY_HOST",json.dumps(by_host,sort_keys=True))
     for r in results:
         if r["status"]!="ok":print("PPD_HEALTH_"+r["status"].upper(),r["key"],r["detail"])
     return report
@@ -246,6 +276,11 @@ def self_test():
     assert literal('const bands=[{"id":"a","photo":{"url":"x"}}];',"bands")[0]["id"]=="a"
     assert embed_id('<meta property="og:video" content="https://bandcamp.com/EmbeddedPlayer/track=123/aaa">',"track")=="123"
     assert embed_id('<div data-tralbum="{&quot;current&quot;:{&quot;id&quot;:42,&quot;type&quot;:&quot;album&quot;}}"></div>',"album")=="42"
+    assert embed_id('<iframe src="https://bandcamp.com/EmbeddedPlayer/album=5/track=17/layout=small/"></iframe>',"track")=="17"
+    assert embed_id('<meta property="og:video:url" content="https://bandcamp.com/EmbeddedPlayer/album=5/">',"album")=="5"
+    assert embed_id('<meta property="og:video" content="https://example.invalid/EmbeddedPlayer/track=3/">',"track") is None
+    assert embed_id('<iframe src="https://bandcamp.com/EmbeddedPlayer/album=5/"></iframe>',"track") is None
+    assert embed_id('<iframe src="https://bandcamp.com/EmbeddedPlayer/track=5/"></iframe><iframe src="https://bandcamp.com/EmbeddedPlayer/track=6/"></iframe>',"track") is None
     assert same_embed("https://bandcamp.com/EmbeddedPlayer/track=3/","https://bandcamp.com/EmbeddedPlayer/album=2/track=3/")
     assert not same_embed("https://bandcamp.com/EmbeddedPlayer/album=2/","https://bandcamp.com/EmbeddedPlayer/track=3/")
     assert not embed_key("https://example.com/EmbeddedPlayer/track=3/")
