@@ -560,9 +560,14 @@
           "type": "secondary",
           "url": "https://www.qobuz.com/ca-en/album/unvetted-males-peer-pleasure/nij1p4g74b06r",
           "supports": "Page de l’album, artiste, date et piste DiMM."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.deezer.com/track/4404911831",
+          "supports": "DiMM, Peer Pleasure, Unvetted Males (3:40) confirmé via catalogue Deezer dans Soundiiz ; profil artiste lié."
         }
       ],
-      "note": "Description éditoriale ; date de fiche = validation. Photo chargée depuis le label, 980 × 651, droits non établis, exception éditoriale explicite du 21/12/2026, lien distant seulement. Discogs, Apple Music et Deezer directs non identifiés avec certitude."
+      "note": "Description éditoriale ; date de fiche = validation. Photo chargée depuis le label, 980 × 651, droits non établis, exception éditoriale explicite du 21/12/2026, lien distant seulement. Discogs et Apple Music directs non identifiés avec certitude ; profil et morceau Deezer confirmés via Soundiiz après publication."
     }
   }
 }
