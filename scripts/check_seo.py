@@ -2,7 +2,7 @@
 import argparse, json, os, re, time, urllib.request, xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 BASE = "https://post-punk-daily.deghorain.com/"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 class Page(HTMLParser):
@@ -10,11 +10,12 @@ class Page(HTMLParser):
         super().__init__()
         self.meta = {}; self.canonical = []; self.titles = []; self.links = []
         self.articles = []; self.images = []; self.graph = []; self.edit = []; self.alternates = {}; self.lang = None
-        self.capture = None; self.buf = []
+        self.capture = None; self.buf = []; self.base = []
         self.feed(html)
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == "html": self.lang = a.get("lang")
+        if tag == "base" and a.get("href"): self.base.append(a["href"])
         if tag == "link" and a.get("rel") == "alternate" and a.get("hreflang"): self.alternates[a["hreflang"]] = a.get("href")
         if tag == "meta": self.meta[a.get("property") or a.get("name")] = a.get("content", "")
         if tag == "link" and a.get("rel") == "canonical": self.canonical.append(a.get("href"))
@@ -84,11 +85,25 @@ def check(live=False):
         else: assert not page.alternates, "alternate must exist "+path
         assert page.meta.get("og:url")==url and page.meta.get("og:title")==page.titles[0], "Open Graph "+path
         assert page.meta.get("og:description")==page.meta["description"], "OG description "+path
+        assert page.meta.get("og:site_name")=="Post-Punk Daily", "OG site name "+path
+        assert page.meta.get("og:type")==("website" if path in ("","en/") else "article"), "OG type "+path
+        assert page.meta.get("twitter:title")==page.titles[0] and page.meta.get("twitter:description")==page.meta["description"], "Twitter preview text "+path
+        assert len(page.base)<=1, "duplicate base "+path
+        link_base=urljoin(url,page.base[0]) if page.base else url
+        assert link_base==BASE, "relative link base "+path
+        internal={urljoin(link_base,href) for href in page.links if href}
+        assert BASE+"sources/" in internal, "resolved Sources navigation "+path
+        if path not in ("","en/"):
+            assert BASE+("en/" if language=="en" else "") in internal, "resolved link to journal "+path
         image=page.meta.get("og:image")
         if image:
             assert urlsplit(image).scheme=="https" and image in page.images and page.meta.get("twitter:image")==image, "inconsistent preview "+path
-        else: print("::warning::SEO: image preview absent",path or "home")
-        assert page.meta.get("twitter:card") in ("summary","summary_large_image")
+            assert page.meta.get("og:image:secure_url")==image, "secure preview image "+path
+            assert page.meta.get("og:image:alt","").strip() and page.meta.get("twitter:image:alt")==page.meta["og:image:alt"], "preview image accessibility "+path
+        else:
+            assert path in ("","en/"), "artist preview image absent "+path
+            print("::warning::SEO: image preview absent",path or "home")
+        assert page.meta.get("twitter:card")==("summary_large_image" if image else "summary"), "preview card type "+path
         if path in ("","en/"):
             desc="Independent music journal: discover a post-punk, punk, new wave, cold wave or garage band from around the world every day. Listen and share." if language=="en" else "Journal musical indépendant : découvrez chaque jour un groupe post-punk, punk, new wave, cold wave ou garage du monde entier. Écoutez et partagez."
             assert page.meta["description"] == desc, "public discovery-only homepage description"
