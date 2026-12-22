@@ -53,6 +53,7 @@ jobs:
           test -s public/sources/index.html
           node scripts/check_photo_rights.mjs
           python3 -m unittest discover -s tests -p test_prepare_photo_fallback.py -v
+          python3 -m unittest discover -s tests -p test_static_fallback.py -v
           python3 scripts/prepare_photos.py
           python3 scripts/resolve_site_icons.py
           node scripts/generate_artist_pages.mjs
@@ -90,7 +91,9 @@ jobs:
       - name: Install accessibility audit dependency
         run: npm install --prefix "$RUNNER_TEMP/ppd-axe" --ignore-scripts --no-audit --no-fund axe-core@4.10.3
       - name: Verify accessibility before publishing
-        run: python3 scripts/check_accessibility.py "$RUNNER_TEMP/ppd-axe/node_modules/axe-core/axe.min.js"
+        run: |
+          python3 scripts/check_accessibility.py "$RUNNER_TEMP/ppd-axe/node_modules/axe-core/axe.min.js"
+          python3 scripts/check_keyboard_routes.py public
       - name: Upload accessibility report
         if: always()
         uses: actions/upload-artifact@v4
