@@ -40,7 +40,7 @@ try:
         browser=pw.chromium.launch(**launch)
         for width in (390,1280):
             for lang in ("fr","en"):
-                context=browser.new_context(viewport={"width":width,"height":900},accept_downloads=False)
+                context=browser.new_context(viewport={"width":width,"height":900},locale=("fr-FR" if lang=="fr" else "en-GB"),accept_downloads=False)
                 # No authentication, votes, external frames or audience requests.
                 context.route("**/*",lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
                 page=context.new_page()
