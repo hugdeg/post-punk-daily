@@ -26,6 +26,8 @@ PLUM : le dossier officiel autorise gratuitement les photos pour la presse consa
 
 POSITION NUIT : dossier de presse officiel et crédit Kourosh Erfanian. La présence dans un EPK est un indice du contexte promotionnel, pas une preuve de l'étendue des droits. Pour les autres, vérifier directement artiste, label, attaché de presse ou photographe. Pour les crédits inconnus, demander aussi le nom exact du photographe/graphiste.
 
+| lacross-club-tenby | [© Isaac Walker · Click Roll Boom](https://www.clickrollboom.co.uk/news/lacross-clubs-surf-punk-single-theres-money-where-they-come-from-is-released-prior-to-imminent-vote-lacross-ep-and-uk-tour) | À confirmer — politique du 21/12/2026 |
+
 ## Règles des publications futures
 
 - Identifier le visuel exact, son titulaire, sa licence/autorisation et la portée (journal, aperçu WhatsApp/réseaux, hébergement, adaptations éventuelles). Conserver une preuve datée et le crédit demandé.

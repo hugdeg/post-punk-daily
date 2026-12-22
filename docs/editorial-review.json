@@ -568,6 +568,54 @@
         }
       ],
       "note": "Description éditoriale ; date de fiche = validation. Photo chargée depuis le label, 980 × 651, droits non établis, exception éditoriale explicite du 21/12/2026, lien distant seulement. Discogs et Apple Music directs non identifiés avec certitude ; profil et morceau Deezer confirmés via Soundiiz après publication."
+    },
+    "lacross-club-tenby": {
+      "checkedOn": "2026-12-22",
+      "reviewed": {
+        "name": "Lacross Club",
+        "date": "2026-12-22",
+        "city": "Tenby (Pays de Galles) / Bristol",
+        "country": "Royaume-Uni",
+        "genres": [
+          "Art punk",
+          "Surf punk"
+        ],
+        "desc": "*Lacross Club* 🇬🇧 — De Tenby au Pays de Galles à Bristol, ce trio fait se percuter guitares surf, synthés déjantés et rage punk. Sur son EP Vote Lacross, paru en décembre 2026 chez REPEA*T Records, le titre « There’s Money (Where They Come From) » transforme la colère politique en décharge électrique.",
+        "whatsappMessage": "*Lacross Club* 🇬🇧 — De Tenby au Pays de Galles à Bristol, ce trio fait se percuter guitares surf, synthés déjantés et rage punk. Sur son EP Vote Lacross, paru en décembre 2026 chez REPEA*T Records, le titre « There’s Money (Where They Come From) » transforme la colère politique en décharge électrique.\n\nhttps://repeatfanzine.bandcamp.com/track/theres-money-where-they-come-from",
+        "source": "https://www.clickrollboom.co.uk/news/lacross-clubs-surf-punk-single-theres-money-where-they-come-from-is-released-prior-to-imminent-vote-lacross-ep-and-uk-tour",
+        "bandcamp": "https://repeatfanzine.bandcamp.com/track/theres-money-where-they-come-from",
+        "youtubeId": "qBis7hRWVLg",
+        "albumUrl": "https://repeatfanzine.bandcamp.com/album/vote-lacross",
+        "infoUrl": "https://www.clickrollboom.co.uk/news/lacross-clubs-surf-punk-single-theres-money-where-they-come-from-is-released-prior-to-imminent-vote-lacross-ep-and-uk-tour"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://repeatfanzine.bandcamp.com/album/vote-lacross",
+          "supports": "Origine Tenby, trio basé à Bristol, EP numérique cinq titres, styles et date (décembre)."
+        },
+        {
+          "type": "primary",
+          "url": "https://repeatfanzine.bandcamp.com/track/theres-money-where-they-come-from",
+          "supports": "Piste officielle du label, titre et EP confirmés dans le navigateur."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.youtube.com/watch?v=qBis7hRWVLg",
+          "supports": "Clip publié par Lacross Club le 24 novembre 2026, identité confirmée par le résultat vidéo et le lien presse."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.clickrollboom.co.uk/news/lacross-clubs-surf-punk-single-theres-money-where-they-come-from-is-released-prior-to-imminent-vote-lacross-ep-and-uk-tour",
+          "supports": "Trio, Bristol, influences surf et synthés, propos politique du morceau, photo Isaac Walker."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.tunefountain.com/lacross-club-vote-lacross-ep/",
+          "supports": "Sortie EP numérique et contexte du single."
+        }
+      ],
+      "note": "Dates numériques contradictoires (1 et 4 décembre) chez le label : mois seul retenu. Aucun suivi inféré. Réseaux non confirmés omis ; lien direct Bandcamp et clip documentés."
     }
   }
 }
