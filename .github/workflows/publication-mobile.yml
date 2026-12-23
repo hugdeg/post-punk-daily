@@ -1,0 +1,119 @@
+name: Publication mobile sans IA
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Tester sans écrire ou publier une fiche approuvée"
+        type: choice
+        options: [test, publish]
+        default: test
+        required: true
+      public_json:
+        description: "JSON public uniquement (sans clé, données privées ni décisions de suivi)"
+        type: string
+        required: false
+      registered:
+        description: "Je confirme la validation éditoriale et l'enregistrement privé préalable dans Supabase"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ppd-mobile-publication
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --test tests/import_discovery.test.mjs
+      - name: Validate supplied public content without committing
+        if: inputs.mode == 'test' && inputs.public_json != ''
+        env:
+          PUBLIC_JSON: ${{ inputs.public_json }}
+        run: |
+          printf '%s' "$PUBLIC_JSON" > "$RUNNER_TEMP/approved.json"
+          node scripts/import_discovery.mjs "$RUNNER_TEMP/approved.json"
+  publish:
+    needs: test
+    if: inputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Require explicit owner approval on main
+        env:
+          REGISTERED: ${{ inputs.registered }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test "$ACTOR" = "$OWNER" && test "$TRIGGERING_ACTOR" = "$OWNER"
+          test "$REGISTERED" = true
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Import, verify and commit only the approved public fields
+        id: import
+        env:
+          PUBLIC_JSON: ${{ inputs.public_json }}
+        run: |
+          printf '%s' "$PUBLIC_JSON" > "$RUNNER_TEMP/approved.json"
+          node scripts/import_discovery.mjs "$RUNNER_TEMP/approved.json"
+          id=$(jq -er '.artist.id' "$RUNNER_TEMP/approved.json")
+          printf 'id=%s\n' "$id" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html docs/editorial-review.json docs/photo-rights.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish approved discovery: $id"
+            git push origin HEAD:main
+          fi
+          sha=$(git rev-parse HEAD)
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$sha"
+          printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
+      - name: Trigger existing Pages workflow and wait for its result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.import.outputs.sha }}
+        run: |
+          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run pages.yml --ref main
+          run_id=""
+          for i in $(seq 1 36); do
+            run_id=$(gh run list --workflow pages.yml --commit "$SHA" --event workflow_dispatch --limit 20 --json databaseId,createdAt --jq "map(select(.createdAt >= \"$since\")) | first | .databaseId // empty")
+            test -z "$run_id" || break
+            sleep 10
+          done
+          test -n "$run_id"
+          timeout 16m gh run watch "$run_id" --exit-status --interval 20
+      - name: Verify the actual artist page and give its permalink
+        env:
+          ARTIST_ID: ${{ steps.import.outputs.id }}
+        run: |
+          url="https://post-punk-daily.deghorain.com/artistes/$ARTIST_ID/"
+          curl --fail --silent --show-error --retry 3 --max-time 25 "$url" -o "$RUNNER_TEMP/published.html"
+          python3 - "$RUNNER_TEMP/published.html" "$url" "$RUNNER_TEMP/approved.json" <<'PY'
+          import json, sys
+          from html.parser import HTMLParser
+          class Page(HTMLParser):
+              canonical = None
+              title = None
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'link' and a.get('rel') == 'canonical':
+                      self.canonical = a.get('href')
+                  if tag == 'meta' and a.get('property') == 'og:title':
+                      self.title = a.get('content')
+          p = Page()
+          p.feed(open(sys.argv[1], encoding='utf-8').read())
+          artist = json.load(open(sys.argv[3], encoding='utf-8'))['artist']
+          assert p.canonical == sys.argv[2] and artist['name'] in (p.title or ''), 'Wrong published page'
+          PY
+          printf '### Publication vérifiée\n\n%s\n\nOuvrir la fiche et utiliser son bouton WhatsApp.\n' "$url" >> "$GITHUB_STEP_SUMMARY"
