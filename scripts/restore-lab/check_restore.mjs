@@ -218,7 +218,23 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   assert.deepEqual(priv.rows[0],{anon:false,auth:false});
   assert.equal((await db.query('SELECT count(*)::text AS n FROM public.ppd_admins')).rows[0].n,'0');
   assert.equal((await db.query('SELECT count(*)::text AS n FROM public.ppd_daily_quota')).rows[0].n,'0');
-  assert.equal((await db.query('SELECT count(*)::text AS n FROM cron.restore_lab_jobs')).rows[0].n,hasRetention?'3':'2');
+  const hasCheckpoint=(await db.query("SELECT to_regclass('ppd_backup_internal.snapshots') IS NOT NULL AS present")).rows[0].present;
+  if(hasCheckpoint){
+    phase='verify internal backup ACL and snapshot';
+    const acl=(await db.query("SELECT has_table_privilege('authenticated','ppd_backup_internal.snapshots','SELECT') AS read,has_function_privilege('authenticated','ppd_backup_internal.capture()','EXECUTE') AS capture")).rows[0];
+    assert.deepEqual(acl,{read:false,capture:false});
+    assert.equal((await db.query("SELECT count(*)::text AS n FROM ppd_backup_internal.snapshots")).rows[0].n,'0');
+    // No production connection: create a synthetic checkpoint and revert it.
+    if(fixture){
+      await db.exec('SAVEPOINT checkpoint_test;');
+      const captured=(await db.query("SELECT ppd_backup_internal.capture() AS r")).rows[0].r;
+      assert.equal(captured.status,'captured');assert.equal(captured.tables,12);
+      const again=(await db.query("SELECT ppd_backup_internal.capture() AS r")).rows[0].r;assert.equal(again.status,'already_present');
+      const verified=(await db.query("SELECT sha256=encode(sha256(convert_to(payload::text,'UTF8')),'hex') AS ok FROM ppd_backup_internal.snapshots")).rows[0].ok;assert.equal(verified,true);
+      await db.exec('ROLLBACK TO SAVEPOINT checkpoint_test; RELEASE SAVEPOINT checkpoint_test;');
+    }
+  }
+  assert.equal((await db.query('SELECT count(*)::text AS n FROM cron.restore_lab_jobs')).rows[0].n,hasCheckpoint?'4':hasRetention?'3':'2');
   await db.exec('COMMIT;');
   console.log(JSON.stringify({status:'passed',mode:fixture?'synthetic':'private',migration:selected.at(-1).split('_')[0],tables:counts,audienceEvents:audience.rows[0].n,recordEquality:true,accessChecks:true,suggestionRetentionChecks:hasRetention,publicationDedupChecks:hasSocial,discoveryQueueChecks:hasDiscovery,planMfaChecks:hasPlan,planOwnerRemapped:hasPlan,taskCodeCounterCoverage:hasPlan?(snapshot.task_code_counters?'snapshot high-water and restored rows':'restored rows only; deleted-code high-water not in snapshot'):null,reportTotals:true,cron:'registrations only; no jobs executed',scope:'local PostgreSQL application data only'}));
 }catch(e){

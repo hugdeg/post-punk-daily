@@ -48,3 +48,21 @@ affichés ; absence de signal ne signifie pas absence de nouveauté.
 Aucune notification n'est envoyée automatiquement et aucune entrée publique
 n'est créée. Le rapprochement est effectué à l'ouverture, pas en tâche de
 fond ; la collecte publique est déjà planifiée indépendamment.
+
+## Renforcement sans IA (23/12/2026)
+
+Le collecteur interroge aussi MusicBrainz (API publique release-group) pour les
+artistes du catalogue **public**, au plus 25 par jour en rotation, à 1,1 s minimum
+entre requêtes, fenêtre de -14 à +90 jours. Les crédits exacts, dates complètes
+et types album/EP sont filtrés. Pas de transmission du registre privé ni des
+décisions de suivi. Un nom identique peut être un homonyme : une date remontée
+n'est pas une confirmation de sortie, vérifier l'identité et la source officielle.
+Le rapport affiche la couverture ; les indisponibilités sont signalées.
+
+Le workflow Monitor contrôle indépendamment le rapport de collecte à 05:45 UTC
+(06:45 hiver / 07:45 été à Paris). Si le rapport courant est absent/périmé ou
+qu'aucune source RSS/agenda n'est accessible, il déclenche au plus une récupération
+si aucune collecte n'est déjà active, puis vérifie pendant quatre minutes.
+Les exécutions manuelles et sur modification sont en mode diagnostic uniquement.
+Aucune relance de publication, aucun appel IA. La première exécution programmée
+reste à observer ; GitHub peut retarder le cron.
