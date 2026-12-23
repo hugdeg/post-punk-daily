@@ -71,6 +71,7 @@ jobs:
           node scripts/check_social_live.mjs
           node scripts/check_publication_admin.mjs
           node --test tests/discovery_edge.test.mjs
+          node tests/discovery_refresh.test.mjs
           node scripts/check_suggestions_attribution.mjs
       - name: Verify suggestion intake (no real submission)
         run: |

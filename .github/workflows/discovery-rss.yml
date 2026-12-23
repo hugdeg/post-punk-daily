@@ -1,0 +1,52 @@
+name: Collecte musicale RSS sans IA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/discovery-rss.yml"
+      - "scripts/collect_discoveries.py"
+      - "scripts/rss_sources.json"
+      - "tests/test_collect_discoveries.py"
+permissions:
+  contents: read
+concurrency:
+  group: ppd-discovery-rss
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_collect_discoveries.py -v
+      - name: Collect public RSS signals
+        run: python3 scripts/collect_discoveries.py
+      - name: Publish report summary, not artist pages
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os, html
+          from pathlib import Path
+          p=Path('monitoring/rss-discoveries.json')
+          if not p.exists(): raise SystemExit(0)
+          r=json.loads(p.read_text())
+          esc=lambda x: html.escape(str(x)).replace('|','&#124;').replace('[','&#91;').replace(']','&#93;')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## Pistes musicales (non vérifiées)\n\n')
+              f.write(f"{sum(s['status']=='ok' for s in r['sources'])}/{len(r['sources'])} flux disponibles ; {len(r['candidates'])} pistes. Aucun appel IA.\n\n")
+              for s in r['sources']: f.write('- '+esc(s['source'])+' : '+esc(s['status'])+'\n')
+              f.write('\n')
+              for c in r['candidates']:
+                  f.write('- '+esc(c['title'])+' — '+esc(c['source'])+' — '+esc(', '.join(c['genres_signals']))+' — '+esc(c['url'])+ (' (nom déjà présent dans le catalogue : vérifier)' if c['published_catalogue_hint'] else '')+'\n')
+              f.write('\nTélécharger le fichier JSON pour une sélection éditoriale ; ces pistes ne constituent pas une validation.\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ppd-rss-discoveries
+          path: monitoring/rss-discoveries.json
+          retention-days: 7
+          if-no-files-found: warn
