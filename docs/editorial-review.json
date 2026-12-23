@@ -657,9 +657,14 @@
           "type": "primary",
           "url": "https://www.youtube.com/watch?v=iG6w8ybce6I",
           "supports": "Clip officiel du single."
+        },
+        {
+          "type": "secondary",
+          "url": "https://bigtakeover.com/news/AlbumPremiereAgeofResiliencebyTheCityGates",
+          "supports": "Photographie de presse du groupe publiée le 9 juin 2021, attribuée à Suzy Guevin."
         }
       ],
-      "note": "Pochette officielle via Side-Line, crédit du graphiste non identifié. Lecteur Bandcamp identifié dans Side-Line ; YouTube disponible en repli. Aucun choix de suivi albums ou concerts."
+      "note": "Photo de presse du groupe publiée en 2021 sur The Big Takeover, crédit Suzy Guevin vérifié ; lien distant uniquement. Lecteur Bandcamp identifié dans Side-Line ; YouTube disponible en repli. Aucun choix de suivi albums ou concerts."
     }
   }
 }
