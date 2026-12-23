@@ -1,0 +1,263 @@
+{
+  "generated_at": "2026-12-23T21:10:34.708383+00:00",
+  "window_days": 14,
+  "sources": [
+    {
+      "source": "Post-Punk.com",
+      "site": "https://post-punk.com/",
+      "feed": "https://post-punk.com/feed/",
+      "status": "ok",
+      "entries": 10,
+      "undated": 0,
+      "matches": 10
+    },
+    {
+      "source": "Louder Than War",
+      "site": "https://louderthanwar.com/",
+      "feed": "https://louderthanwar.com/feed/",
+      "status": "ok",
+      "entries": 10,
+      "undated": 0,
+      "matches": 2
+    },
+    {
+      "source": "The Quietus",
+      "site": "https://thequietus.com/",
+      "feed": "https://thequietus.com/feed",
+      "status": "ok",
+      "entries": 32,
+      "undated": 0,
+      "matches": 5
+    },
+    {
+      "source": "Backseat Mafia",
+      "site": "https://www.backseatmafia.com/tag/post-punk/",
+      "feed": "https://www.backseatmafia.com/feed/",
+      "status": "ok",
+      "entries": 10,
+      "undated": 0,
+      "matches": 1
+    },
+    {
+      "source": "So Young",
+      "site": "https://soyoungmagazine.com/",
+      "feed": "https://soyoungmagazine.com/feed/",
+      "status": "ok",
+      "entries": 9,
+      "undated": 0,
+      "matches": 0
+    },
+    {
+      "source": "Music Feeds",
+      "site": "https://musicfeeds.com.au/",
+      "feed": "https://musicfeeds.com.au/feed/",
+      "status": "ok",
+      "entries": 15,
+      "undated": 0,
+      "matches": 1
+    },
+    {
+      "source": "The Big Takeover",
+      "site": "https://bigtakeover.com/",
+      "feed": null,
+      "status": "no_declared_feed"
+    },
+    {
+      "source": "UnderTheRadar",
+      "site": "https://www.undertheradar.co.nz/",
+      "feed": null,
+      "status": "no_declared_feed"
+    },
+    {
+      "source": "Aural Aggravation",
+      "site": "https://auralaggravation.com/tag/post-punk/",
+      "feed": "https://auralaggravation.com/feed/",
+      "status": "ok",
+      "entries": 10,
+      "undated": 0,
+      "matches": 1
+    },
+    {
+      "source": "DIY",
+      "site": "https://diymag.com/",
+      "feed": "https://diymag.com/feeds/all",
+      "status": "unavailable",
+      "error": "ParseError"
+    },
+    {
+      "source": "IMRO",
+      "site": "https://imro.ie/news/",
+      "feed": "https://imro.ie/feed/",
+      "status": "ok",
+      "entries": 12,
+      "undated": 0,
+      "matches": 0
+    },
+    {
+      "source": "KEXP",
+      "site": "https://www.kexp.org/",
+      "feed": null,
+      "status": "no_declared_feed"
+    },
+    {
+      "source": "The Goo",
+      "site": "https://www.thegoo.ie/about",
+      "feed": null,
+      "status": "no_declared_feed"
+    }
+  ],
+  "candidates": [
+    {
+      "title": "“Send you thousands of flowers” — St Monika Ignites a Love Bomb in Video for “Glass”",
+      "url": "https://post-punk.com/send-you-thousands-of-flowers-st-monika-ignites-a-love-bomb-in-video-for-glass/",
+      "source": "Post-Punk.com",
+      "published": "2026-12-23T20:20:20+00:00",
+      "genres_signals": [
+        "post-punk",
+        "punk"
+      ],
+      "score": 4,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "“Spice it up” — Sun Spoiler is Blinded by Prescient Mania in Sleazy Synth-Rock Single “Paul Atreides”",
+      "url": "https://post-punk.com/spice-it-up-sun-spoiler-is-blinded-by-prescient-mania-in-sleazy-synth-rock-single-paul-atreides/",
+      "source": "Post-Punk.com",
+      "published": "2026-12-23T01:24:23+00:00",
+      "genres_signals": [
+        "post-punk",
+        "punk"
+      ],
+      "score": 4,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "“Ma blessure est une rose” — The Discretes Find Beauty in Old Wounds in Video for “Spill Over”",
+      "url": "https://post-punk.com/ma-blessure-est-une-rose-the-discretes-find-beauty-in-old-wounds-in-video-for-spill-over/",
+      "source": "Post-Punk.com",
+      "published": "2026-12-22T23:29:23+00:00",
+      "genres_signals": [
+        "post-punk",
+        "punk"
+      ],
+      "score": 4,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "Margin Walkers: Margin Walkers – Album Review",
+      "url": "https://louderthanwar.com/margin-walkers-margin-walkers-album-review/",
+      "source": "Louder Than War",
+      "published": "2026-12-22T08:48:47+00:00",
+      "genres_signals": [
+        "post-punk",
+        "punk"
+      ],
+      "score": 4,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "Spain’s Spammerheads Channel Dancefloor Heat in Video for Industrial EBM Track “Fired & Burned”",
+      "url": "https://post-punk.com/spains-spammerheads-channel-dancefloor-heat-in-video-for-industrial-ebm-track-fired-burned/",
+      "source": "Post-Punk.com",
+      "published": "2026-12-21T21:51:40+00:00",
+      "genres_signals": [
+        "post-punk",
+        "punk"
+      ],
+      "score": 4,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "Test Dept | Brith Gof – Gododdin",
+      "url": "https://thequietus.com/quietus-reviews/test-dept-brith-gof-gododdin-review/",
+      "source": "The Quietus",
+      "published": "2026-12-16T06:00:00+00:00",
+      "genres_signals": [
+        "post-punk",
+        "punk"
+      ],
+      "score": 4,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "Radical Traditional: Folk Music for Winter, by Patrick Clarke",
+      "url": "https://thequietus.com/quietus-reviews/folk-music-reviews/new-experimental-folk-music-review-tanz-mein-herz-tresque-milkweed/",
+      "source": "The Quietus",
+      "published": "2026-12-22T07:00:00+00:00",
+      "genres_signals": [
+        "new wave"
+      ],
+      "score": 3,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "Watch: ‘Primal Grill’ by Dual Analog",
+      "url": "https://auralaggravation.com/2026/12/18/watch-primal-grill-by-dual-analogue/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-18T22:01:27+00:00",
+      "genres_signals": [
+        "new wave"
+      ],
+      "score": 3,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "News: Millie Manders & The Shutup Announce Reworked Album ‘Say It Again’.",
+      "url": "https://www.backseatmafia.com/millie-manders-the-shutup-announce-reworked-album-say-it-again/",
+      "source": "Backseat Mafia",
+      "published": "2026-12-20T13:00:25+00:00",
+      "genres_signals": [
+        "punk"
+      ],
+      "score": 1,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "What’s ‘Mellow’? Gerry Roslie, Singer of The Sonics, Remembered",
+      "url": "https://thequietus.com/news/remember-them/gerry-roslie-sonics-obituary/",
+      "source": "The Quietus",
+      "published": "2026-12-16T09:00:00+00:00",
+      "genres_signals": [
+        "punk"
+      ],
+      "score": 1,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "Don’t Be Afraid To Destroy What You’ve Made: How Hydra Head Records Remade Metal",
+      "url": "https://thequietus.com/culture/books/dont-be-afraid-to-destroy-what-youve-made-how-hydra-head-records-remade-metal/",
+      "source": "The Quietus",
+      "published": "2026-12-12T06:00:00+00:00",
+      "genres_signals": [
+        "punk"
+      ],
+      "score": 1,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "As December Falls Reveal The Aussie Songs They Can’t Stop Listening To",
+      "url": "https://musicfeeds.com.au/features/as-december-falls-share-their-favourite-aussie-songs-ahead-of-2027-tour/",
+      "source": "Music Feeds",
+      "published": "2026-12-09T22:15:37+00:00",
+      "genres_signals": [
+        "punk"
+      ],
+      "score": 1,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "Lacross Club: Vote Lacross – Album Review",
+      "url": "https://louderthanwar.com/lacross-club-vote-lacross-album-review/",
+      "source": "Louder Than War",
+      "published": "2026-12-23T10:00:14+00:00",
+      "genres_signals": [
+        "punk"
+      ],
+      "score": 1,
+      "published_catalogue_hint": [
+        "Lacross Club"
+      ]
+    }
+  ],
+  "warning": "Pistes éditoriales non vérifiées : pas de preuve de statut actif, d’identité ou de décision éditoriale."
+}
