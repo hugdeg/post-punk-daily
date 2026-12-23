@@ -70,7 +70,7 @@ assert.ok(openDashboardSource,"Missing authenticated dashboard entry point");
 async function exerciseOptOut(round,reportFails){
  const writes=[];
  const el={hidden:false,textContent:"",querySelector:()=>({setAttribute(){},focus(){}})};
- const ctx={authRound:2,loadReport:async()=>{if(reportFails)throw Error("denied")},clearMfa(){},loadComments:async()=>{},loadSuggestions:async()=>{},loadProject:async()=>{},loadPublications:async()=>{},$:()=>el,localStorage:{setItem:(k,v)=>writes.push([k,JSON.parse(v)])},Date};
+ const ctx={authRound:2,loadReport:async()=>{if(reportFails)throw Error("denied")},clearMfa(){},loadComments:async()=>{},loadSuggestions:async()=>{},loadProject:async()=>{},loadPublications:async()=>{},loadDiscoveryJobs:async()=>{},$:()=>el,localStorage:{setItem:(k,v)=>writes.push([k,JSON.parse(v)])},Date};
  const result=vm.runInNewContext(openDashboardSource+"\nopenDashboard("+round+")",ctx);
  if(reportFails&&round===2)await assert.rejects(result,/denied/);else await result;
  return writes;

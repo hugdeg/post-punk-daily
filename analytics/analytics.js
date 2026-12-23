@@ -7,9 +7,9 @@ async function request(path,body,access,method="POST"){const r=await fetch(base+
 async function api(body){if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-analytics-admin",body,token)}
 const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
-function logout(msg=""){token=null;report=null;epoch++;$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
+function logout(msg=""){token=null;report=null;epoch++;discoveryRound++;if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
-async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications()}
+async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications();await loadDiscoveryJobs()}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
 async function login(){const email=$("email").value.trim(),password=$("password").value;if(!$("email").checkValidity()||!password){$("authStatus").textContent="Renseigne ton adresse et ton mot de passe.";return}const round=++authRound,buttons=$("loginForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("authStatus").textContent="Connexion…";try{const j=await request("/auth/v1/token?grant_type=password",{email,password});if(round!==authRound)return;if(!j.access_token)throw Error("Session absente");token=j.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2===true)await openDashboard(round);else showMfa(status)}catch(e){if(round===authRound)await revokeAndLogout("Connexion impossible : "+e.message)}finally{$("password").value="";buttons.forEach(b=>b.disabled=false)}}
 $("mfaEnroll").onclick=async()=>{if(!token)return;const round=authRound;const button=$("mfaEnroll");button.disabled=true;$("mfaStatus").textContent="Préparation…";try{const r=await request("/auth/v1/factors",{factor_type:"totp",friendly_name:"Post-Punk Daily "+new Date().toISOString().slice(0,19),issuer:"Post-Punk Daily"},token);if(round!==authRound)return;if(!uuid(r.id)||!r.totp||typeof r.totp.secret!=="string")throw Error("Configuration indisponible");factorId=r.id;const qr=r.totp.qr_code;if(typeof qr==="string"&&qr.startsWith("<svg")){$("mfaQr").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr);$("mfaQr").hidden=false}$("mfaSecret").value=r.totp.secret;$("mfaDetails").hidden=false;$("mfaForm").hidden=false;button.hidden=true;$("mfaStatus").textContent="Ajoute la clé à ton application, puis saisis son code.";$("mfaSecret").focus()}catch(e){if(round===authRound)$("mfaStatus").textContent="Configuration impossible : "+e.message}finally{button.disabled=false}};
@@ -271,5 +271,35 @@ async function loadProject(){
 }
 $("projectRefresh").onclick=loadProject;
 $("projectStatusFilter").onchange=applyProjectFilter;
+
+const discoveryApi=body=>{if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-discovery-publish",body,token)};
+let discoveryRound=0;
+function discoveryLink(url,label){const a=el("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
+const discoveryStates={dispatching:"Déclenchement en cours",dispatched:"Workflow lancé",failed:"Échec confirmé",uncertain:"À vérifier avant relance",published:"Publication vérifiée"};
+function discoveryRunLink(run){return Number.isSafeInteger(run)&&run>0?discoveryLink("https://github.com/hugdeg/post-punk-daily/actions/runs/"+run,"Résultat GitHub"):null}
+async function loadDiscoveryJobs(){
+ const out=$("discoveryRuns");if(!out||!token)return;
+ const round=authRound,serial=++discoveryRound;
+ try{const j=await discoveryApi({action:"list"});if(!token||round!==authRound||serial!==discoveryRound)return;
+ out.replaceChildren();
+ for(const r of j.jobs||[]){const row=el("div","","comment");row.append(el("strong",r.artist_name),el("p",discoveryStates[r.state]||"État inconnu","hint"));
+ const link=discoveryRunLink(r.run_id);if(link)row.append(link);
+ if(r.state==="published"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.artist_id)){row.append(el("p"));row.append(discoveryLink("https://post-punk-daily.deghorain.com/artistes/"+r.artist_id+"/","Ouvrir la fiche et partager sur WhatsApp"))}
+ if(r.message)row.append(el("p",r.message,"hint"));out.append(row)}
+ if(!out.children.length)out.append(el("p","Aucune publication lancée depuis cette interface.","hint"));
+ }catch(e){if(token&&round===authRound)out.replaceChildren(el("p","Suivi indisponible : "+e.message,"hint"))}
+}
+if($("discoveryTest")){
+ $("discoveryRefresh").onclick=loadDiscoveryJobs;
+ $("discoveryTest").onclick=async()=>{if(!token)return;const b=$("discoveryTest"),s=$("discoveryStatus"),round=authRound;b.disabled=true;s.textContent="Test en cours…";
+ try{const r=await discoveryApi({action:"test"});if(!token||round!==authRound)return;s.textContent="Test GitHub lancé, aucune publication. ";const l=discoveryRunLink(r.run_id);if(l)s.append(l)}
+ catch(e){if(token&&round===authRound)s.textContent=e.message}finally{b.disabled=false}};
+ $("discoverySubmit").onclick=async()=>{if(!token)return;const b=$("discoverySubmit"),s=$("discoveryStatus"),round=authRound;let payload;
+ try{payload=JSON.parse($("discoveryJson").value);if(!payload?.artist?.name||!payload?.artist?.id)throw Error()}catch{s.textContent="Fiche JSON invalide.";return}
+ if(!confirm("Approuver et publier "+payload.artist.name+" ? Ce JSON sera public. Vérifie les preuves et les droits photo."))return;
+ b.disabled=true;s.textContent="Validation et déclenchement…";
+ try{const r=await discoveryApi({action:"publish",confirm:true,payload});if(!token||round!==authRound)return;s.textContent="Publication lancée — actualise pour suivre le résultat. ";const l=discoveryRunLink(r.run_id);if(l)s.append(l);$("discoveryJson").value="";await loadDiscoveryJobs()}
+ catch(e){if(token&&round===authRound){s.textContent="Publication non confirmée : "+e.message+" Consulte l’historique avant de relancer.";await loadDiscoveryJobs()}}finally{b.disabled=false}};
+}
 
 })();
