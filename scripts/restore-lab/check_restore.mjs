@@ -24,18 +24,19 @@ try {
     // Python matches the canonical checksum produced by the backup job.
     const verified = execFileSync('python3',['-c',`import json, hashlib, sys
 p=json.load(open(sys.argv[1]))
-assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7')
+assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8')
 assert p['project_ref']=='gyyhspebogiqwberxnid'
 assert hashlib.sha256(json.dumps(p['tables'], sort_keys=True, ensure_ascii=False, separators=(',',':')).encode()).hexdigest()==p['sha256']
 expected={'ppd_artists','ppd_votes','ppd_events','ppd_retention_aggregates','ppd_audience_counts'}
-if p['format'] in ('ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7'): expected.add('ppd_registry_events')
-if p['format'] in ('ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7'): expected.add('ppd_suggestions')
-if p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7'): expected.update(('ppd_project_tasks','ppd_project_task_history'))
-if p['format'] in ('ppd-data-backup-v6','ppd-data-backup-v7'): expected.add('ppd_social_publications')
-if p['format']=='ppd-data-backup-v7': expected.add('ppd_suggestion_identities')
+if p['format'] in ('ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8'): expected.add('ppd_registry_events')
+if p['format'] in ('ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8'): expected.add('ppd_suggestions')
+if p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8'): expected.update(('ppd_project_tasks','ppd_project_task_history'))
+if p['format'] in ('ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8'): expected.add('ppd_social_publications')
+if p['format'] in ('ppd-data-backup-v7','ppd-data-backup-v8'): expected.add('ppd_suggestion_identities')
+if p['format']=='ppd-data-backup-v8': expected.add('ppd_discovery_jobs')
 assert set(p['tables'])==set(p['counts'])==expected
 if 'task_code_counters' in p:
-    assert p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7')
+    assert p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8')
     raw=p['task_code_counters']
     assert isinstance(raw,list) and len({r['prefix'] for r in raw})==len(raw)
     assert hashlib.sha256(json.dumps(raw,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()==p['task_code_counters_sha256']
@@ -49,11 +50,12 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   db=new PGlite();
   await db.exec(`SET TIME ZONE 'UTC'; CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN;
     CREATE SCHEMA auth;
-    CREATE TABLE auth.users(id uuid PRIMARY KEY,email text NOT NULL);
+    CREATE TABLE auth.users(id uuid PRIMARY KEY,email text NOT NULL,email_confirmed_at timestamptz DEFAULT now(),is_anonymous boolean DEFAULT false);
+    CREATE TABLE auth.sessions(id uuid PRIMARY KEY,user_id uuid NOT NULL REFERENCES auth.users(id));
     CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb) $$;
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(auth.jwt()->>'sub','')::uuid $$;
     GRANT USAGE ON SCHEMA auth TO anon,authenticated,service_role;
-    INSERT INTO auth.users VALUES ('${labOwner}','admin@example.invalid'),('${labOther}','other@example.invalid');
+    INSERT INTO auth.users(id,email) VALUES ('${labOwner}','admin@example.invalid'),('${labOther}','other@example.invalid');
     CREATE SCHEMA cron; CREATE TABLE cron.restore_lab_jobs(id bigint generated always as identity, jobname text, schedule text, command text);
     CREATE FUNCTION cron.schedule(text,text,text) RETURNS bigint LANGUAGE sql AS $$ INSERT INTO cron.restore_lab_jobs(jobname,schedule,command) VALUES ($1,$2,$3) RETURNING id $$;`);
   const files=readdirSync(dir).filter(x=>/^\d+_.+\.sql$/.test(x)).sort();
@@ -80,6 +82,8 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   if(hasSocial) tables.push('ppd_social_publications');
   const hasRetention=(await db.query("SELECT to_regclass('public.ppd_suggestion_identities') IS NOT NULL AS present")).rows[0].present;
   if(hasRetention) tables.push('ppd_suggestion_identities');
+  const hasDiscovery=(await db.query("SELECT to_regclass('public.ppd_discovery_jobs') IS NOT NULL AS present")).rows[0].present;
+  if(hasDiscovery) tables.push('ppd_discovery_jobs');
   if(!fixture) assert.deepEqual(Object.keys(JSON.parse(payload).tables).sort(),[...tables].sort());
   phase='prepare snapshot';
   if(fixture){
@@ -99,6 +103,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
       ('restore-fixture','Synthetic','2026-12-19','whatsapp','Synthetic message','published',now(),NULL),
       ('restore-fixture','Synthetic','2026-12-19','facebook','Synthetic message','published',now(),'123'),
       ('restore-fixture','Synthetic','2026-12-19','instagram','Synthetic message','uncertain',NULL,NULL);`);
+    if(hasDiscovery) await db.query("INSERT INTO public.ppd_discovery_jobs(artist_id,artist_name,owner_uid,payload,state,run_id) VALUES('restore-fixture','Synthetic',$1,'{}'::jsonb,'published',42)",[labOwner]);
     const {rows}=await db.query('SELECT jsonb_build_object('+tables.map(t=>"'"+t+"', (SELECT coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb) FROM public."+t+" t)").join(',')+') AS data');
     const syntheticCounters=hasPlan?[{prefix:'PI',last_number:3}]:undefined;
     payload=JSON.stringify({task_code_counters:syntheticCounters,tables:rows[0].data,counts:Object.fromEntries(tables.map(t=>[t,rows[0].data[t].length])),totals:{audience_events:3}});
@@ -120,6 +125,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
     }
     payload=JSON.stringify(snapshot);
   }
+  if(hasDiscovery){for(const row of snapshot.tables.ppd_discovery_jobs) row.owner_uid=labOwner;payload=JSON.stringify(snapshot);}
   await db.exec('BEGIN;');
   await db.exec('TRUNCATE '+tables.map(t=>'public.'+t).join(',')+';');
   if(hasPlan) await db.exec('ALTER TABLE public.ppd_project_tasks DISABLE TRIGGER ppd_project_task_code; TRUNCATE ppd_task_internal.code_counters;');
@@ -202,13 +208,19 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   }
   if(hasRegistry){const grant=await db.query("SELECT has_table_privilege('service_role','public.ppd_registry_events','SELECT,INSERT,UPDATE,DELETE') AS exposed");assert.equal(grant.rows[0].exposed,false);}
   if(hasRetention){const grant=await db.query("SELECT has_table_privilege('service_role','public.ppd_suggestion_identities','SELECT,INSERT,UPDATE,DELETE') AS exposed, has_function_privilege('service_role','ppd_retention_internal.suggestions(boolean)','EXECUTE') AS callable");assert.deepEqual(grant.rows[0],{exposed:false,callable:false}); const preview=(await db.query('SELECT ppd_retention_internal.suggestions(false) AS r')).rows[0].r; assert.equal(preview.deleted,0);}
+  if(hasDiscovery){
+    phase='verify discovery job access';
+    const acl=(await db.query("SELECT has_table_privilege('service_role','public.ppd_discovery_jobs','SELECT') AS read,has_table_privilege('service_role','public.ppd_discovery_jobs','UPDATE') AS upd,has_table_privilege('service_role','public.ppd_discovery_jobs','INSERT,DELETE') AS write")).rows[0];
+    assert.deepEqual(acl,{read:true,upd:true,write:false});
+    assert.equal((await db.query("SELECT count(*)::text AS n FROM public.ppd_discovery_jobs")).rows[0].n,String(counts.ppd_discovery_jobs));
+  }
   const priv=await db.query("SELECT has_function_privilege('anon','public.ppd_admin_report(date,date,text[])','EXECUTE') AS anon,has_function_privilege('authenticated','public.ppd_admin_report(date,date,text[])','EXECUTE') AS auth");
   assert.deepEqual(priv.rows[0],{anon:false,auth:false});
   assert.equal((await db.query('SELECT count(*)::text AS n FROM public.ppd_admins')).rows[0].n,'0');
   assert.equal((await db.query('SELECT count(*)::text AS n FROM public.ppd_daily_quota')).rows[0].n,'0');
   assert.equal((await db.query('SELECT count(*)::text AS n FROM cron.restore_lab_jobs')).rows[0].n,hasRetention?'3':'2');
   await db.exec('COMMIT;');
-  console.log(JSON.stringify({status:'passed',mode:fixture?'synthetic':'private',migration:selected.at(-1).split('_')[0],tables:counts,audienceEvents:audience.rows[0].n,recordEquality:true,accessChecks:true,suggestionRetentionChecks:hasRetention,publicationDedupChecks:hasSocial,planMfaChecks:hasPlan,planOwnerRemapped:hasPlan,taskCodeCounterCoverage:hasPlan?(snapshot.task_code_counters?'snapshot high-water and restored rows':'restored rows only; deleted-code high-water not in snapshot'):null,reportTotals:true,cron:'registrations only; no jobs executed',scope:'local PostgreSQL application data only'}));
+  console.log(JSON.stringify({status:'passed',mode:fixture?'synthetic':'private',migration:selected.at(-1).split('_')[0],tables:counts,audienceEvents:audience.rows[0].n,recordEquality:true,accessChecks:true,suggestionRetentionChecks:hasRetention,publicationDedupChecks:hasSocial,discoveryQueueChecks:hasDiscovery,planMfaChecks:hasPlan,planOwnerRemapped:hasPlan,taskCodeCounterCoverage:hasPlan?(snapshot.task_code_counters?'snapshot high-water and restored rows':'restored rows only; deleted-code high-water not in snapshot'):null,reportTotals:true,cron:'registrations only; no jobs executed',scope:'local PostgreSQL application data only'}));
 }catch(e){
   console.error(JSON.stringify({status:'failed',phase,errorType:e?.name||'Error'}));
   process.exitCode=1;

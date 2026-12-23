@@ -73,3 +73,29 @@ La migration 20261221113104 ajoute `ppd_social_publications`, dixième table aut
 
 ## Sauvegarde v7 — rétention SR-004 (21/12/2026)
 La migration 20261221211209 ajoute public.ppd_suggestion_identities (onzième table), mémoire éditoriale minimale sans identifiant de soumission, URL ou pseudonyme. Le snapshot privé v7 contient les dix tables v6 plus celle-ci, en une lecture SQL atomique avec compteurs de codes. Le contrôle de restauration accepte v2–v7 en sélectionnant les migrations exactes, teste l’égalité, les ACL et la prévisualisation rétention. Rotation privée inchangée 30 jours. Avant toute remise en service d’une restauration réelle (jamais automatique), maintenir l’intake hors service, appliquer la migration courante et la rétention aux dates courantes, réconcilier les retraits intervenus depuis la copie, vérifier l’historique public séparément ; réactiver seulement après contrôle de l’administrateur. Une sauvegarde ancienne ne doit pas faire réapparaître les données supprimées. Les copies d’exemplaires publics et de réseaux tiers suivent leurs procédures propres.
+
+## Sauvegarde v8 — publication mobile (23/12/2026)
+
+Le périmètre explicitement autorisé comprend douze tables : les onze de v7 et
+`ppd_discovery_jobs`. La copie privée v8 du 23 décembre inclut le registre de
+publication mobile, avec l'identifiant propriétaire privé et l'état de chaque
+job. Les compteurs, totaux et SHA-256 des tableaux et compteurs hauts sont vérifiés.
+Le laboratoire accepte v2–v8, remappe le propriétaire de la file vers un compte
+fictif et contrôle l'égalité des lignes et les droits. Le laboratoire ne déclenche
+jamais de job. Une restauration réelle doit maintenir la publication verrouillée
+et réconcilier chaque état avec GitHub et la page réellement publiée avant toute
+relance ; réassigner le propriétaire au compte authentifié de récupération.
+Aucun jeton GitHub, secret, compte Auth, MFA ou donnée Push n'est exporté.
+
+La copie privée manuelle est indépendante de Supabase. Les tâches ChatGPT sont
+en pause à la demande du propriétaire : l'ancienne planification de sauvegarde
+citée ci-dessus n'est donc pas active. Une sauvegarde quotidienne indépendante
+sans IA reste à mettre en place sur une destination privée avec des identifiants
+à droits minimaux ; jamais sur GitHub public ni dans ses artefacts.
+
+Recette du 23 décembre : fixture synthétique et copie privée v8 restaurées avec
+succès dans PostgreSQL embarqué PGlite. Douze tables, hachage canonique,
+égalité des enregistrements (propriétaires remappés), compteurs, contraintes,
+droits privés et file de publication vérifiés. Aucun appel de publication ni
+restauration en production. La nouvelle copie privée contient 1 job de
+publication et 15 artistes ; aucun secret ou compte Auth.
