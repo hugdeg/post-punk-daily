@@ -67,7 +67,15 @@ def canonical(url):
     normalize_host(url)
     q=[(k,v) for k,v in parse_qsl(u.query,keep_blank_values=True) if not k.lower().startswith('utm_') and k.lower() not in ('fbclid','gclid')]
     return urlunsplit(('https',u.netloc.lower(),u.path or '/',urlencode(q), ''))
-def parse_feed(body,base,source,now,days):
+ALBUM_SIGNAL = r'\b(?:albums?|EPs?|LPs?|full[- ]length|long[- ]player|disques?|release party|sortie de disque)\b'
+CONCERT_SIGNAL = r'\b(?:concerts?|gig[s]?|tour(?:ing|née|s)?|live dates?|shows?|festival[s]?)\b'
+BRETAGNE_SIGNAL = r'\b(?:Bretagne|Brittany|Rennes|Brest|Lorient|Vannes|Saint[- ]Brieuc|Saint[- ]Malo|Quimper|Morlaix|Lannion|Fougères|Dinan|Guingamp|Pontivy|Carhaix|Saint[- ]Avé)\b'
+def watch_rows(title,link,source,stamp,text):
+    rows=[]
+    for kind,match in [('album',re.search(ALBUM_SIGNAL,text,re.I)),('concert',re.search(CONCERT_SIGNAL,text,re.I) and re.search(BRETAGNE_SIGNAL,text,re.I))]:
+        if match: rows.append({'kind':kind,'title':title,'url':link,'source':source,'published':stamp.isoformat(),'evidence':'press'})
+    return rows
+def parse_feed(body,base,source,now,days,watch=None):
     if re.search(br'<!\s*(DOCTYPE|ENTITY)',body,re.I): raise ValueError('XML DTD forbidden')
     root=ET.fromstring(body)
     if local(root.tag) not in ('rss','feed','RDF'): raise ValueError('not an RSS/Atom document')
@@ -93,6 +101,7 @@ def parse_feed(body,base,source,now,days):
         description=clean_text(first_text(e,{'description','summary','content','encoded'}))[:8000]
         text=title+' '+ ' '.join(tags)+' '+description
         matched=[name for name,pattern in GENRES.items() if re.search(pattern,text,re.I)]
+        if watch is not None: watch.extend(watch_rows(title,link,source,stamp,text))
         if not matched: continue
         specific=[g for g in matched if g!='punk']
         score=3*len(specific)+(1 if 'punk' in matched else 0)+sum(bool(re.search(GENRES[g],title,re.I)) for g in specific)
@@ -111,13 +120,57 @@ def collect_one(config,now,days):
                     candidate=urljoin(base,link)
                     if safe_url(candidate,host) and candidate not in choices: choices.append(candidate)
                 except ValueError: pass
-            if not choices: return {**info,'status':'no_declared_feed'},[]
+            if not choices: return {**info,'status':'no_declared_feed'},[],[]
             feed=choices[0];info['feed']=feed
-        body,base=download(feed,host); rows,n,undated=parse_feed(body,base,name,now,days)
-        return {**info,'status':'ok','entries':n,'undated':undated,'matches':len(rows)},rows
+        watch=[]; body,base=download(feed,host); rows,n,undated=parse_feed(body,base,name,now,days,watch)
+        return {**info,'status':'ok','entries':n,'undated':undated,'matches':len(rows)},rows,watch
     except Exception as e:
         # Only class and bounded diagnostics, no response body or credentials.
-        return {**info,'status':'unavailable','error':type(e).__name__},[]
+        return {**info,'status':'unavailable','error':type(e).__name__},[],[]
+class AgendaLinks(HTMLParser):
+    """Only links explicitly present on official agenda; never infer event dates."""
+    def __init__(self): super().__init__(convert_charrefs=True); self.links=[]; self.current=None; self.heading=0
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if re.fullmatch(r'h[1-6]',tag):
+            self.heading+=1
+            if self.current is not None: self.current['heading']=True
+        if tag=='a':
+            self.current={'url':a.get('href') or '', 'title':[], 'heading':bool(self.heading)}
+    def handle_data(self,data):
+        if self.current is not None: self.current['title'].append(data)
+    def handle_endtag(self,tag):
+        if re.fullmatch(r'h[1-6]',tag): self.heading=max(0,self.heading-1)
+        if tag=='a' and self.current is not None:
+            c=self.current; self.current=None
+            title=' '.join(' '.join(c['title']).split())[:240]
+            if title and c['url']: self.links.append((c['url'],title,c['heading']))
+def agenda_rows(body,base,source):
+    p=AgendaLinks();p.feed(body.decode('utf-8','replace')); candidates={}
+    for href,title,heading in p.links:
+        try:
+            link=canonical(urljoin(base,href))
+            if not safe_url(link,normalize_host(base)) or not urlsplit(link).path.strip('/') or link==canonical(base) or urlsplit(link).path==urlsplit(base).path: continue
+        except ValueError: continue
+        if href.startswith(('#','?')) or len(title)<4: continue
+        if re.fullmatch(r'(?:voir plus|en savoir plus|billetterie|réserver|acheter|agenda|accueil|contact|menu|archives|actualités|infos pratiques|programmation)',title,re.I): continue
+        if link not in candidates or (heading and not candidates[link][0]): candidates[link]=(heading,{'kind':'concert','title':title,'url':link,'source':source,'published':None,'evidence':'venue'})
+    return [v[1] for v in sorted(candidates.values(),key=lambda x:not x[0])][:60]
+def collect_agenda(config):
+    name=config['name']; info={'source':name,'site':config['site'],'status':'unknown'}
+    try:
+        body,base=download(config['site'],normalize_host(config['site']))
+        rows=agenda_rows(body,base,name)
+        return {**info,'status':'ok' if rows else 'no_links','matches':len(rows)},rows
+    except Exception as e: return {**info,'status':'unavailable','error':type(e).__name__},[]
+def select_watch(rows):
+    unique={}
+    for r in rows: unique.setdefault((r['kind'],r['url']),r)
+    # Reserve room for both kinds; no genre prerequisite and no private watch list.
+    albums=[r for r in unique.values() if r['kind']=='album']
+    concerts=[r for r in unique.values() if r['kind']=='concert']
+    albums.sort(key=lambda r:r['published'] or '',reverse=True)
+    return albums[:200]+concerts[:400]
 def norm(s): return ' '.join(re.findall(r'\w+',unicodedata.normalize('NFKD',s).casefold(),re.UNICODE))
 def select(rows,known,max_items=20):
     unique={}
@@ -145,11 +198,17 @@ def main():
     known=[b['name'] for b in bands]
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         results=list(pool.map(lambda c:collect_one(c,now,args.days),configs))
-    sources=[r[0] for r in results];rows=[r for _,rr in results for r in rr];selected=select(rows,known)
-    out={'generated_at':now.isoformat(),'window_days':args.days,'sources':sources,'candidates':selected,'warning':'Pistes éditoriales non vérifiées : pas de preuve de statut actif, d’identité ou de décision éditoriale.'}
+    sources=[r[0] for r in results];rows=[r for _,rr,_ in results for r in rr];selected=select(rows,known)
+    agendas=json.loads(Path('scripts/watch_venues.json').read_text())
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        aresults=list(pool.map(collect_agenda,agendas))
+    watch=select_watch([r for _,_,ww in results for r in ww]+[r for _,rr in aresults for r in rr])
+    watch_sources=[r[0] for r in aresults]
+    out={'generated_at':now.isoformat(),'window_days':args.days,'sources':sources,'candidates':selected,'watch':watch,'watch_sources':watch_sources,'warning':'Pistes éditoriales non vérifiées : pas de preuve de statut actif, d’identité ou de décision éditoriale.'}
     path=Path(args.out);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
     print(f"RSS : {sum(s['status']=='ok' for s in sources)}/{len(sources)} flux, {len(selected)} pistes (non validées).")
     # JSON is a public artifact; do not dump article bodies.
     for s in sources: print(s['source']+': '+s['status'])
+    print(f"Watch: {sum(s['status']=='ok' for s in watch_sources)}/{len(watch_sources)} agendas; {sum(r['kind']=='album' for r in watch)} album/EP signals, {sum(r['kind']=='concert' for r in watch)} concert links.")
     return 0 if any(s['status']=='ok' for s in sources) else 1
 if __name__=='__main__': sys.exit(main())

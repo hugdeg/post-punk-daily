@@ -273,7 +273,8 @@ $("projectRefresh").onclick=loadProject;
 $("projectStatusFilter").onchange=applyProjectFilter;
 
 const RSS_REPORT_URL="https://raw.githubusercontent.com/hugdeg/post-punk-daily/ppd-rss-report/discovery-report.json";
-function clearRss(){if(!$("rssList"))return;$("rssList").replaceChildren();$("rssStatus").textContent="";$("rssPrompt").value="";$("rssCopy").disabled=true}
+function clearWatch(){if(!$("watchStatus"))return;$("watchStatus").textContent="";$("watchAlbums").replaceChildren();$("watchConcerts").replaceChildren()}
+function clearRss(){clearWatch();if(!$("rssList"))return;$("rssList").replaceChildren();$("rssStatus").textContent="";$("rssPrompt").value="";$("rssCopy").disabled=true}
 function validRssCandidate(c){if(!c||typeof c.title!=="string"||!c.title.trim()||c.title.length>240||typeof c.source!=="string"||c.source.length>120||!Array.isArray(c.genres_signals)||c.genres_signals.length>20||!c.genres_signals.every(x=>typeof x==="string"&&x.length<=80)||!Number.isFinite(Date.parse(c.published))||typeof c.url!=="string"||c.url.length>2048)return false;try{const u=new URL(c.url);return u.protocol==="https:"&&!u.username&&!u.password}catch{return false}}
 function renderRss(r,hints){
  const rows=r.candidates.map((c,i)=>({c,known:!!hints?.[i]||!!c.published_catalogue_hint?.length})).sort((a,b)=>Number(a.known)-Number(b.known));
@@ -284,18 +285,49 @@ function renderRss(r,hints){
  $("rssCopy").disabled=!selection.length;
  const age=Date.now()-Date.parse(r.generated_at);$("rssStatus").textContent=new Date(r.generated_at).toLocaleString("fr-FR",{timeZone:"Europe/Paris"})+" · "+r.sources.filter(s=>s.status==="ok").length+"/"+r.sources.length+" flux · "+rows.length+" pistes"+(age>36*3600000?" · Collecte ancienne, vérifier GitHub.": "")+(hints===null?" · Registre privé indisponible : vérifier les exclusions.":" · Registre privé rapproché (indices).");
 }
+function validWatch(c){
+ if(!c||!["album","concert"].includes(c.kind)||!["press","venue"].includes(c.evidence)||c.evidence==="venue"&&c.kind!=="concert")return false;
+ if(c.evidence==="press"&&!Number.isFinite(Date.parse(c.published))||c.evidence==="venue"&&c.published!==null)return false;
+ return validRssCandidate({...c,genres_signals:[],published:c.published??"2000-01-01"});
+}
+function renderWatch(r,matches){
+ if(!$("watchStatus"))return;
+ clearWatch();
+ const ok=r.watch_sources.filter(s=>s.status==="ok").length;
+ const base=r.watch.length+" indices publics · "+ok+"/"+r.watch_sources.length+" agendas accessibles";
+ if(!Array.isArray(matches)||matches.length!==r.watch.length||!matches.every(x=>Array.isArray(x)&&x.every(y=>typeof y==="string"&&y.length<=160))){
+ $("watchStatus").textContent=base+" · Registre privé indisponible : aucun rapprochement confirmé.";return;
+ }
+ let count=0;
+ for(let i=0;i<r.watch.length;i++){
+ const c=r.watch[i],names=matches[i];if(!names.length)continue;
+ count++;const row=el("div","","comment"),link=el("a",c.title);link.href=c.url;link.target="_blank";link.rel="noopener noreferrer";
+ row.append(el("strong",names.join(", ")),link,el("p",c.source+(c.evidence==="venue"?" · lien de programmation, date à vérifier":" · article du "+new Date(c.published).toLocaleDateString("fr-FR")),"hint"));
+ $(c.kind==="album"?"watchAlbums":"watchConcerts").append(row);
+ }
+ for(const id of ["watchAlbums","watchConcerts"])if(!$(id).children.length)$(id).append(el("p","Aucun indice rapproché dans les sources accessibles ; ce n’est pas une preuve d’absence de nouveauté.","hint"));
+ $("watchStatus").textContent=base+" · "+count+" rapprochements à vérifier"+(Date.now()-Date.parse(r.generated_at)>36*3600000?" · Collecte ancienne.":"");
+}
 async function loadRss(){
  if(!token||!$("rssRefresh")||$("rssRefresh").disabled)return;
  const round=authRound;clearRss();$("rssRefresh").disabled=true;$("rssStatus").textContent="Chargement…";
  try{
  const response=await fetch(RSS_REPORT_URL,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error("Rapport non disponible ("+response.status+")");
- const raw=await response.text();if(raw.length>100000)throw Error("Rapport trop volumineux");const r=JSON.parse(raw);
+ const raw=await response.text();if(raw.length>400000)throw Error("Rapport trop volumineux");const r=JSON.parse(raw);
  if(!Number.isFinite(Date.parse(r.generated_at))||!Array.isArray(r.sources)||r.sources.length>100||!r.sources.every(x=>x&&typeof x.status==="string")||!Array.isArray(r.candidates)||r.candidates.length>30||!r.candidates.every(validRssCandidate))throw Error("Rapport invalide");
  if(!token||round!==authRound)return;
  let hints=null;try{const result=await request("/rest/v1/rpc/ppd_rss_hints",{p_titles:r.candidates.map(c=>c.title)},token);if(Array.isArray(result)&&result.length===r.candidates.length&&result.every(x=>typeof x==="boolean"))hints=result}catch{}
  if(!token||round!==authRound)return;renderRss(r,hints);
+ if($("watchStatus")){
+ if(!Array.isArray(r.watch)||r.watch.length>600||!r.watch.every(validWatch)||!Array.isArray(r.watch_sources)||r.watch_sources.length>100||!r.watch_sources.every(x=>x&&typeof x.status==="string")){
+ $("watchStatus").textContent="Rapport de veille indisponible ou ancien : attendre la prochaine collecte.";return;
+ }
+ let matches=null;try{matches=await request("/rest/v1/rpc/ppd_watch_hints",{p_rows:r.watch.map(c=>({kind:c.kind,title:c.title}))},token)}catch{}
+ if(!token||round!==authRound)return;renderWatch(r,matches);
+ }
  }catch(e){if(token&&round===authRound)$("rssStatus").textContent="Collecte indisponible : "+e.message}finally{$("rssRefresh").disabled=false}
 }
+if($("watchRefresh"))$("watchRefresh").onclick=loadRss;
 if($("rssRefresh")){$("rssRefresh").onclick=loadRss;$("rssCopy").onclick=async()=>{if(!token)return;try{await navigator.clipboard.writeText($("rssPrompt").value);$("rssStatus").textContent+=" · Sélection copiée."}catch{$("rssPrompt").focus();$("rssPrompt").select();$("rssStatus").textContent+=" · Copie manuelle : texte sélectionné."}}}
 const discoveryApi=body=>{if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-discovery-publish",body,token)};
 let discoveryRound=0,discoveryHasPending=false,discoveryFetching=false;

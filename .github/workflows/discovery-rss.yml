@@ -9,6 +9,7 @@ on:
       - ".github/workflows/discovery-rss.yml"
       - "scripts/collect_discoveries.py"
       - "scripts/rss_sources.json"
+      - "scripts/watch_venues.json"
       - "tests/test_collect_discoveries.py"
       - "tests/rss_admin.test.mjs"
 permissions:
@@ -47,6 +48,7 @@ jobs:
               f.write('\n')
               for c in r['candidates']:
                   f.write('- '+esc(c['title'])+' — '+esc(c['source'])+' — '+esc(', '.join(c['genres_signals']))+' — '+esc(c['url'])+ (' (nom déjà présent dans le catalogue : vérifier)' if c['published_catalogue_hint'] else '')+'\n')
+              f.write(f"\nVeille publique : {sum(x['kind']=='album' for x in r['watch'])} signaux albums/EP, {sum(x['kind']=='concert' for x in r['watch'])} liens concerts ; {sum(x['status']=='ok' for x in r['watch_sources'])}/{len(r['watch_sources'])} agendas accessibles. Rapprochement privé dans PPD Admin.\n")
               f.write('\nTélécharger le fichier JSON pour une sélection éditoriale ; ces pistes ne constituent pas une validation.\n')
           PY
       - uses: actions/upload-artifact@v4
@@ -70,9 +72,9 @@ jobs:
           import base64, json, sys
           from pathlib import Path
           data=Path('monitoring/rss-discoveries.json').read_bytes()
-          assert len(data)<100000
+          assert len(data)<400000
           r=json.loads(data)
-          assert set(r)=={'generated_at','window_days','sources','candidates','warning'}
+          assert set(r)=={'generated_at','window_days','sources','candidates','watch','watch_sources','warning'}
           assert any(x['status']=='ok' for x in r['sources'])
           payload={'message':'Refresh public RSS headline report','branch':'ppd-rss-report','content':base64.b64encode(data).decode()}
           if sys.argv[1]: payload['sha']=sys.argv[1]
