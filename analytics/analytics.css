@@ -10,3 +10,16 @@
 .project-group{display:grid;gap:12px;min-width:0}.project-group[hidden],.project-task[hidden]{display:none!important}.project-group-title{margin:8px 0 0;font-size:19px;border-bottom:1px solid var(--edge);padding-bottom:8px}.project-evidence{display:inline-block;margin-top:12px;overflow-wrap:anywhere}
 
 .publication-links{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.publication-links a,#publicationNetworkSummary a{min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;overflow-wrap:anywhere}#publicationNetworkSummary p{margin:6px 0}
+
+/* Continuity: compact native disclosure and keyboard-accessible local form. */
+.ppd-continuity summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:44px}
+.ppd-continuity summary:focus-visible,.ppd-continuity textarea:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.ppd-continuity label{display:block;color:var(--ink);font-size:13px}
+.ppd-continuity textarea,.ppd-continuity input:not([type=checkbox]),.ppd-continuity select{display:block;width:100%;min-width:0;margin:5px 0 10px;padding:10px 12px;border:1px solid #555;border-radius:6px;background:#242424;color:var(--ink);font:inherit}
+.ppd-continuity textarea{resize:vertical}.continuity-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ppd-continuity fieldset{margin:12px 0;padding:14px;min-width:0;border:1px solid var(--edge);border-radius:6px}
+.ppd-continuity legend{font-weight:700;padding:0 6px}
+.continuity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.continuity-wide{grid-column:1/-1}.continuity-steps{padding-left:22px}.continuity-steps li{margin-bottom:6px}
+.ppd-continuity .continuity-check{display:flex;align-items:flex-start;gap:10px;margin:12px 0;line-height:1.55}.continuity-check input{flex:none;margin-top:3px;accent-color:var(--red);width:18px;height:18px}
+@media(max-width:600px){.continuity-grid{grid-template-columns:minmax(0,1fr)}.continuity-actions>*{flex:1 1 100%}}

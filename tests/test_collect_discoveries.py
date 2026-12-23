@@ -1,4 +1,4 @@
-import datetime as dt, sys, unittest
+import datetime as dt, sys, unittest, json
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from collect_discoveries import FeedLinks,parse_feed,select,UTC,canonical,SafeRedirect,agenda_rows,select_watch,musicbrainz_release_rows
@@ -6,6 +6,9 @@ NOW=dt.datetime(2026,12,23,12,tzinfo=UTC)
 def rss(items):
     return ('<rss version="2.0"><channel>'+items+'</channel></rss>').encode()
 class CollectorTests(unittest.TestCase):
+    def test_excluded_source(self):
+        configs=json.loads((Path(__file__).resolve().parents[1]/'scripts/rss_sources.json').read_text())
+        self.assertFalse(any('post-punk.com' in x['site'].lower() for x in configs))
     def test_rss_recent_matching_and_tracking_removed(self):
         body=rss('<item><title>Test post-punk single</title><link>https://example.test/a?utm_source=x&amp;id=2</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate><description>Art punk</description></item><item><title>Old post-punk</title><link>https://example.test/old</link><pubDate>Tue, 1 Dec 2026 10:00:00 GMT</pubDate></item><item><title>Undated</title><link>https://example.test/b</link></item><item><title>Other</title><link>https://example.test/other</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate></item>')
         rows,n,undated=parse_feed(body,'https://example.test/feed','test',NOW,14)

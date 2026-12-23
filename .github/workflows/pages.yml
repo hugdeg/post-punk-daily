@@ -72,6 +72,7 @@ jobs:
           node scripts/check_publication_admin.mjs
           node --test tests/discovery_edge.test.mjs
           node tests/discovery_refresh.test.mjs
+          node --test tests/continuity.test.mjs
           node scripts/check_suggestions_attribution.mjs
       - name: Verify suggestion intake (no real submission)
         run: |
@@ -90,6 +91,7 @@ jobs:
         run: |
           python3 scripts/check_csp.py
           python3 scripts/check_i18n.py
+          python3 scripts/check_continuity.py
       - name: Install accessibility audit dependency
         run: npm install --prefix "$RUNNER_TEMP/ppd-axe" --ignore-scripts --no-audit --no-fund axe-core@4.10.3
       - name: Verify accessibility before publishing

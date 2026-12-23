@@ -78,6 +78,9 @@ export function prepare(payload, originals) {
     return {files:originals,changed:false,id:a.id};
   }
   ok(!Object.hasOwn(reg.artists,a.id)&&!photos.some(p=>p.artist===a.id),'Orphan existing proof; manual review required');
+  // Editorial exclusion applies to new publications; historical evidence remains intact.
+  for(const u of [a.source,a.infoUrl,a.photo.url,a.photo.source,...a.sources.map(s=>s.url),...review.sources.map(s=>s.url)].filter(Boolean))
+    ok(!/(^|\.)post-punk\.com$/i.test(new URL(u).hostname),'Post-Punk.com is excluded from new editorial sources');
   // Insert without rewriting previous artist literals. Escape HTML/script delimiters.
   const next=html.replace(bandRE,(_,literal)=>'const bands=['+safeJson(a)+(bands.length?',':'')+literal.slice(1)+';');
   reg.artists[a.id]=entry;photos.push(right);

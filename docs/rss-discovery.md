@@ -1,8 +1,8 @@
 # Collecte RSS sans IA
 
-Treize médias du catalogue Sources : Post-Punk.com, Louder Than War, The Quietus,
+Douze médias du catalogue Sources : Louder Than War, The Quietus,
 Backseat Mafia, So Young, Music Feeds, The Big Takeover, UnderTheRadar, Aural
-Aggravation, DIY, IMRO, KEXP et The Goo. Flux déclarés par les éditeurs uniquement ;
+Aggravation, DIY, IMRO, KEXP et The Goo. Post-Punk.com est exclu des futures collectes et recherches éditoriales sur décision de l’éditeur (24/12/2026). Flux déclarés par les éditeurs uniquement ;
 absence ou blocage signalés sans contournement. HTTPS, même hôte, requêtes bornées,
 quatre workers maximum.
 
