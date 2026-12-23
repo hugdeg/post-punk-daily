@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Read publisher-declared feeds. Public headlines/links only; no AI or database writes."""
+import argparse, concurrent.futures, datetime as dt, email.utils, html, json, re, sys, unicodedata
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
+from urllib.request import build_opener, HTTPRedirectHandler, Request
+import xml.etree.ElementTree as ET
+
+UTC = dt.timezone.utc
+MAX_BYTES = 2_000_000
+GENRES = {
+    'post-punk': r'\bpost[-\s‐‑–]?punk\b',
+    'art punk': r'\bart[-\s]?punk\b',
+    'dance-punk': r'\bdance[-\s]?punk\b',
+    'garage punk/rock': r'\bgarage[-\s]?(?:punk|rock)\b',
+    'noise rock': r'\bnoise[-\s]?rock\b',
+    'no wave': r'\bno[-\s]?wave\b',
+    'cold/dark wave': r'\b(?:cold|dark)[-\s]?wave\b',
+    'shoegaze': r'\bshoegaz(?:e|ing)\b',
+    'new wave': r'\bnew[-\s]?wave\b',
+    'punk': r'\bpunk\b',
+}
+def normalize_host(url):
+    u=urlsplit(url)
+    if u.scheme!='https' or not u.hostname or u.username or u.password or u.port not in (None,443):
+        raise ValueError('unsafe/non-HTTPS URL')
+    return u.hostname.lower().removeprefix('www.')
+def safe_url(url, host):
+    return normalize_host(url)==host
+class SafeRedirect(HTTPRedirectHandler):
+    def __init__(self,host): self.host=host
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        if not safe_url(newurl,self.host): raise ValueError('cross-host or insecure redirect')
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+def download(url, host):
+    if not safe_url(url,host): raise ValueError('unexpected host')
+    req=Request(url,headers={'User-Agent':'Post-Punk-Daily/1.0 RSS reader (https://post-punk-daily.deghorain.com/)', 'Accept':'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html'})
+    with build_opener(SafeRedirect(host)).open(req,timeout=12) as res:
+        if not safe_url(res.geturl(),host): raise ValueError('unexpected redirect')
+        body=res.read(MAX_BYTES+1)
+        if len(body)>MAX_BYTES: raise ValueError('response too large')
+        return body, res.geturl()
+class FeedLinks(HTMLParser):
+    def __init__(self): super().__init__();self.links=[]
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=='link' and 'alternate' in (a.get('rel') or '').lower().split() and (a.get('type') or '').lower() in ('application/rss+xml','application/atom+xml') and a.get('href'):
+            self.links.append(a['href'])
+def clean_text(s):
+    return ' '.join(html.unescape(re.sub(r'<[^>]+>',' ',s or '')).split())
+def local(tag): return tag.rsplit('}',1)[-1]
+def first_text(elem,names):
+    for child in elem:
+        if local(child.tag) in names:
+            return ''.join(child.itertext())
+    return ''
+def parse_date(s):
+    for parser in (email.utils.parsedate_to_datetime,lambda x:dt.datetime.fromisoformat(x.replace('Z','+00:00'))):
+        try:
+            d=parser(s)
+            if d.tzinfo: return d.astimezone(UTC)
+        except (ValueError,TypeError,OverflowError): pass
+    return None
+def canonical(url):
+    u=urlsplit(url)
+    normalize_host(url)
+    q=[(k,v) for k,v in parse_qsl(u.query,keep_blank_values=True) if not k.lower().startswith('utm_') and k.lower() not in ('fbclid','gclid')]
+    return urlunsplit(('https',u.netloc.lower(),u.path or '/',urlencode(q), ''))
+def parse_feed(body,base,source,now,days):
+    if re.search(br'<!\s*(DOCTYPE|ENTITY)',body,re.I): raise ValueError('XML DTD forbidden')
+    root=ET.fromstring(body)
+    if local(root.tag) not in ('rss','feed','RDF'): raise ValueError('not an RSS/Atom document')
+    records=[]; undated=0; raw_count=0
+    for e in root.iter():
+        if local(e.tag) not in ('item','entry'): continue
+        raw_count+=1
+        title=clean_text(first_text(e,{'title'}))[:240]
+        link=''
+        for child in e:
+            if local(child.tag)=='link' and child.attrib.get('rel','alternate')=='alternate':
+                link=child.attrib.get('href') or (child.text or '')
+                if link: break
+        if not title or not link: continue
+        try:
+            link=canonical(urljoin(base,link))
+            if not safe_url(link,normalize_host(base)): continue
+        except ValueError: continue
+        stamp=parse_date(first_text(e,{'pubDate','published','updated','date'}))
+        if not stamp: undated+=1; continue
+        if stamp<now-dt.timedelta(days=days) or stamp>now+dt.timedelta(days=1): continue
+        tags=[clean_text(x.attrib.get('term') or ''.join(x.itertext())) for x in e if local(x.tag)=='category']
+        description=clean_text(first_text(e,{'description','summary','content','encoded'}))[:8000]
+        text=title+' '+ ' '.join(tags)+' '+description
+        matched=[name for name,pattern in GENRES.items() if re.search(pattern,text,re.I)]
+        if not matched: continue
+        specific=[g for g in matched if g!='punk']
+        score=3*len(specific)+(1 if 'punk' in matched else 0)+sum(bool(re.search(GENRES[g],title,re.I)) for g in specific)
+        records.append({'title':title,'url':link,'source':source,'published':stamp.isoformat(),'genres_signals':matched,'score':score})
+    return records,raw_count,undated
+def collect_one(config,now,days):
+    name=config['name']; host=normalize_host(config['site']);feed=config.get('feed')
+    info={'source':name,'site':config['site'],'feed':feed,'status':'unknown'}
+    try:
+        if not feed:
+            page,base=download(config['site'],host)
+            parser=FeedLinks();parser.feed(page.decode('utf-8','replace'))
+            choices=[]
+            for link in parser.links:
+                try:
+                    candidate=urljoin(base,link)
+                    if safe_url(candidate,host) and candidate not in choices: choices.append(candidate)
+                except ValueError: pass
+            if not choices: return {**info,'status':'no_declared_feed'},[]
+            feed=choices[0];info['feed']=feed
+        body,base=download(feed,host); rows,n,undated=parse_feed(body,base,name,now,days)
+        return {**info,'status':'ok','entries':n,'undated':undated,'matches':len(rows)},rows
+    except Exception as e:
+        # Only class and bounded diagnostics, no response body or credentials.
+        return {**info,'status':'unavailable','error':type(e).__name__},[]
+def norm(s): return ' '.join(re.findall(r'\w+',unicodedata.normalize('NFKD',s).casefold(),re.UNICODE))
+def select(rows,known,max_items=20):
+    unique={}
+    for row in rows:
+        key=row['url']
+        if key not in unique or row['score']>unique[key]['score']: unique[key]=row
+    for row in unique.values():
+        title=' '+norm(row['title'])+' '
+        row['published_catalogue_hint']=[a for a in known if len(norm(a))>=4 and ' '+norm(a)+' ' in title]
+    # Weak signals and catalogue matches are flagged, not proof of identity.
+    ranked=sorted(unique.values(),key=lambda x:(bool(x['published_catalogue_hint']),-x['score'],-dt.datetime.fromisoformat(x['published']).timestamp(),x['url']))
+    limited=[];per_source={}
+    for row in ranked:
+        if per_source.get(row['source'],0)>=4: continue
+        limited.append(row);per_source[row['source']]=per_source.get(row['source'],0)+1
+        if len(limited)>=max_items: break
+    return limited
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--days',type=int,default=14);parser.add_argument('--out',default='monitoring/rss-discoveries.json');args=parser.parse_args()
+    if not 1<=args.days<=30: parser.error('days must be 1..30')
+    now=dt.datetime.now(UTC)
+    configs=json.loads(Path('scripts/rss_sources.json').read_text())
+    # Public site catalogue only; private editorial exclusions stay in Supabase.
+    bands=json.loads(re.search(r'const bands=(\[[\s\S]*?\]);',Path('index.html').read_text())[1])
+    known=[b['name'] for b in bands]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        results=list(pool.map(lambda c:collect_one(c,now,args.days),configs))
+    sources=[r[0] for r in results];rows=[r for _,rr in results for r in rr];selected=select(rows,known)
+    out={'generated_at':now.isoformat(),'window_days':args.days,'sources':sources,'candidates':selected,'warning':'Pistes éditoriales non vérifiées : pas de preuve de statut actif, d’identité ou de décision éditoriale.'}
+    path=Path(args.out);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+    print(f"RSS : {sum(s['status']=='ok' for s in sources)}/{len(sources)} flux, {len(selected)} pistes (non validées).")
+    # JSON is a public artifact; do not dump article bodies.
+    for s in sources: print(s['source']+': '+s['status'])
+    return 0 if any(s['status']=='ok' for s in sources) else 1
+if __name__=='__main__': sys.exit(main())
