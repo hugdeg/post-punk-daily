@@ -1,6 +1,8 @@
 name: Collecte musicale RSS sans IA
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "15 4 * * *"
   push:
     branches: [main]
     paths:
@@ -8,6 +10,7 @@ on:
       - "scripts/collect_discoveries.py"
       - "scripts/rss_sources.json"
       - "tests/test_collect_discoveries.py"
+      - "tests/rss_admin.test.mjs"
 permissions:
   contents: read
 concurrency:
@@ -16,12 +19,15 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p test_collect_discoveries.py -v
+      - run: node tests/rss_admin.test.mjs
       - name: Collect public RSS signals
         run: python3 scripts/collect_discoveries.py
       - name: Publish report summary, not artist pages
@@ -50,3 +56,26 @@ jobs:
           path: monitoring/rss-discoveries.json
           retention-days: 7
           if-no-files-found: warn
+
+      - name: Save latest public report to dedicated branch
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Never publish private records, only the bounded public RSS report.
+          endpoint="repos/$GITHUB_REPOSITORY/contents/discovery-report.json"
+          sha="$(gh api "$endpoint?ref=ppd-rss-report" --jq .sha 2>/dev/null || true)"
+          python3 - "$sha" <<'PY' > /tmp/ppd-rss-update.json
+          import base64, json, sys
+          from pathlib import Path
+          data=Path('monitoring/rss-discoveries.json').read_bytes()
+          assert len(data)<100000
+          r=json.loads(data)
+          assert set(r)=={'generated_at','window_days','sources','candidates','warning'}
+          assert any(x['status']=='ok' for x in r['sources'])
+          payload={'message':'Refresh public RSS headline report','branch':'ppd-rss-report','content':base64.b64encode(data).decode()}
+          if sys.argv[1]: payload['sha']=sys.argv[1]
+          print(json.dumps(payload))
+          PY
+          gh api --method PUT "$endpoint" --input /tmp/ppd-rss-update.json --jq .commit.sha
