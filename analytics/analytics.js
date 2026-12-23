@@ -7,7 +7,7 @@ async function request(path,body,access,method="POST"){const r=await fetch(base+
 async function api(body){if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-analytics-admin",body,token)}
 const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
-function logout(msg=""){token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
+function logout(msg=""){token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if($("backupStatus"))$("backupStatus").textContent="";if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
 async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications();await loadDiscoveryJobs();if(round===authRound)loadRss()}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
@@ -210,7 +210,7 @@ function applyProjectFilter(){
 async function loadProject(){
  const status=$("projectStatus"),out=$("projectTasks"),summary=$("projectSummary"),round=authRound;
  if(!token){status.textContent="Connexion MFA nécessaire.";return}
- status.textContent="Chargement du plan…";
+ status.textContent="Chargement du plan…";if($("backupStatus"))loadBackupStatus();
  try{
   const tasks=await projectGet("ppd_project_tasks?select=id,task_code,chantier,title,status,priority,due_date,updated_at,evidence_url&order=priority.asc,chantier.asc,task_code.asc");
   const history=await projectGet("ppd_project_task_history?select=task_id,changed_at,old_status,new_status,old_priority,new_priority,old_due_date,new_due_date&order=changed_at.desc&limit=100");
@@ -272,6 +272,18 @@ async function loadProject(){
 $("projectRefresh").onclick=loadProject;
 $("projectStatusFilter").onchange=applyProjectFilter;
 
+async function loadBackupStatus(){
+ const out=$("backupStatus"),b=$("backupRefresh"),round=authRound;
+ if(!token||!out||b.disabled)return;b.disabled=true;out.textContent="Vérification…";
+ try{const r=await request("/rest/v1/rpc/ppd_backup_status",{},token);
+ if(!token||round!==authRound)return;
+ if(!r||!Number.isInteger(r.count)||r.count<0)throw Error("Réponse inattendue");
+ if(!r.count){out.textContent="Aucune copie interne disponible.";return}
+ const stamp=Date.parse(r.latest);if(!Number.isFinite(stamp)||!Number.isInteger(r.bytes)||r.bytes<1||typeof r.integrity!=="boolean")throw Error("Métadonnées invalides");
+ out.textContent=r.count+" copie(s) · dernière : "+new Date(stamp).toLocaleString("fr-FR",{timeZone:"Europe/Paris"})+" · "+Math.round(r.bytes/1024)+" Kio · "+(r.integrity?"Intégrité SHA-256 vérifiée":"ÉCHEC intégrité")+(Date.now()-stamp>36*3600000?" · COPIE ANCIENNE":"");
+ }catch(e){if(token&&round===authRound)out.textContent="Vérification indisponible : "+e.message}finally{b.disabled=false}
+}
+if($("backupRefresh"))$("backupRefresh").onclick=loadBackupStatus;
 const RSS_REPORT_URL="https://raw.githubusercontent.com/hugdeg/post-punk-daily/ppd-rss-report/discovery-report.json";
 function clearWatch(){if(!$("watchStatus"))return;$("watchStatus").textContent="";$("watchAlbums").replaceChildren();$("watchConcerts").replaceChildren()}
 function clearRss(){clearWatch();if(!$("rssList"))return;$("rssList").replaceChildren();$("rssStatus").textContent="";$("rssPrompt").value="";$("rssCopy").disabled=true}
@@ -286,15 +298,16 @@ function renderRss(r,hints){
  const age=Date.now()-Date.parse(r.generated_at);$("rssStatus").textContent=new Date(r.generated_at).toLocaleString("fr-FR",{timeZone:"Europe/Paris"})+" · "+r.sources.filter(s=>s.status==="ok").length+"/"+r.sources.length+" flux · "+rows.length+" pistes"+(age>36*3600000?" · Collecte ancienne, vérifier GitHub.": "")+(hints===null?" · Registre privé indisponible : vérifier les exclusions.":" · Registre privé rapproché (indices).");
 }
 function validWatch(c){
- if(!c||!["album","concert"].includes(c.kind)||!["press","venue"].includes(c.evidence)||c.evidence==="venue"&&c.kind!=="concert")return false;
- if(c.evidence==="press"&&!Number.isFinite(Date.parse(c.published))||c.evidence==="venue"&&c.published!==null)return false;
+ if(!c||!["album","concert"].includes(c.kind)||!["press","venue","musicbrainz"].includes(c.evidence)||c.evidence==="venue"&&c.kind!=="concert"||c.evidence==="musicbrainz"&&c.kind!=="album")return false;
+ if(c.evidence!=="venue"&&!Number.isFinite(Date.parse(c.published))||c.evidence==="venue"&&c.published!==null)return false;
  return validRssCandidate({...c,genres_signals:[],published:c.published??"2000-01-01"});
 }
 function renderWatch(r,matches){
  if(!$("watchStatus"))return;
  clearWatch();
  const ok=r.watch_sources.filter(s=>s.status==="ok").length;
- const base=r.watch.length+" indices publics · "+ok+"/"+r.watch_sources.length+" agendas accessibles";
+ const mb=Array.isArray(r.release_sources)&&r.release_sources[0];
+ const base=r.watch.length+" indices publics · "+ok+"/"+r.watch_sources.length+" agendas accessibles"+(mb&&Number.isInteger(mb.checked)&&Number.isInteger(mb.planned)?" · MusicBrainz "+mb.checked+"/"+mb.planned+" artistes publics":"");
  if(!Array.isArray(matches)||matches.length!==r.watch.length||!matches.every(x=>Array.isArray(x)&&x.every(y=>typeof y==="string"&&y.length<=160))){
  $("watchStatus").textContent=base+" · Registre privé indisponible : aucun rapprochement confirmé.";return;
  }
@@ -302,7 +315,7 @@ function renderWatch(r,matches){
  for(let i=0;i<r.watch.length;i++){
  const c=r.watch[i],names=matches[i];if(!names.length)continue;
  count++;const row=el("div","","comment"),link=el("a",c.title);link.href=c.url;link.target="_blank";link.rel="noopener noreferrer";
- row.append(el("strong",names.join(", ")),link,el("p",c.source+(c.evidence==="venue"?" · lien de programmation, date à vérifier":" · article du "+new Date(c.published).toLocaleDateString("fr-FR")),"hint"));
+ row.append(el("strong",names.join(", ")),link,el("p",c.source+(c.evidence==="venue"?" · lien de programmation, date à vérifier":c.evidence==="musicbrainz"?" · date MusicBrainz à vérifier : "+new Date(c.published).toLocaleDateString("fr-FR",{timeZone:"UTC"}):" · article du "+new Date(c.published).toLocaleDateString("fr-FR")),"hint"));
  $(c.kind==="album"?"watchAlbums":"watchConcerts").append(row);
  }
  for(const id of ["watchAlbums","watchConcerts"])if(!$(id).children.length)$(id).append(el("p","Aucun indice rapproché dans les sources accessibles ; ce n’est pas une preuve d’absence de nouveauté.","hint"));

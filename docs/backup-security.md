@@ -99,3 +99,26 @@ succès dans PostgreSQL embarqué PGlite. Douze tables, hachage canonique,
 droits privés et file de publication vérifiés. Aucun appel de publication ni
 restauration en production. La nouvelle copie privée contient 1 job de
 publication et 15 artistes ; aucun secret ou compte Auth.
+
+## Copie de secours interne quotidienne (23/12/2026)
+
+Le nouveau schéma privé `ppd_backup_internal` conserve un point de récupération
+logique par jour UTC (12 tables autorisées v8 et compteurs hauts), via pg_cron
+à 03:45 UTC après les traitements de rétention. Capture cohérente en une seule
+instruction MVCC, hachage SHA-256 du JSONB, unicité quotidienne, purge à 30 jours
+uniquement après un nouveau point vérifié. Arrêt contrôlé si la base dépasse
+400 Mo ou le JSON 4 Mo. Le rôle service_role et les clients anon/authenticated
+n'ont aucun droit sur les données, seul le statut agrégé est accessible via MFA.
+L'interface PPD Admin affiche l'âge, le nombre et l'intégrité de la dernière copie.
+Première capture réelle réussie (243828 octets, 12 tables, intégrité vraie),
+test de non-duplication, refus d'accès direct et AAL1 réussis.
+
+**Ce point de récupération est dans le même projet Supabase** : il protège
+contre une modification accidentelle des tables, mais pas contre la perte ou
+suppression du projet. Ce n'est pas une sauvegarde indépendante. La copie
+indépendante v8 privée Library reste l'original externe déjà testé ; une
+destination externe dédiée et privée, avec droits minimaux, reste à définir.
+Ne jamais déposer les données de secours dans le dépôt GitHub public ou ses
+artefacts. Le schéma de secours est volontairement exclu des copies externes
+pour éviter les sauvegardes récursives. Ne jamais restaurer directement en
+production sans réconciliation des effacements, états et jobs.

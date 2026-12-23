@@ -1,7 +1,7 @@
 import datetime as dt, sys, unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from collect_discoveries import FeedLinks,parse_feed,select,UTC,canonical,SafeRedirect,agenda_rows,select_watch
+from collect_discoveries import FeedLinks,parse_feed,select,UTC,canonical,SafeRedirect,agenda_rows,select_watch,musicbrainz_release_rows
 NOW=dt.datetime(2026,12,23,12,tzinfo=UTC)
 def rss(items):
     return ('<rss version="2.0"><channel>'+items+'</channel></rss>').encode()
@@ -22,6 +22,13 @@ class CollectorTests(unittest.TestCase):
     def test_agenda_links(self):
         rows=agenda_rows(b'<h2><a href="/concert/a">Fixture band</a></h2><a href="https://evil.test/event">Outside</a><a href="/agenda">Agenda</a><a href="javascript:alert(1)">Unsafe</a>', 'https://example.test/agenda','Venue')
         self.assertEqual(len(rows),1);self.assertEqual(rows[0]['title'],'Fixture band');self.assertIsNone(rows[0]['published'])
+    def test_musicbrainz_exact_credits_and_dates(self):
+        item={'id':'12345678-1234-1234-1234-123456789abc','primary-type':'EP','first-release-date':'2027-01-22','title':'Example release','artist-credit':[{'name':'Fixture Band'}]}
+        report={'release-groups':[item,{**item,'artist-credit':[{'name':'Fixture Band Two'}]},{**item,'first-release-date':'2027'},{**item,'primary-type':'Single'}]}
+        rows=musicbrainz_release_rows(report,'Fixture Band',NOW)
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0]['evidence'],'musicbrainz')
+        self.assertIn('Fixture Band',rows[0]['title'])
     def test_atom_and_reject_external_links(self):
         body=b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Shoegaze test</title><link href="/a"/><updated>2026-12-22T10:00:00Z</updated></entry><entry><title>Post-punk outside</title><link href="https://other.test/x"/><updated>2026-12-22T10:00:00Z</updated></entry></feed>'
         rows,_,_=parse_feed(body,'https://example.test/feed','test',NOW,14)

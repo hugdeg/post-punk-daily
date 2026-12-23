@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read publisher-declared feeds. Public headlines/links only; no AI or database writes."""
-import argparse, concurrent.futures, datetime as dt, email.utils, html, json, re, sys, unicodedata
+import time, uuid, argparse, concurrent.futures, datetime as dt, email.utils, html, json, re, sys, unicodedata
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
@@ -163,6 +163,48 @@ def collect_agenda(config):
         rows=agenda_rows(body,base,name)
         return {**info,'status':'ok' if rows else 'no_links','matches':len(rows)},rows
     except Exception as e: return {**info,'status':'unavailable','error':type(e).__name__},[]
+def musicbrainz_release_rows(data,artist,now):
+    rows=[]
+    for group in data.get('release-groups',[]):
+        if not isinstance(group,dict) or group.get('primary-type') not in ('Album','EP'): continue
+        credits=group.get('artist-credit',[])
+        names=[x.get('name') or (x.get('artist') or {}).get('name') or '' for x in credits if isinstance(x,dict)]
+        if not any(norm(x)==norm(artist) for x in names): continue
+        date=group.get('first-release-date','')
+        try:
+            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',date): continue
+            stamp=dt.date.fromisoformat(date)
+            if not now.date()-dt.timedelta(days=14)<=stamp<=now.date()+dt.timedelta(days=90): continue
+            rgid=str(uuid.UUID(group['id']))
+        except (ValueError,TypeError,KeyError): continue
+        title=group.get('title')
+        if not isinstance(title,str) or not title.strip(): continue
+        rows.append({'kind':'album','title':(artist+' — '+clean_text(title)+' ('+group['primary-type']+')')[:240],
+            'url':'https://musicbrainz.org/release-group/'+rgid,'source':'MusicBrainz · catalogue public',
+            'published':dt.datetime.combine(stamp,dt.time(),UTC).isoformat(),'evidence':'musicbrainz'})
+    return rows
+def collect_musicbrainz(artists,now):
+    # All public catalogue artists are eligible; never query a private follow list.
+    names=sorted(set(a for a in artists if isinstance(a,str) and 1<=len(a)<=160))
+    limit=25; start=(now.date().toordinal()*limit)%len(names) if names else 0
+    batch=(names+names)[start:start+min(limit,len(names))]
+    rows=[]; succeeded=0
+    startdate=(now.date()-dt.timedelta(days=14)).isoformat()
+    enddate=(now.date()+dt.timedelta(days=90)).isoformat()
+    for i,artist in enumerate(batch):
+        if i: time.sleep(1.1)
+        safe=artist.replace('\\','\\\\').replace('"','\\"')
+        query=f'artist:"{safe}" AND firstreleasedate:[{startdate} TO {enddate}] AND (primarytype:album OR primarytype:ep)'
+        url='https://musicbrainz.org/ws/2/release-group?'+urlencode({'query':query,'fmt':'json','limit':20})
+        try:
+            body,_=download(url,'musicbrainz.org')
+            data=json.loads(body)
+            if not isinstance(data.get('release-groups'),list): raise ValueError('invalid MusicBrainz result')
+            rows.extend(musicbrainz_release_rows(data,artist,now));succeeded+=1
+        except Exception as e:
+            # Do not keep hammering a service returning rate-limits or global failures.
+            if getattr(e,'code',None) in (429,503): break
+    return {'source':'MusicBrainz · catalogue public','site':'https://musicbrainz.org/','status':'ok' if succeeded==len(batch) and batch else ('partial' if succeeded else 'unavailable'),'checked':succeeded,'planned':len(batch),'matches':len(rows)},rows
 def select_watch(rows):
     unique={}
     for r in rows: unique.setdefault((r['kind'],r['url']),r)
@@ -202,13 +244,15 @@ def main():
     agendas=json.loads(Path('scripts/watch_venues.json').read_text())
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         aresults=list(pool.map(collect_agenda,agendas))
-    watch=select_watch([r for _,_,ww in results for r in ww]+[r for _,rr in aresults for r in rr])
+    mb_info,mb_rows=collect_musicbrainz(known,now)
+    watch=select_watch(mb_rows+[r for _,_,ww in results for r in ww]+[r for _,rr in aresults for r in rr])
     watch_sources=[r[0] for r in aresults]
-    out={'generated_at':now.isoformat(),'window_days':args.days,'sources':sources,'candidates':selected,'watch':watch,'watch_sources':watch_sources,'warning':'Pistes éditoriales non vérifiées : pas de preuve de statut actif, d’identité ou de décision éditoriale.'}
+    out={'generated_at':now.isoformat(),'window_days':args.days,'sources':sources,'candidates':selected,'watch':watch,'watch_sources':watch_sources,'release_sources':[mb_info],'warning':'Pistes éditoriales non vérifiées : pas de preuve de statut actif, d’identité ou de décision éditoriale.'}
     path=Path(args.out);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
     print(f"RSS : {sum(s['status']=='ok' for s in sources)}/{len(sources)} flux, {len(selected)} pistes (non validées).")
     # JSON is a public artifact; do not dump article bodies.
     for s in sources: print(s['source']+': '+s['status'])
+    print(f"MusicBrainz: {mb_info['checked']}/{mb_info['planned']} artists, {len(mb_rows)} release leads.")
     print(f"Watch: {sum(s['status']=='ok' for s in watch_sources)}/{len(watch_sources)} agendas; {sum(r['kind']=='album' for r in watch)} album/EP signals, {sum(r['kind']=='concert' for r in watch)} concert links.")
     return 0 if any(s['status']=='ok' for s in sources) else 1
 if __name__=='__main__': sys.exit(main())
