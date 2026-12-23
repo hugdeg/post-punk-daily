@@ -616,6 +616,50 @@
         }
       ],
       "note": "Dates numériques contradictoires (1 et 4 décembre) chez le label : mois seul retenu. Aucun suivi inféré. Réseaux non confirmés omis ; lien direct Bandcamp et clip documentés."
+    },
+    "the-city-gates-montreal": {
+      "checkedOn": "2026-12-23",
+      "reviewed": {
+        "name": "The City Gates",
+        "date": "2026-12-23",
+        "city": "Montréal",
+        "country": "Canada",
+        "genres": [
+          "Post-punk",
+          "Shoegaze",
+          "Dark wave"
+        ],
+        "desc": "*The City Gates* 🇨🇦 — Direction Montréal pour un post-punk mélodique où basse hypnotique, synthés analogiques et guitares shoegaze se rencontrent. Leur single « Jōhatsu », sorti le 15 décembre 2026, annonce l’album Uchronie attendu au printemps 2027.",
+        "whatsappMessage": "*The City Gates* 🇨🇦 — Direction Montréal pour un post-punk mélodique où basse hypnotique, synthés analogiques et guitares shoegaze se rencontrent. Leur single « Jōhatsu », sorti le 15 décembre 2026, annonce l’album Uchronie attendu au printemps 2027.\n\nhttps://thecitygates.bandcamp.com/track/j-hatsu",
+        "source": "https://www.side-line.com/the-city-gates-johatsu/",
+        "bandcamp": "https://thecitygates.bandcamp.com/track/j-hatsu",
+        "youtubeId": "iG6w8ybce6I",
+        "albumUrl": "https://thecitygates.bandcamp.com/album/chimera",
+        "infoUrl": "https://www.side-line.com/the-city-gates-johatsu/"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://thecitygates.bandcamp.com/track/j-hatsu",
+          "supports": "Date du single, titre, ville, label, album Uchronie annoncé au printemps 2027."
+        },
+        {
+          "type": "primary",
+          "url": "https://thecitygates.bandcamp.com/album/chimera",
+          "supports": "Album Chimera et identité artiste."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.side-line.com/the-city-gates-johatsu/",
+          "supports": "Origine, instrumentation, single, album à venir, clip officiel et visuel."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.youtube.com/watch?v=iG6w8ybce6I",
+          "supports": "Clip officiel du single."
+        }
+      ],
+      "note": "Pochette officielle via Side-Line, crédit du graphiste non identifié. Lecteur Bandcamp identifié dans Side-Line ; YouTube disponible en repli. Aucun choix de suivi albums ou concerts."
     }
   }
 }
