@@ -26,3 +26,25 @@ Un flux indisponible ne prouve pas l'absence de nouveautés.
 Identité, activité, morceau, photo, droits, vérifications primaires, équilibre des
 genres et dimanche patrimonial nécessitent encore une phase éditoriale.
 Aucun artiste n'est publié ou ajouté à Supabase par cette collecte.
+
+## Veille albums/EP et concerts (23/12/2026)
+
+Le même job quotidien collecte aussi les articles récents signalant albums/EP
+sans condition de genre, annonces de concerts évoquant la Bretagne, et les
+liens publics de six programmations officielles (Antipode, Live Club et Ubu
+à Rennes, Bonjour Minuit à Saint-Brieuc, La Carène à Brest, Hydrophone à Lorient).
+La collecte des agendas est bornée, même hôte uniquement ; elle ne prétend pas
+extraire les dates ni confirmer que chaque lien est un concert à venir.
+Aucun texte intégral ni décision privée en dépôt ou artefact. Un rapport public
+contient au plus 600 signaux et 30 découvertes. Les limites et les sources
+indisponibles sont affichées.
+
+PPD Admin calcule le rapprochement à l'ouverture ou au bouton Actualiser la
+veille, après MFA, par ppd_watch_hints : décisions explicites en priorité,
+dernière décision applicable, oui uniquement ; correspondance du nom entier
+dans le titre (au moins quatre caractères). Les homonymes, dates, annulations
+et sorties effectives sont à vérifier. Les signaux non rapprochés ne sont pas
+affichés ; absence de signal ne signifie pas absence de nouveauté.
+Aucune notification n'est envoyée automatiquement et aucune entrée publique
+n'est créée. Le rapprochement est effectué à l'ouverture, pas en tâche de
+fond ; la collecte publique est déjà planifiée indépendamment.
