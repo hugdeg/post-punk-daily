@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T21:10:34.708383+00:00",
+  "generated_at": "2026-12-23T22:17:24.387616+00:00",
   "window_days": 14,
   "sources": [
     {
@@ -54,7 +54,7 @@
       "status": "ok",
       "entries": 15,
       "undated": 0,
-      "matches": 1
+      "matches": 0
     },
     {
       "source": "The Big Takeover",
@@ -235,17 +235,6 @@
       "published_catalogue_hint": []
     },
     {
-      "title": "As December Falls Reveal The Aussie Songs They Can’t Stop Listening To",
-      "url": "https://musicfeeds.com.au/features/as-december-falls-share-their-favourite-aussie-songs-ahead-of-2027-tour/",
-      "source": "Music Feeds",
-      "published": "2026-12-09T22:15:37+00:00",
-      "genres_signals": [
-        "punk"
-      ],
-      "score": 1,
-      "published_catalogue_hint": []
-    },
-    {
       "title": "Lacross Club: Vote Lacross – Album Review",
       "url": "https://louderthanwar.com/lacross-club-vote-lacross-album-review/",
       "source": "Louder Than War",
@@ -257,6 +246,1654 @@
       "published_catalogue_hint": [
         "Lacross Club"
       ]
+    }
+  ],
+  "watch": [
+    {
+      "kind": "album",
+      "title": "Watch: ‘Blood & Clay’ (Feat Nate Lowery of Backslide) by Ritual Killer",
+      "url": "https://auralaggravation.com/2026/12/23/watch-blood-clay-feat-nate-lowery-of-backslide-by-ritual-killer/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-23T21:47:06+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Lacross Club: Vote Lacross – Album Review",
+      "url": "https://louderthanwar.com/lacross-club-vote-lacross-album-review/",
+      "source": "Louder Than War",
+      "published": "2026-12-23T10:00:14+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Pythies – Suck It",
+      "url": "https://auralaggravation.com/2026/12/23/pythies-suck-it/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-23T00:08:10+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Listen: ‘Rule Number One’ by Sea Fever",
+      "url": "https://auralaggravation.com/2026/12/22/listen-rule-number-one-by-sea-fever/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-22T22:50:33+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Notable Albums of 1996: A 30th Anniversary Recap (Part 2)",
+      "url": "https://louderthanwar.com/notable-albums-of-1996-a-30th-anniversary-recap-part-2/",
+      "source": "Louder Than War",
+      "published": "2026-12-22T09:37:30+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Margin Walkers: Margin Walkers – Album Review",
+      "url": "https://louderthanwar.com/margin-walkers-margin-walkers-album-review/",
+      "source": "Louder Than War",
+      "published": "2026-12-22T08:48:47+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Qasu – Serpent Of The Invisible",
+      "url": "https://thequietus.com/quietus-reviews/qasu-serpent-of-the-invisible/",
+      "source": "The Quietus",
+      "published": "2026-12-22T06:07:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Watch: ‘Madhouse’ by Jakub Zytecki",
+      "url": "https://auralaggravation.com/2026/12/21/watch-madhouse-by-jakub-zytecki/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-21T22:00:27+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "News: Davey Lane Drops a Christmas Surprise With New Covers Album",
+      "url": "https://www.backseatmafia.com/news-davey-lane-drops-a-christmas-surprise-with-new-covers-album/",
+      "source": "Backseat Mafia",
+      "published": "2026-12-21T20:48:05+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "An-Ting & Ian Gallagher Head Beneath the Waves for Underwater",
+      "url": "https://thequietus.com/news/an-ting-ian-gallagher-heave-beneath-the-waves-for-underwater/",
+      "source": "The Quietus",
+      "published": "2026-12-21T17:00:09+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "The Quietus Tracks of the Year 2026",
+      "url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/",
+      "source": "The Quietus",
+      "published": "2026-12-21T09:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Kemialliset Ystävät – Joskussaaret",
+      "url": "https://thequietus.com/quietus-reviews/kemialliset-ystavat-joskussaaret-review/",
+      "source": "The Quietus",
+      "published": "2026-12-21T09:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Hieska & Various Artists – Anxiety Sucks",
+      "url": "https://auralaggravation.com/2026/12/20/hieska-various-artists-anxiety-sucks/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-20T23:41:27+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "News: British Folk Star Katherine Priddy Heads Back to Australia",
+      "url": "https://www.backseatmafia.com/news-british-folk-star-katherine-priddy-heads-back-to-australia/",
+      "source": "Backseat Mafia",
+      "published": "2026-12-20T22:22:29+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Watch: ‘Mehmet’ by Nerisah",
+      "url": "https://auralaggravation.com/2026/12/20/watch-mehmet-by-nerisah/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-20T15:25:46+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "News: Millie Manders & The Shutup Announce Reworked Album ‘Say It Again’.",
+      "url": "https://www.backseatmafia.com/millie-manders-the-shutup-announce-reworked-album-say-it-again/",
+      "source": "Backseat Mafia",
+      "published": "2026-12-20T13:00:25+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Leon Clowes / Mat Smith – Absent Fathers (Mortality Tables Edit)",
+      "url": "https://auralaggravation.com/2026/12/19/leon-clowes-mat-smith-absent-fathers-mortality-tables-edit/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-19T22:41:32+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Live Gallery: Pond Turn Up the Psychedelic Heat at Sydney’s Metro Theatre 19.12.2026",
+      "url": "https://www.backseatmafia.com/live-gallery-pond-turn-up-the-psychedelic-heat-at-sydneys-metro-theatre-19-12-2026/",
+      "source": "Backseat Mafia",
+      "published": "2026-12-19T22:29:40+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Watch: ‘From the Deep’ by Pain of Salvation",
+      "url": "https://auralaggravation.com/2026/12/19/watch-from-the-deep-by-pain-of-salvation/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-19T19:30:37+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Album Review: Erica Tucceri – ‘Route 96’: Groove-packed, hook-filled debut from the Melbourne jazz flautist.",
+      "url": "https://www.backseatmafia.com/album-review-erica-tucceri-route-96-groove-packed-hook-filled-debut-from-the-melbourne-jazz-flautist/",
+      "source": "Backseat Mafia",
+      "published": "2026-12-19T17:41:22+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Monica Richards Calls Upon the Spirit of Nature in Video for “Sand and Line” — New Album “Hiraeth” Announced!",
+      "url": "https://post-punk.com/monica-richards-calls-upon-the-spirit-of-nature-in-video-for-sand-and-line-new-album-hiraeth-announced/",
+      "source": "Post-Punk.com",
+      "published": "2026-12-19T00:50:34+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Test Dept | Brith Gof – Gododdin: 2026 Remaster",
+      "url": "https://auralaggravation.com/2026/12/18/test-dept-brith-gof-gododdin-2026-remaster/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-18T23:42:19+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Watch: ‘Primal Grill’ by Dual Analog",
+      "url": "https://auralaggravation.com/2026/12/18/watch-primal-grill-by-dual-analogue/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-18T22:01:27+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "On Fillmore – Inferno",
+      "url": "https://thequietus.com/quietus-reviews/on-fillmore-inferno-review/",
+      "source": "The Quietus",
+      "published": "2026-12-18T06:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "NikNak – Azul",
+      "url": "https://thequietus.com/quietus-reviews/niknak-azul/",
+      "source": "The Quietus",
+      "published": "2026-12-17T09:44:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Junk Shop Classical on Steve Reich: Music Stories Told £1 LP by £1 LP",
+      "url": "https://thequietus.com/opinion-and-essays/black-sky-thinking/steve-reich-four-organs-review/",
+      "source": "The Quietus",
+      "published": "2026-12-17T09:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Mayo Thompson – Quiet Days in Cliché",
+      "url": "https://thequietus.com/quietus-reviews/mayo-thompson-quiet-days-in-cliche-review/",
+      "source": "The Quietus",
+      "published": "2026-12-17T06:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Feedbacker: The Best Rock Music of 2026",
+      "url": "https://thequietus.com/tq-charts/columns-of-the-year/feedbacker-the-best-rock-music-of-2026/",
+      "source": "The Quietus",
+      "published": "2026-12-16T08:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Test Dept | Brith Gof – Gododdin",
+      "url": "https://thequietus.com/quietus-reviews/test-dept-brith-gof-gododdin-review/",
+      "source": "The Quietus",
+      "published": "2026-12-16T06:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Julia Jacklin Announces 2027 Australian Headline Tour",
+      "url": "https://musicfeeds.com.au/news/julia-jacklin-announces-2027-australian-headline-tour/",
+      "source": "Music Feeds",
+      "published": "2026-12-15T05:41:18+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "The Quietus Reissues Etc. of the Year 2026 (In Association with Norman Records)",
+      "url": "https://thequietus.com/tq-charts/reissues-etc-of-the-year/the-quietus-reissues-etc-of-the-year-2026-in-association-with-norman-records/",
+      "source": "The Quietus",
+      "published": "2026-12-14T07:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Rockfort! The Best French Music of 2026",
+      "url": "https://thequietus.com/tq-charts/columns-of-the-year/best-french-music-experimental-2026-review/",
+      "source": "The Quietus",
+      "published": "2026-12-11T08:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Bruce Gilbert – London Orbital",
+      "url": "https://thequietus.com/quietus-reviews/bruce-gilbert-london-orbital-review/",
+      "source": "The Quietus",
+      "published": "2026-12-11T06:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Slowly Slowly Are Hitting The Road For A Huge Australian Headline Tour In 2027",
+      "url": "https://musicfeeds.com.au/news/slowly-slowly-are-hitting-the-road-for-a-huge-australian-headline-tour-in-2027/",
+      "source": "Music Feeds",
+      "published": "2026-12-09T22:56:25+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "concert",
+      "title": "mar. 15 déc. 2026 ven. 15 janv. 2027 Antipode beach Faire des vagues Rencontre Entrée libre",
+      "url": "https://antipode-rennes.fr/agenda/antipode-beach",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "mer. 06 janv. 2027 Antipode beach Les mercredis discu’thé Faire des vagues Rencontre Entrée libre",
+      "url": "https://antipode-rennes.fr/agenda/les-mercredis-discu-1",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "sam. 09 janv. 2027 Antipode beach Dictée décalée Faire des vagues Rencontre Entrée libre",
+      "url": "https://antipode-rennes.fr/agenda/dictee-decalee",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "sam. 09 janv. 2027 dim. 10 janv. 2027 Stage de danse avec Carl Portal Atelier Danse",
+      "url": "https://antipode-rennes.fr/agenda/stage-de-danse-avec-carl-portal-2",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "mar. 12 janv. 2027 Antipode beach Projection et échanges : Les pétroleuses Faire des vagues Rencontre Entrée libre",
+      "url": "https://antipode-rennes.fr/agenda/projection-et-echanges-les-petroleuses",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "ven. 15 janv. 2027 Antipode beach Des rencontres pour faire des vagues #1 Les stars du hip hop américain savent-elles encore protester ? par Emmanuel Parent Faire des vagues Rencontre Entrée libre",
+      "url": "https://antipode-rennes.fr/agenda/des-rencontres-pour-faire-des-vagues-1-les-stars-du-hip-hop-americain-savent-elles-encore-protester-par-emmanuel-parent",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "sam. 16 janv. 2027 Apothéose Avec Munsinger + Meduza + Drags, performeur·euses & DJs 00h00-06h00 Spectacle Autre organisateur tickets Électro",
+      "url": "https://antipode-rennes.fr/agenda/apotheose-2027",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "mer. 20 janv. 2027 Apéro-concert avec La Prairie Apéro-concert Électro Gratuit Hors les murs Rock",
+      "url": "https://antipode-rennes.fr/agenda/apero-concert-avec-la-prairie",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Les rendez-vous de proximité Les rendez-vous de proximité artistiques et culturels de l'Antipode, à vos agendas et bienvenue ! L’Antipode est un projet ouvert sur les personnes, et sur le territoire qui l’entoure. Ce projet [...] Publié le ",
+      "url": "https://antipode-rennes.fr/les-rendez-vous-de-proximite",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Antipode Rennes En attendant 2027 Vous avez été nombreux et nombreuses à vous mettre en mouvement à bord du bateau Antipode (ou dans la rue) pour Faire des vagues , lors de rencontres, concerts et activités de l’automne … Et ce joyeux [...]",
+      "url": "https://antipode-rennes.fr/magazine/en-attendant-2027",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Photographie En résidence Musique En résidence avec Dentdelion Publié le 26/11/2026",
+      "url": "https://antipode-rennes.fr/magazine/en-residence-avec-dentdelion",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Antipode Rennes Agenda de l’automne & inscriptions : c'est la rentrée de l’Antipode ! Publié le 07/09/2026",
+      "url": "https://antipode-rennes.fr/magazine/agenda-de-l-automne-inscriptions-c-est-la-rentree-de-l-antipode-0",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Antipode Rennes Avant l’été, les rendez-vous & les infos de rentrée ! Publié le 22/07/2026",
+      "url": "https://antipode-rennes.fr/magazine/avant-l-ete-les-rendez-vous-les-infos-de-rentree-1",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "dans l'agenda",
+      "url": "https://antipode-rennes.fr/agenda",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "une carte cadeau Antipode",
+      "url": "https://antipode-rennes.fr/carte-cadeau",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Magazine",
+      "url": "https://antipode-rennes.fr/magazine",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Abonnement La Carte Curieuse",
+      "url": "https://antipode-rennes.fr/abonnement-la-carte-curieuse",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Location",
+      "url": "https://antipode-rennes.fr/location-de-l-antipode",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Informations pratiques",
+      "url": "https://antipode-rennes.fr/infos-pratiques",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Ateliers d'expression",
+      "url": "https://antipode-rennes.fr/decouvrir-les-ateliers-d-expression",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Studios de répétition",
+      "url": "https://antipode-rennes.fr/studios-de-repetition",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Enfance & Jeunesse",
+      "url": "https://antipode-rennes.fr/les-accueils-enfance-et-jeunesse",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Développement artistique",
+      "url": "https://antipode-rennes.fr/developpement-artistique",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Newsletters",
+      "url": "https://antipode-rennes.fr/newsletters",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Actions culturelles",
+      "url": "https://antipode-rennes.fr/actions-culturelles",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "L'association Antipode MJC Rennes",
+      "url": "https://antipode-rennes.fr/l-association-antipode-mjc-rennes",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "L'équipe & recrutement",
+      "url": "https://antipode-rennes.fr/equipe-recrutement",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Les bénévoles",
+      "url": "https://antipode-rennes.fr/le-benevolat",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Les partenaires",
+      "url": "https://antipode-rennes.fr/les-partenaires",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Les professionnel·les",
+      "url": "https://antipode-rennes.fr/espace-professionnel",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Politique de confidentialité",
+      "url": "https://antipode-rennes.fr/politique-de-confidentialite",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Plan du site",
+      "url": "https://antipode-rennes.fr/plan-du-site",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Conditions générales de vente",
+      "url": "https://antipode-rennes.fr/conditions-generales-de-vente",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Mentions légales",
+      "url": "https://antipode-rennes.fr/mentions-legales",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Retrouver vos commandes",
+      "url": "https://antipode-rennes.fr/retrouver-vos-commandes",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "J'ai un code promo",
+      "url": "https://antipode-rennes.fr/j-ai-un-code-promo",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Mon compte",
+      "url": "https://antipode-rennes.fr/mon-compte",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Tarifs",
+      "url": "https://antipode-rennes.fr/ateliers-d-expression/inscriptions-et-tarifs-des-ateliers-d-expression-une-politique-tarifaire-solidaire-pour-toutes-et-tous",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Arts plastiques",
+      "url": "https://antipode-rennes.fr/ateliers-d-expression/arts-plastiques-et-magie",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Danse",
+      "url": "https://antipode-rennes.fr/ateliers-d-expression/danse",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Musique",
+      "url": "https://antipode-rennes.fr/ateliers-d-expression/expression-musicale-et-chant",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Bien-être",
+      "url": "https://antipode-rennes.fr/ateliers-d-expression/physique-et-detente",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Théâtre",
+      "url": "https://antipode-rennes.fr/ateliers-d-expression/theatre-et-expression-corporelle",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Apprentissage des langues",
+      "url": "https://antipode-rennes.fr/ateliers-d-expression/cours-de-langues",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Avant-Scène, le temps de restitution des ateliers d'expression",
+      "url": "https://antipode-rennes.fr/ateliers-d-expression/avant-scene-le-temps-de-restitution-des-ateliers-d-expression",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Les équipes d'animation enfance et jeunesse",
+      "url": "https://antipode-rennes.fr/enfance-jeunesse/les-equipes-d-animation-enfance-et-jeunesse",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Inscriptions enfance & jeunesse, une politique tarifaire solidaire pour toutes et tous",
+      "url": "https://antipode-rennes.fr/enfance-jeunesse/inscriptions-et-tarifs-des-accueils-enfance-jeunesse",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Accueil Loisirs",
+      "url": "https://antipode-rennes.fr/enfance-jeunesse/accueil-enfance",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "La Passerelle",
+      "url": "https://antipode-rennes.fr/enfance-jeunesse/accueil-la-passerelle",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Accueil Jeunes",
+      "url": "https://antipode-rennes.fr/enfance-jeunesse/accueil-jeunesse",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Séjours",
+      "url": "https://antipode-rennes.fr/enfance-jeunesse/sejours-enfance-jeunesse",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Résidence",
+      "url": "https://antipode-rennes.fr/developpement-artistique/residences-developpement-artistique",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Accompagnement artistique",
+      "url": "https://antipode-rennes.fr/developpement-artistique/dispositifs-artistiques",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Playground",
+      "url": "https://antipode-rennes.fr/developpement-artistique/accompagnement-artistique/playground",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Horizons",
+      "url": "https://antipode-rennes.fr/developpement-artistique/accompagnement-artistique/horizons",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Antenne Bretagne des Inouïs du Printemps de Bourges",
+      "url": "https://antipode-rennes.fr/developpement-artistique/accompagnement-artistique/antenne-bretagne-des-inouis",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Secrets de fabrique, la collecte artistique et créative de l’Antipode.",
+      "url": "https://antipode-rennes.fr/developpement-artistique/secrets-de-fabrique-la-collecte-artistique-et-creative-de-l-antipode",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Fulguromatic, robotique artisanale pour musiciens augmentés",
+      "url": "https://antipode-rennes.fr/developpement-artistique/secrets-de-fabrique-la-collecte-artistique-et-creative-de-l-antipode/fulguromatic-robotique-artisanale-pour-musiciens-augmentes",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Gamut, une rencontre interactive de l'image et du son",
+      "url": "https://antipode-rennes.fr/developpement-artistique/secrets-de-fabrique-la-collecte-artistique-et-creative-de-l-antipode/gamut-une-rencontre-interactive-de-l-image-et-du-son",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "La master-class de Jacques",
+      "url": "https://antipode-rennes.fr/developpement-artistique/secrets-de-fabrique-la-collecte-artistique-et-creative-de-l-antipode/la-master-class-de-jacques",
+      "source": "Antipode – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Objets perdu ?",
+      "url": "https://www.liveclubrennes.com/objets-perdu",
+      "source": "Live Club – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "À propos",
+      "url": "https://www.liveclubrennes.com/about",
+      "source": "Live Club – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Photos clients",
+      "url": "https://www.liveclubrennes.com/membres",
+      "source": "Live Club – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "PAGE SHOTGUN",
+      "url": "https://www.liveclubrennes.com/shotgun",
+      "source": "Live Club – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Playlist",
+      "url": "https://www.lestrans.com/article/playlist-les-trans-en-saison/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "ven. 08 Jan. — 00H-06H Techno Cambrousse présente Disconnect",
+      "url": "https://www.lestrans.com/agenda-ubu/disconnect/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "ven. 15 Jan. — 00H-06H Osmoz présente Yenkov + Trance Armstrong + MARIN + Capsule",
+      "url": "https://www.lestrans.com/agenda-ubu/yenkov-trance-armstrong-marin-capsule/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "mer. 20 Jan. — 18H-20H Les Trans, l’Antipode et le Jardin Moderne présentent Apéro-concert avec La Prairie",
+      "url": "https://www.lestrans.com/agenda-ubu/apero-concert-avec-la-prairie/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "ven. 22 Jan. — 18H30-20H Les Trans présentent Présentation de la programmation",
+      "url": "https://www.lestrans.com/agenda-ubu/presentation-de-la-programmation-2/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Tous les concerts",
+      "url": "https://www.lestrans.com/saison-ubu/agenda_ubu/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Lire la suite...",
+      "url": "https://www.lestrans.com/article/nouveau-rendez-vous-les-apero-concerts-a-lubu/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Lire la suite...",
+      "url": "https://www.lestrans.com/article/podcast-repenser-les-musiques-du-monde-au-dela-des-etiquettes/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Lire la suite...",
+      "url": "https://www.lestrans.com/article/a-jazz-house-story-for-a-jazz-house-party/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Lire la suite...",
+      "url": "https://www.lestrans.com/article/playlist-after-travelling-3-playlists-special-los-angeles/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Lire la suite...",
+      "url": "https://www.lestrans.com/article/mais-que-font-les-trans-a-villejean/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "NEWSLETTER",
+      "url": "https://www.lestrans.com/inscription-newsletter/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Location aux associations",
+      "url": "https://www.lestrans.com/saison-ubu/location-aux-associations/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Fiche Technique Ubu",
+      "url": "https://www.lestrans.com/wp-content/uploads/2025/03/01-ft-tech-specs-ubu-2025.pdf",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Équipe permanente & contacts",
+      "url": "https://www.lestrans.com/equipe-permanente-contact/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Mentions légales",
+      "url": "https://www.lestrans.com/mentions-legales/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Offres de stages, CDD et CDI",
+      "url": "https://www.lestrans.com/offres-de-stage-c-d-d-c-d-i/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Ressources",
+      "url": "https://www.lestrans.com/dossiers-thematiques/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Pas de fachos sur le dancefloor ni ailleurs ! Tables rondes sur l’extrême-droite en Bretagne Habibitch Electro samedi 23 janvier 2027 Grande Salle • 17h00 TARIF prix libre",
+      "url": "https://bonjour-minuit.fr/evenement/23janv27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "SBRBS release party Atoem Sarakiniko DJ Cup of Tea Electro Pop Rock samedi 30 janvier 2027 Grande Salle • 20h30 TARIFS 5 € 12 € 18 € 25 €",
+      "url": "https://bonjour-minuit.fr/evenement/sbrbs-30janv27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Récif Supergloss GOTIS hybrid live Zebulon live POLSND Electro samedi 06 février 2027 Grande Salle • 21h30 TARIFS 5€ / 12€ / 18€ / 25€",
+      "url": "https://bonjour-minuit.fr/evenement/recif-06fev27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Novö Data Barre à Mine Electro Rock vendredi 12 février 2027 Club • 20h30 TARIFS 3€ / 5€ / 12€ / 14€",
+      "url": "https://bonjour-minuit.fr/evenement/novodata-12fev27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Gildaa Tout le monde s'appelle clara Chanson samedi 20 février 2027 Grande Salle • 20h30 TARIFS 5€ / 12€ / 18€ / 25€",
+      "url": "https://bonjour-minuit.fr/evenement/gildaa-20fev27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "NeS Suz Rap samedi 27 février 2027 Grande Salle • 20h30 TARIFS 5 € 14 € 22 € 30 €",
+      "url": "https://bonjour-minuit.fr/evenement/nes-27fev27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Vague Froide Gwendoline Model Collapse Teethpark Cold wave samedi 06 mars 2027 Grande Salle • 20h30 TARIFS 5 € 14 € 22 € 30 €",
+      "url": "https://bonjour-minuit.fr/evenement/vaguefroide-06mars27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "La Jungle DOPPLeR Noise Rock samedi 13 mars 2027 Grande Salle • 20h30 TARIFS 5 € 12 € 18 € 25 €",
+      "url": "https://bonjour-minuit.fr/evenement/lajungle-13mars27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Championne Cheval Jospin Folk Rock vendredi 19 mars 2027 Club • 20h30 TARIFS 3€ / 5€ / 12€ / 14€",
+      "url": "https://bonjour-minuit.fr/evenement/championne-19mars27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Suzy LeVoid (Miët) & Harry Hadler « Cœur Gruyère » Conte musical mercredi 24 mars 2027 Grande Salle • 10h00 TARIF Enfant -16 ans : 3 € / Adulte Mini ou Réduit : 5 € / Adulte Prévente ou Sur place : 10 €",
+      "url": "https://bonjour-minuit.fr/evenement/coeurgruyere-24mars27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Re-Bonjour ! Ko Shin Moon brunch-concert @ Totem Baie de Saint-Brieuc Folk Psyché dimanche 28 mars 2027 Totem Baie de Saint-Brieuc • 10h30 TARIFS 24 € 30 € 33 € : pas de billetterie sur place. Fermeture de la billetterie le 21.03.",
+      "url": "https://bonjour-minuit.fr/evenement/koshinmoon-28mars27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "MAQUINA. HaHa Laughing Noise Rock vendredi 28 mai 2027 Grande Salle • 20h30 TARIFS 5€ / 10€ / 14€ / 18€",
+      "url": "https://bonjour-minuit.fr/evenement/maquina-28mai27/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Studios de répétition",
+      "url": "https://bonjour-minuit.fr/accompagnement/studios/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Mécénat et privatisation",
+      "url": "https://bonjour-minuit.fr/mecenat-privatisation/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Action culturelle",
+      "url": "https://bonjour-minuit.fr/action-culturelle/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Accompagnement",
+      "url": "https://bonjour-minuit.fr/accompagnement/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Pratique",
+      "url": "https://bonjour-minuit.fr/pratique/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Major Tom",
+      "url": "https://bonjour-minuit.fr/major-tom/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "L'équipe",
+      "url": "https://bonjour-minuit.fr/pratique/presentation/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Comment venir",
+      "url": "https://bonjour-minuit.fr/pratique/comment-venir/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Partenaires",
+      "url": "https://bonjour-minuit.fr/partenaires",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Espace médias",
+      "url": "https://bonjour-minuit.fr/espace-medias/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Politique de confidentialité",
+      "url": "https://bonjour-minuit.fr/politique-de-confidentialite/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Mentions légales",
+      "url": "https://bonjour-minuit.fr/mentions-legales/",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Inscription newsletter",
+      "url": "https://bonjour-minuit.fr/inscription-newsletter",
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Band de Brestoazzz : Neev + Sleep Hurts + Breztones + (…) 15 01 27 Concert",
+      "url": "https://www.lacarene.fr/band-de-brestoazzz-neev-sleep-hurts-breztones-the-fennels-carla-de-la-vega.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Complet Thylacine + Cécile Lacharme 22 01 27 Concert",
+      "url": "https://www.lacarene.fr/thylacine-cecile-lacharme.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Initiation \" FL Studio\" 23 01 27 Studios Atelier",
+      "url": "https://www.lacarene.fr/initiation-fl-studio.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Radio Kon Tiki - scolaire 27 01 27 Jeune Public Jeune public",
+      "url": "https://www.lacarene.fr/radio-kon-tiki-scolaire.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Radio Kon Tiki 27 01 27 Jeune Public Jeune public",
+      "url": "https://www.lacarene.fr/radio-kon-tiki.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Pierre de Maere 28 01 27 Concert",
+      "url": "https://www.lacarene.fr/pierre-de-maere.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Gratuit Mener un projet d’Action culturelle 30 01 27 Rencontres Gratuits Studios Rencontre",
+      "url": "https://www.lacarene.fr/mener-un-projet-d-action-culturelle-2065.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Complet Production externe Pomme + Bells Larsen 30 01 27 Concert",
+      "url": "https://www.lacarene.fr/pomme-bells-larsen.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Gratuit Midi&demi #77 : Louise Thomas 03 02 27 Gratuits Concert",
+      "url": "https://www.lacarene.fr/midi-demi-77-louise-thomas.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Production externe Marguerite 04 02 27 Concert",
+      "url": "https://www.lacarene.fr/marguerite.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Stage de Technique vocale 06 02 27 Formations Studios Atelier",
+      "url": "https://www.lacarene.fr/stage-de-technique-vocale-2066.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Complet Ben PLG + Unisature 06 02 27 Concert",
+      "url": "https://www.lacarene.fr/ben-plg-unisature.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Camilla Sparksss + Melissa Weikart 13 02 27 Abonné·es Concert",
+      "url": "https://www.lacarene.fr/camilla-sparksss-melissa-weikart.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Astropolis l’Hiver - Bunker Palace #1 du 19 02 au 20 02 27 Concert",
+      "url": "https://www.lacarene.fr/astropolis-l-hiver-bunker-palace-1-2075.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Initiation MAO avec Antilogic 20 02 27 Formations Studios Atelier",
+      "url": "https://www.lacarene.fr/initiation-mao-avec-antilogic.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Gratuit Talk \"Développer son projet artistique\" avec Camille Doe 20 02 27 Gratuits Studios Rencontre",
+      "url": "https://www.lacarene.fr/talk-developper-son-projet-artistique-avec-camille-doe.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Initiation au Djing en mixitée choisie avec Coco Parker 20 02 27 Formations Studios Atelier",
+      "url": "https://www.lacarene.fr/initiation-au-djing-en-mixitee-choisie-avec-coco-parker.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Astropolis l’Hiver - Bunker Palace #2 du 20 02 au 21 02 27 Concert",
+      "url": "https://www.lacarene.fr/astropolis-l-hiver-bunker-palace-2.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Gratuit Midi & Demi #78 : Laka 03 03 27 Concert",
+      "url": "https://www.lacarene.fr/midi-demi-78-laka.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Dominique A 04 03 27 Concert",
+      "url": "https://www.lacarene.fr/dominique-a-2005.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Complet Sam Sauvage 12 03 27 Concert",
+      "url": "https://www.lacarene.fr/sam-sauvage.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Masterclass : la prod DAWLESS / Tekno/Techno 13 03 27 Formations Studios Atelier",
+      "url": "https://www.lacarene.fr/masterclass-la-prod-dawless-tekno-techno.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Jonathan Personne + Teenage Bed 13 03 27 Abonné·es Concert",
+      "url": "https://www.lacarene.fr/jonathan-personne-teenage-bed.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Perfectionnement à la prise de son pour du podcast du 15 03 au 19 03 27 Formations Formation",
+      "url": "https://www.lacarene.fr/perfectionnement-a-la-prise-de-son-pour-du-podcast.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Gratuit comprendre et agir contre les violences sexistes et (…) 17 03 27 Gratuits Formations Atelier",
+      "url": "https://www.lacarene.fr/comprendre-et-agir-contre-les-violences-sexistes-et-sexuelles-2086.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Rechercher",
+      "url": "https://www.lacarene.fr/spip.php?page=recherche",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Plan du site",
+      "url": "https://www.lacarene.fr/spip.php?page=plan",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "La Carène",
+      "url": "https://www.lacarene.fr/-la-carene-.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Action culturelle",
+      "url": "https://www.lacarene.fr/-action-culturelle-.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Soutien artistique",
+      "url": "https://www.lacarene.fr/-soutien-artistique-.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Les studios",
+      "url": "https://www.lacarene.fr/-les-studios-.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Centre info",
+      "url": "https://www.lacarene.fr/-centre-info-.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Infos / Contacts",
+      "url": "https://www.lacarene.fr/-infos-contacts-.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Musicien·nes",
+      "url": "https://www.lacarene.fr/musicien-nes.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Jeune Public",
+      "url": "https://www.lacarene.fr/jeune-public.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Enseignant·es",
+      "url": "https://www.lacarene.fr/enseignant-es.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Éducateur·rices et soignant·es",
+      "url": "https://www.lacarene.fr/educateur-rices-et-soignant-es.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Bons plans",
+      "url": "https://www.lacarene.fr/bons-plans.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Abonné·es",
+      "url": "https://www.lacarene.fr/abonne-es.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Mécénat - soutenir La Carène",
+      "url": "https://www.lacarene.fr/mecenat-soutenir-la-carene.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Newsletter",
+      "url": "https://www.lacarene.fr/newsletter.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Accessibilité",
+      "url": "https://www.lacarene.fr/accessibilite.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Égalité F/H",
+      "url": "https://www.lacarene.fr/egalite-f-h.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "VHSS",
+      "url": "https://www.lacarene.fr/vhss.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Éco-responsabilité",
+      "url": "https://www.lacarene.fr/eco-responsabilite.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Mentions légales",
+      "url": "https://www.lacarene.fr/mentions-legales.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Se connecter",
+      "url": "https://www.lacarene.fr/spip.php?page=login&url=-agenda-.html",
+      "source": "La Carène – Brest",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "ven. 29 janv. / 20h30 Concert Nouveau Forever Pavot",
+      "url": "https://www.hydrophone.fr/Forever-Pavot.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "mer. 10 févr. / 20h Concert REVNOIR + ICE SEALED EYES",
+      "url": "https://www.hydrophone.fr/REVNOIR-ICE-SEALED-EYES.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Lettre d’information aux adhérents des Studios",
+      "url": "https://www.hydrophone.fr/Lettre-d-information-aux-adherents-des-Studios.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Et si c’était vous ?",
+      "url": "https://www.hydrophone.fr/Et-si-c-etait-vous.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Accessibilité",
+      "url": "https://www.hydrophone.fr/-Accessibilite-.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "À propos",
+      "url": "https://www.hydrophone.fr/-A-propos-.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Espace pro",
+      "url": "https://www.hydrophone.fr/-espace-pro-.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Magazine",
+      "url": "https://www.hydrophone.fr/-Magazine-.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Studios",
+      "url": "https://www.hydrophone.fr/-Studios-.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Les Indisciplinées",
+      "url": "https://www.hydrophone.fr/-Les-Indisciplinees-.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Missions",
+      "url": "https://www.hydrophone.fr/-Missions-.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Accès",
+      "url": "https://www.hydrophone.fr/-Pratique-.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Mentions légales",
+      "url": "https://www.hydrophone.fr/Mentions-legales.html",
+      "source": "Hydrophone – Lorient",
+      "published": null,
+      "evidence": "venue"
+    }
+  ],
+  "watch_sources": [
+    {
+      "source": "Antipode – Rennes",
+      "site": "https://antipode-rennes.fr/",
+      "status": "ok",
+      "matches": 60
+    },
+    {
+      "source": "Live Club – Rennes",
+      "site": "https://www.liveclubrennes.com/programmation",
+      "status": "ok",
+      "matches": 4
+    },
+    {
+      "source": "Les Trans / Ubu – Rennes",
+      "site": "https://www.lestrans.com/saison-ubu/",
+      "status": "ok",
+      "matches": 18
+    },
+    {
+      "source": "Bonjour Minuit – Saint-Brieuc",
+      "site": "https://bonjour-minuit.fr/agenda/",
+      "status": "ok",
+      "matches": 25
+    },
+    {
+      "source": "La Carène – Brest",
+      "site": "https://www.lacarene.fr/-agenda-.html",
+      "status": "ok",
+      "matches": 47
+    },
+    {
+      "source": "Hydrophone – Lorient",
+      "site": "https://www.hydrophone.fr/",
+      "status": "ok",
+      "matches": 13
     }
   ],
   "warning": "Pistes éditoriales non vérifiées : pas de preuve de statut actif, d’identité ou de décision éditoriale."
