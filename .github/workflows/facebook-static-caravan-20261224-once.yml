@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish_once:
-    if: github.ref == 'refs/heads/main' && github.repository == 'hugdeg/post-punk-daily' && github.run_attempt == 1 && github.event.before == '44d2307d6557f27c926685e90c2b1197e63e06fe' && github.event.head_commit.message == 'Publish authorized Static Caravan Facebook one-off 2026-12-24'
+    if: github.ref == 'refs/heads/main' && github.repository == 'hugdeg/post-punk-daily' && github.run_attempt == 1 && github.event.before == 'fe805daac357e77cd523afe6ab7e16dbc8cbb2e9' && github.event.head_commit.message == 'Publish authorized Static Caravan Facebook after read-only precheck 2026-12-24'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:

@@ -7,8 +7,9 @@ import time
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 from catalog import BASE, catalog
-from publish import OPENER, request, graph, meta_id, required, publish_facebook, Outcome, eligible
+from publish import OPENER, request, graph, meta_id, required, publish_facebook, Outcome, eligible, GRAPH
 from urllib.request import Request
+from urllib.error import HTTPError
 
 ARTIST = "static-caravan-leeds"
 DAY = "2026-12-24"
@@ -39,37 +40,70 @@ def confirmed(row, code):
             link=None
     return result("published", code, str(row["id"]), link)
 
-def run(a, token, query=graph, send=publish_facebook, sleeper=time.sleep):
-    # This GET proves a page-scoped token, not just a readable page.
+def read_graph(path,token):
+    """GET only; log numeric provider codes, never error text, token, or payload."""
+    version=required("PPD_META_VERSION")
+    if not re.fullmatch(r"v\d{1,2}\.\d",version):
+        raise ValueError("Invalid Graph version")
+    req=Request(GRAPH+version+"/"+path,headers={"Authorization":"Bearer "+token,
+        "Accept":"application/json","User-Agent":"Post-Punk-Daily/1"})
+    try:
+        with OPENER.open(req,timeout=25) as response:
+            value=json.loads(response.read(2_000_001))
+        if not isinstance(value,dict) or "error" in value: raise ValueError("Invalid Graph response")
+        return value
+    except HTTPError as e:
+        try:
+            err=json.loads(e.read(100_000)).get("error",{})
+        except Exception:
+            err={}
+        code=err.get("code") if isinstance(err.get("code"),int) else None
+        sub=err.get("error_subcode") if isinstance(err.get("error_subcode"),int) else None
+        print("Read-only Graph status="+str(e.code)+" code="+str(code)+" subcode="+str(sub))
+        raise ValueError("Graph GET rejected") from None
+
+def run(a, token, query=read_graph, send=publish_facebook, sleeper=time.sleep):
     try:
         if str(query("me?fields=id",token).get("id","")) != PAGE:
             return result("blocked","page_token_mismatch")
-        feed_path=PAGE+"/feed?fields=id,message,permalink_url&limit=100"
-        feed=query(feed_path,token)
-        matches=matching_posts(feed,a)
-        if len(matches)==1:
-            return confirmed(matches[0],"verified_existing")
-        if len(matches)>1:
-            return result("uncertain","multiple_existing_posts")
-        if any(a["name"].casefold() in (row.get("message") or "").casefold() for row in feed["data"]):
-            return result("uncertain","possible_existing_post")
     except Exception:
-        return result("blocked","read_only_precheck_failed")
+        return result("blocked","page_identity_get_failed")
+    # Prefer authored Page posts, falling back to the Page feed only before mutation.
+    for feed_path in (PAGE+"/posts?fields=id,message,permalink_url&limit=25",
+                      PAGE+"/feed?fields=id,message,permalink_url&limit=25",
+                      "me/posts?fields=id,message,permalink_url&limit=25"):
+        try:
+            feed=query(feed_path,token)
+            matches=matching_posts(feed,a)
+            possible=any(a["name"].casefold() in (row.get("message") or "").casefold() for row in feed["data"])
+        except Exception:
+            continue
+        break
+    else:
+        return result("blocked","all_page_posts_reads_failed")
+    if len(matches)==1:
+        return confirmed(matches[0],"verified_existing")
+    if len(matches)>1:
+        return result("uncertain","multiple_existing_posts")
+    if possible:
+        return result("uncertain","possible_existing_post")
     remote=None
     try:
         # The only mutating operation; never retry a POST.
         remote=send(a)
     except Outcome as e:
-        return result("blocked" if e.state=="blocked" else "uncertain", "provider_"+e.state)
+        if e.state=="blocked":
+            return result("blocked","provider_blocked")
     except Exception:
-        return result("uncertain","send_not_confirmed")
+        pass
     # Only GETs are retried to allow Graph eventual consistency.
     for n in range(5):
         if n: sleeper(5)
         try:
-            direct=query(remote+"?fields=id,message,permalink_url",token)
-            if str(direct.get("id",""))==remote and a["url"] in (direct.get("message") or ""):
-                return confirmed(direct,"confirmed_fb_read")
+            if remote:
+                direct=query(remote+"?fields=id,message,permalink_url",token)
+                if str(direct.get("id",""))==remote and a["url"] in (direct.get("message") or ""):
+                    return confirmed(direct,"confirmed_fb_read")
         except Exception:
             pass
         try:
