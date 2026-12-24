@@ -1,0 +1,49 @@
+name: Facebook read-only connection check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/facebook-preflight.yml'
+permissions:
+  contents: read
+concurrency:
+  group: facebook-readonly-preflight
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'hugdeg/post-punk-daily'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test preflight without credentials
+        run: python -m unittest discover -s tests -p test_social_preflight.py -v
+      - name: Verify configured Facebook Page (GET only)
+        env:
+          PPD_SOCIAL_NETWORKS: facebook
+          PPD_META_VERSION: ${{ vars.PPD_META_VERSION }}
+          PPD_FB_PAGE_ID: ${{ vars.PPD_FB_PAGE_ID }}
+          PPD_FB_TOKEN: ${{ secrets.PPD_FB_TOKEN }}
+        run: |
+          python scripts/social/preflight.py --probe
+          PYTHONPATH=scripts/social python - <<'PY'
+          from publish import graph, meta_id, required
+          try:
+              account = meta_id("PPD_FB_PAGE_ID")
+              token = required("PPD_FB_TOKEN")
+              # /me identifies the current principal, not just a readable page.
+              result = graph("me?fields=id", token)
+              ok = str(result.get("id", "")) == account
+          except Exception:
+              ok = False
+          print("Facebook Page token identity: " + ("verified" if ok else "unverified"))
+          print("No publication attempted. Publishing permission not tested by mutation.")
+          raise SystemExit(0 if ok else 1)
+          PY
