@@ -1,6 +1,6 @@
 # Registre des droits photographiques — Post-Punk Daily
 
-Mise à jour : 21/12/2026. **Le crédit n'est pas une licence.** La décision de l'éditeur de conserver temporairement les photos existantes ne remplace pas l'autorisation des ayants droit. Le fichier photo-rights.json conserve les URLs et les états de suivi.
+Mise à jour : 24/12/2026. **Le crédit n'est pas une licence.** La décision de l'éditeur de conserver temporairement les photos existantes ne remplace pas l'autorisation des ayants droit. Le fichier photo-rights.json conserve les URLs et les états de suivi.
 
 | Artiste | Crédit/source indiqué | État |
 |---|---|---|
@@ -27,6 +27,8 @@ PLUM : le dossier officiel autorise gratuitement les photos pour la presse consa
 POSITION NUIT : dossier de presse officiel et crédit Kourosh Erfanian. La présence dans un EPK est un indice du contexte promotionnel, pas une preuve de l'étendue des droits. Pour les autres, vérifier directement artiste, label, attaché de presse ou photographe. Pour les crédits inconnus, demander aussi le nom exact du photographe/graphiste.
 
 | lacross-club-tenby | [© Isaac Walker · Click Roll Boom](https://www.clickrollboom.co.uk/news/lacross-clubs-surf-punk-single-theres-money-where-they-come-from-is-released-prior-to-imminent-vote-lacross-ep-and-uk-tour) | À confirmer — politique du 21/12/2026 |
+
+The City Gates : [photo autorisée – Dino Chauvette](https://f4.bcbits.com/img/0049205580_10.jpg). Réponse positive du groupe rapportée par l’éditeur le 24/12/2026 pour ce visuel exact. L’ancienne photographie Suzy Guevin n’est plus utilisée sur la fiche ; son autorisation n’est pas présumée. Lien distant, crédit Dino Chauvette. Portée exacte des réutilisations sociales et adaptations à confirmer séparément.
 
 ## Règles des publications futures
 
