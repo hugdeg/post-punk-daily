@@ -1,0 +1,243 @@
+"""PPD playlist reconciliation — public catalogue metadata only, never audio."""
+import argparse
+import csv
+import json
+import os
+import re
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse, urlencode
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+DEEZER = "https://api.deezer.com"
+YT = "https://www.googleapis.com/youtube/v3"
+MASTER = "16120901463"
+START = "2026-12-24"  # Earlier editorial entries are audited, not automatically inserted.
+
+
+class APIError(Exception):
+    pass
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def api(url, params=None, *, body=None, bearer=None, form=False):
+    """Fixed official API endpoints; never log auth or provider responses."""
+    if urlparse(url).hostname not in ("api.deezer.com", "www.googleapis.com", "oauth2.googleapis.com"):
+        raise APIError("unexpected API host")
+    headers = {"Accept": "application/json", "User-Agent": "PPD-playlist-reconciler/1"}
+    if bearer:
+        headers["Authorization"] = "Bearer " + bearer
+    if body is not None:
+        headers["Content-Type"] = "application/x-www-form-urlencoded" if form else "application/json"
+        body = (urlencode(body) if form else json.dumps(body)).encode()
+    if params:
+        url += "?" + urlencode(params)
+    try:
+        with build_opener(NoRedirect()).open(Request(url, data=body, headers=headers), timeout=15) as response:
+            raw = response.read(4_000_001)
+            if len(raw) > 4_000_000:
+                raise APIError("response too large")
+            data = json.loads(raw)
+        if isinstance(data, dict) and "error" in data:
+            raise APIError("provider rejected request")
+        return data
+    except Exception:
+        raise APIError("provider unavailable or authorization rejected") from None
+
+
+def norm(s):
+    return "".join(c for c in unicodedata.normalize("NFKD", str(s)).casefold() if c.isalnum())
+
+
+def catalogue(path):
+    match = re.search(r"const bands=(\[.*?\]);", Path(path).read_text(), re.S)
+    if not match:
+        raise ValueError("published catalogue not found")
+    return json.loads(match[1])
+
+
+def track_title(b):
+    # For exact track URLs only; album links are not songs.
+    p = urlparse(b.get("bandcamp") or "")
+    m = re.fullmatch(r"/track/([a-z0-9-]+)", p.path)
+    if p.scheme != "https" or not p.hostname or not p.hostname.endswith(".bandcamp.com") or not m:
+        return None
+    slug = m[1]
+    # Prefer editorial typography over the URL slug, where they agree.
+    for title in re.findall(r'«\s*([^»]+?)\s*»|“([^”]+)”', b.get("desc", "")):
+        for t in title:
+            if t and norm(t) == norm(slug):
+                return t
+    return slug.replace("-", " ")
+
+
+def exact_deezer(b, title, rows):
+    artist_url = (b.get("socials") or {}).get("deezer", "")
+    m = re.fullmatch(r"https://(?:www\.)?deezer\.com/(?:[a-z]{2}/)?artist/(\d+)/?", artist_url)
+    matches = {}
+    for r in rows:
+        a = r.get("artist") or {}
+        if norm(a.get("name", "")) != norm(b["name"]) or norm(r.get("title", "")) != norm(title):
+            continue
+        if m and str(a.get("id")) != m[1]:
+            continue
+        if str(r.get("id", "")).isdigit():
+            matches[str(r["id"])] = r
+    return list(matches)
+
+
+def deezer_list(token):
+    rows = []
+    for index in range(0, 10000, 100):
+        p = {"index": index, "limit": 100}
+        if token:
+            p["access_token"] = token
+        d = api(f"{DEEZER}/playlist/{MASTER}/tracks", p)
+        batch = d["data"]
+        rows += batch
+        if not d.get("next"):
+            return rows
+        if not batch:
+            break
+    raise APIError("incomplete playlist")
+
+
+def deezer_state(b, title, rows, token, apply):
+    if not title:
+        return "titre_non_identifie"
+    if rows is None:
+        return "lecture_impossible"
+    if exact_deezer(b, title, rows):
+        return "present_verifie"
+    try:
+        results = api(DEEZER + "/search/track", {"q": f'artist:"{b["name"]}" track:"{title}"', "limit": 50})
+        ids = exact_deezer(b, title, results["data"])
+        if not ids:
+            return "aucune_correspondance_exacte"
+        if len(ids) != 1 or results.get("next"):
+            return "correspondance_ambigue"
+        # Historic entries are not backfilled automatically. A new match also needs
+        # exact title typography from editorial evidence (not only a URL slug).
+        editorial = norm(title) in [norm(t) for pair in re.findall(r'«\s*([^»]+?)\s*»|“([^”]+)”', b.get("desc", "")) for t in pair if t]
+        if not (token and apply and b["date"] >= START and editorial):
+            return "a_ajouter" if token else "autorisation_requise"
+        api(f"{DEEZER}/playlist/{MASTER}/tracks", body={"songs": ids[0], "access_token": token}, form=True)
+        updated = deezer_list(token)
+        rows[:] = updated
+        return "ajoute_verifie" if ids[0] in {str(x.get("id")) for x in updated} else "ajout_non_confirme"
+    except (APIError, KeyError, TypeError):
+        return "operation_non_confirmee"
+
+
+def youtube_access():
+    vals = [os.getenv(k) for k in ("PPD_YOUTUBE_CLIENT_ID", "PPD_YOUTUBE_CLIENT_SECRET", "PPD_YOUTUBE_REFRESH_TOKEN")]
+    if not all(vals):
+        return None
+    return api("https://oauth2.googleapis.com/token", body=dict(zip(("client_id", "client_secret", "refresh_token"), vals)) | {"grant_type": "refresh_token"}, form=True)["access_token"]
+
+
+def youtube_list(playlist, bearer):
+    ids, page = set(), None
+    for _ in range(200):
+        p = {"playlistId": playlist, "part": "contentDetails", "maxResults": 50}
+        if page:
+            p["pageToken"] = page
+        d = api(YT + "/playlistItems", p, bearer=bearer)
+        ids.update(x["contentDetails"]["videoId"] for x in d["items"])
+        page = d.get("nextPageToken")
+        if not page:
+            return ids
+    raise APIError("incomplete YouTube playlist")
+
+
+def youtube_state(b, ids, playlist, bearer, apply):
+    video = b.get("youtubeId")
+    if not video or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video):
+        return "video_officielle_non_identifiee"
+    if not playlist or not bearer:
+        return "configuration_requise"
+    if ids is None:
+        return "lecture_impossible"
+    if video in ids:
+        return "present_verifie"
+    if not apply or b["date"] < START:
+        return "a_ajouter"
+    try:
+        # Only the published, approved exact video, never search-result guesses.
+        d = api(YT + "/videos", {"id": video, "part": "status"}, bearer=bearer)
+        if not any(x.get("status", {}).get("privacyStatus") in ("public", "unlisted") for x in d["items"]):
+            return "video_indisponible"
+        api(YT + "/playlistItems?part=snippet", body={"snippet": {"playlistId": playlist, "resourceId": {"kind": "youtube#video", "videoId": video}}}, bearer=bearer)
+        updated = youtube_list(playlist, bearer)
+        ids.update(updated)
+        return "ajoute_verifie" if video in updated else "ajout_non_confirme"
+    except (APIError, KeyError, TypeError):
+        return "operation_non_confirmee"
+
+
+def run(bands, apply):
+    deezer_token = os.getenv("PPD_DEEZER_ACCESS_TOKEN")
+    playlist = os.getenv("PPD_YOUTUBE_PLAYLIST_ID")
+    if playlist and not re.fullmatch(r"[A-Za-z0-9_-]{10,100}", playlist):
+        playlist = None
+    try:
+        deezer_rows = deezer_list(deezer_token)
+    except (APIError, KeyError, TypeError):
+        deezer_rows = None
+    try:
+        bearer = youtube_access() if playlist else None
+        yt_ids = youtube_list(playlist, bearer) if bearer else None
+    except (APIError, KeyError, TypeError):
+        bearer, yt_ids = None, None
+    rows = []
+    for b in sorted(bands, key=lambda x: x["date"]):
+        title = track_title(b)
+        dz = deezer_state(b, title, deezer_rows, deezer_token, apply)
+        yt = youtube_state(b, yt_ids, playlist, bearer, apply)
+        rows.append({"id": b["id"], "date": b["date"], "artist": b["name"], "track": title,
+                     "deezer": dz, "youtube": yt,
+                     "soundiiz": "destination_presente_mecanisme_non_verifie" if dz in ("present_verifie", "ajoute_verifie") and yt in ("present_verifie", "ajoute_verifie") else "sync_non_verifiee"})
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--catalogue", default="index.html")
+    parser.add_argument("--output", default="monitoring/playlists")
+    parser.add_argument("--apply", action="store_true")
+    args = parser.parse_args()
+    rows = run(catalogue(args.catalogue), args.apply)
+    out = Path(args.output)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "report.json").write_text(json.dumps({"checked": datetime.now(timezone.utc).isoformat(), "rows": rows}, ensure_ascii=False, indent=2))
+    # A transportable metadata list, never a command to overwrite a playlist.
+    with (out / "soundiiz-tracklist.csv").open("w", newline="", encoding="utf-8-sig") as f:
+        writer = csv.writer(f)
+        writer.writerow(["title", "artist"])
+        for r in rows:
+            if r["track"]:
+                # Avoid spreadsheet formula injection.
+                writer.writerow(["'" + s if s.startswith(("=", "+", "-", "@", "\t", "\r")) else s for s in (r["track"], r["artist"])])
+    summary = "## Playlists PPD – contrôle indépendant\n\n| Découverte | Deezer | YouTube | Soundiiz |\n|---|---|---|---|\n"
+    for r in reversed(rows):
+        safe = r["artist"].replace("|", "/").replace("\n", " ")
+        summary += f'| {safe} | {r["deezer"]} | {r["youtube"]} | {r["soundiiz"]} |\n'
+    summary += "\nSoundiiz : aucune API gratuite ; contrôler la configuration de la synchronisation dans Soundiiz. Une présence sur les deux plateformes ne prouve pas le mécanisme de synchronisation.\n"
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write(summary)
+    print(summary)
+    newest = max((r["date"] for r in rows), default="")
+    if any(r["date"] == newest and (r["deezer"] not in ("present_verifie", "ajoute_verifie") or r["youtube"] not in ("present_verifie", "ajoute_verifie")) for r in rows):
+        print("::warning::Dernière découverte : une ou plusieurs destinations non confirmées. Consulter le rapport.")
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

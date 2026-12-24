@@ -1,0 +1,38 @@
+name: PPD - Playlists sans IA
+on:
+  workflow_run:
+    workflows: ["Publish Post-Punk Daily"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ppd-playlist-reconciliation
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_sync_playlists.py -v
+      - name: Reconcile published metadata and verify playlist membership
+        env:
+          PPD_DEEZER_ACCESS_TOKEN: ${{ secrets.PPD_DEEZER_ACCESS_TOKEN }}
+          PPD_YOUTUBE_CLIENT_ID: ${{ secrets.PPD_YOUTUBE_CLIENT_ID }}
+          PPD_YOUTUBE_CLIENT_SECRET: ${{ secrets.PPD_YOUTUBE_CLIENT_SECRET }}
+          PPD_YOUTUBE_REFRESH_TOKEN: ${{ secrets.PPD_YOUTUBE_REFRESH_TOKEN }}
+          PPD_YOUTUBE_PLAYLIST_ID: ${{ vars.PPD_YOUTUBE_PLAYLIST_ID }}
+        run: python3 scripts/sync_playlists.py --apply
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ppd-playlists
+          path: monitoring/playlists/
+          retention-days: 7
+          if-no-files-found: warn

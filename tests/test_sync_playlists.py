@@ -1,0 +1,48 @@
+import os
+import sys
+import unittest
+from unittest.mock import patch
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
+import sync_playlists as s
+
+B = {"name":"Static Caravan", "id":"static-caravan-leeds", "date":"2026-12-24",
+     "bandcamp":"https://staticcaravan.bandcamp.com/track/british-rail-class-170-turbostar",
+     "desc":"À découvrir avec « British Rail Class 170 Turbostar »."}
+TRACK = {"id":123,"title":"British Rail Class 170 Turbostar","artist":{"name":"Static Caravan","id":45}}
+
+class Playlists(unittest.TestCase):
+    def test_title(self):
+        self.assertEqual(s.track_title(B), TRACK["title"])
+        self.assertIsNone(s.track_title({**B,"bandcamp":"https://test.bandcamp.com/album/album"}))
+    def test_duplicates(self):
+        with patch.object(s,"api") as api:
+            self.assertEqual(s.deezer_state(B,TRACK["title"],[TRACK],"token",True),"present_verifie")
+            api.assert_not_called()
+    def test_unmatched_and_blocked(self):
+        with patch.object(s,"api",return_value={"data":[]}):
+            self.assertEqual(s.deezer_state(B,TRACK["title"],[],None,True),"aucune_correspondance_exacte")
+        self.assertEqual(s.deezer_state(B,TRACK["title"],None,None,True),"lecture_impossible")
+    def test_exact_artist(self):
+        other = {**TRACK, "artist":{"name":"Static Caravan Records","id":54}}
+        self.assertEqual(s.exact_deezer(B,TRACK["title"],[other]),[])
+    def test_no_authorization(self):
+        with patch.object(s,"api",return_value={"data":[TRACK]}) as api:
+            self.assertEqual(s.deezer_state(B,TRACK["title"],[],None,True),"autorisation_requise")
+            self.assertEqual(api.call_count,1)
+    def test_verify_write(self):
+        with patch.object(s,"api",side_effect=[{"data":[TRACK]},True]), patch.object(s,"deezer_list",return_value=[TRACK]):
+            self.assertEqual(s.deezer_state(B,TRACK["title"],[],"token",True),"ajoute_verifie")
+    def test_no_unverified_video(self):
+        self.assertEqual(s.youtube_state(B,set(),"PLtest","token",True),"video_officielle_non_identifiee")
+    def test_youtube_duplicate(self):
+        b = {**B,"youtubeId":"abcdefghijk"}
+        with patch.object(s,"api") as api:
+            self.assertEqual(s.youtube_state(b,{"abcdefghijk"},"PLtest","token",True),"present_verifie")
+            api.assert_not_called()
+    def test_youtube_verifies_write(self):
+        b = {**B,"youtubeId":"abcdefghijk"}
+        with patch.object(s,"api",side_effect=[{"items":[{"status":{"privacyStatus":"public"}}]},{}]), patch.object(s,"youtube_list",return_value={"abcdefghijk"}):
+            self.assertEqual(s.youtube_state(b,set(),"PLtest","token",True),"ajoute_verifie")
+
+if __name__ == "__main__":
+    unittest.main()
