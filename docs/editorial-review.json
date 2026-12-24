@@ -665,35 +665,6 @@
         }
       ],
       "note": "Photo de presse du groupe publiée en 2021 sur The Big Takeover, crédit Suzy Guevin vérifié ; lien distant uniquement. Lecteur Bandcamp identifié dans Side-Line ; YouTube disponible en repli. Aucun choix de suivi albums ou concerts."
-    },
-    "margin-walkers-glasgow": {
-      "checkedOn": "2026-12-24",
-      "reviewed": {
-        "name": "Margin Walkers",
-        "date": "2026-12-24",
-        "city": "Glasgow (Écosse)",
-        "country": "Royaume-Uni",
-        "genres": [
-          "Post-punk",
-          "Hardcore",
-          "Rock progressif"
-        ],
-        "desc": "*Margin Walkers* 🇬🇧 — À Glasgow, d’anciens musiciens de la scène punk locale forment en 2021 un groupe à la croisée du post-punk, du hardcore et du rock progressif. Leur premier album éponyme, sorti le 21 décembre 2026, rassemble huit titres, dont « Dogmatic Blues ».",
-        "whatsappMessage": "*Margin Walkers* 🇬🇧 — À Glasgow, d’anciens musiciens de la scène punk locale forment en 2021 un groupe à la croisée du post-punk, du hardcore et du rock progressif. Leur premier album éponyme, sorti le 21 décembre 2026, rassemble huit titres, dont « Dogmatic Blues ».\n\nhttps://marginwalkers1.bandcamp.com/album/margin-walkers",
-        "source": "https://marginwalkers1.bandcamp.com/album/margin-walkers",
-        "bandcamp": "https://marginwalkers1.bandcamp.com/album/margin-walkers",
-        "youtubeId": null,
-        "albumUrl": "https://marginwalkers1.bandcamp.com/album/margin-walkers",
-        "infoUrl": "https://marginwalkers1.bandcamp.com/album/margin-walkers"
-      },
-      "sources": [
-        {
-          "type": "primary",
-          "url": "https://marginwalkers1.bandcamp.com/album/margin-walkers",
-          "supports": "Biographie du groupe (Glasgow, formation en 2021 par des musiciens de la scène punk), orientation post-punk, hardcore et prog ; premier album, huit titres, date de sortie et crédit photo."
-        }
-      ],
-      "note": "Vérifié directement sur la page officielle du premier album. Source primaire uniquement ; label et autres informations non corroborées non repris."
     }
   }
 }
