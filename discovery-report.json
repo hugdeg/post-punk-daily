@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T23:33:01.834435+00:00",
+  "generated_at": "2026-12-24T11:29:06.145547+00:00",
   "window_days": 14,
   "sources": [
     {
@@ -18,7 +18,7 @@
       "status": "ok",
       "entries": 32,
       "undated": 0,
-      "matches": 5
+      "matches": 4
     },
     {
       "source": "Backseat Mafia",
@@ -27,7 +27,7 @@
       "status": "ok",
       "entries": 10,
       "undated": 0,
-      "matches": 1
+      "matches": 2
     },
     {
       "source": "So Young",
@@ -66,7 +66,7 @@
       "status": "ok",
       "entries": 10,
       "undated": 0,
-      "matches": 1
+      "matches": 0
     },
     {
       "source": "DIY",
@@ -99,6 +99,19 @@
   ],
   "candidates": [
     {
+      "title": "Track: JeSaisPourquoiTuCours- ‘Soldes! Sur la violence! Gratuite!’ – Five words, one brutal truth.",
+      "url": "https://www.backseatmafia.com/track-jesaispourquoitucours-soldes-sur-la-violence-gratuite-five-words-one-brutal-truth/",
+      "source": "Backseat Mafia",
+      "published": "2026-12-24T10:12:00+00:00",
+      "genres_signals": [
+        "post-punk",
+        "cold/dark wave",
+        "punk"
+      ],
+      "score": 7,
+      "published_catalogue_hint": []
+    },
+    {
       "title": "Margin Walkers: Margin Walkers – Album Review",
       "url": "https://louderthanwar.com/margin-walkers-margin-walkers-album-review/",
       "source": "Louder Than War",
@@ -127,17 +140,6 @@
       "url": "https://thequietus.com/quietus-reviews/folk-music-reviews/new-experimental-folk-music-review-tanz-mein-herz-tresque-milkweed/",
       "source": "The Quietus",
       "published": "2026-12-22T07:00:00+00:00",
-      "genres_signals": [
-        "new wave"
-      ],
-      "score": 3,
-      "published_catalogue_hint": []
-    },
-    {
-      "title": "Watch: ‘Primal Grill’ by Dual Analog",
-      "url": "https://auralaggravation.com/2026/12/18/watch-primal-grill-by-dual-analogue/",
-      "source": "Aural Aggravation",
-      "published": "2026-12-18T22:01:27+00:00",
       "genres_signals": [
         "new wave"
       ],
@@ -192,6 +194,14 @@
     }
   ],
   "watch": [
+    {
+      "kind": "album",
+      "title": "Tom Arthurs / Isambard Khroustaliov / Britt Hatzius – Verbania",
+      "url": "https://auralaggravation.com/2026/12/24/tom-arthurs-isambard-khroustaliov-britt-hatzius-verbania/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-24T00:15:24+00:00",
+      "evidence": "press"
+    },
     {
       "kind": "album",
       "title": "Watch: ‘Blood & Clay’ (Feat Nate Lowery of Backslide) by Ritual Killer",
@@ -358,14 +368,6 @@
       "url": "https://auralaggravation.com/2026/12/18/test-dept-brith-gof-gododdin-2026-remaster/",
       "source": "Aural Aggravation",
       "published": "2026-12-18T23:42:19+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Watch: ‘Primal Grill’ by Dual Analog",
-      "url": "https://auralaggravation.com/2026/12/18/watch-primal-grill-by-dual-analogue/",
-      "source": "Aural Aggravation",
-      "published": "2026-12-18T22:01:27+00:00",
       "evidence": "press"
     },
     {
@@ -1827,9 +1829,9 @@
     {
       "source": "MusicBrainz · catalogue public",
       "site": "https://musicbrainz.org/",
-      "status": "partial",
-      "checked": 2,
-      "planned": 15,
+      "status": "unavailable",
+      "checked": 0,
+      "planned": 16,
       "matches": 0
     }
   ],
