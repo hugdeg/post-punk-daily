@@ -33,7 +33,7 @@ class Playlists(unittest.TestCase):
         with patch.object(s,"api",side_effect=[{"data":[TRACK]},True]), patch.object(s,"deezer_list",return_value=[TRACK]):
             self.assertEqual(s.deezer_state(B,TRACK["title"],[],"token",True),"ajoute_verifie")
     def test_no_unverified_video(self):
-        self.assertEqual(s.youtube_state(B,set(),"PLtest","token",True),"video_officielle_non_identifiee")
+        self.assertEqual(s.youtube_state({**B,"id":"unknown"},set(),"PLtest","token",True),"video_officielle_non_identifiee")
     def test_youtube_duplicate(self):
         b = {**B,"youtubeId":"abcdefghijk"}
         with patch.object(s,"api") as api:
@@ -46,3 +46,10 @@ class Playlists(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class LocalWorker(unittest.TestCase):
+    def test_exact_result(self):
+        from soundiiz_mac import exact_option
+        self.assertTrue(exact_option("Select : British Rail Class 170 Turbostar, Static Caravan", "Static Caravan", "British Rail Class 170 Turbostar"))
+        self.assertFalse(exact_option("Select : British Rail Class 170 Turbostar (live), Static Caravan", "Static Caravan", "British Rail Class 170 Turbostar"))
+        self.assertFalse(exact_option("Select : British Rail Class 170 Turbostar, Other Artist", "Static Caravan", "British Rail Class 170 Turbostar"))

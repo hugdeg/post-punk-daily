@@ -13,6 +13,9 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 DEEZER = "https://api.deezer.com"
 YT = "https://www.googleapis.com/youtube/v3"
 MASTER = "16120901463"
+YOUTUBE_PLAYLIST = "PLIH7fFAL27l8"
+# Verified exact studio track through Soundiiz on 2026-12-24.
+VERIFIED_VIDEOS = {"static-caravan-leeds": "uZOQCi-Oduc"}
 START = "2026-12-24"  # Earlier editorial entries are audited, not automatically inserted.
 
 
@@ -156,7 +159,7 @@ def youtube_list(playlist, bearer):
 
 
 def youtube_state(b, ids, playlist, bearer, apply):
-    video = b.get("youtubeId")
+    video = b.get("youtubeId") or VERIFIED_VIDEOS.get(b.get("id"))
     if not video or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video):
         return "video_officielle_non_identifiee"
     if not playlist or not bearer:
@@ -182,7 +185,7 @@ def youtube_state(b, ids, playlist, bearer, apply):
 
 def run(bands, apply):
     deezer_token = os.getenv("PPD_DEEZER_ACCESS_TOKEN")
-    playlist = os.getenv("PPD_YOUTUBE_PLAYLIST_ID")
+    playlist = os.getenv("PPD_YOUTUBE_PLAYLIST_ID") or YOUTUBE_PLAYLIST
     if playlist and not re.fullmatch(r"[A-Za-z0-9_-]{10,100}", playlist):
         playlist = None
     try:

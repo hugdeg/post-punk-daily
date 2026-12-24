@@ -26,9 +26,40 @@ Aucune piste audio n'est téléchargée ni diffusée.
   aucune facturation. Si Soundiiz est activé, privilégier la synchronisation native
   pour éviter des processus concurrents ; ne pas configurer l'ajout direct en parallèle.
   Seul l'identifiant vidéo publié est utilisable, jamais un résultat approximatif.
-  Sans ID vidéo, laisser en attente. L'identifiant de la playlist YouTube reste à
-  confirmer. Le rapport ne prétend jamais confirmer une exécution Soundiiz.
+  Sans ID vidéo, laisser en attente. L'identifiant de la playlist YouTube a été confirmé : PLIH7fFAL27l8. Le rapport ne prétend jamais confirmer une exécution Soundiiz.
 
 Les lecteurs existants, les textes et les choix de suivi ne sont pas modifiés.
 Le workflow peut être lancé manuellement depuis Actions ; ne pas lancer sur une branche
 tierce. Les secrets ne sont ni stockés dans le dépôt ni écrits dans le rapport.
+
+## Vérification du 24 décembre 2026
+
+Soundiiz : synchronisation gratuite existante et activée, ID 2838167, quotidienne
+vers 22 h 02 ; mode Replace déjà configuré ; pas de modification de ces réglages.
+Dernière exécution observée : 23 décembre, 13/14. Relance immédiate Premium, non utilisée.
+Le titre studio Static Caravan – British Rail Class 170 Turbostar a été ajouté via
+l'interface Soundiiz aux deux playlists et vérifié après rechargement :
+Deezer 15 titres (track 2124514547), YouTube 14 (vidéo uZOQCi-Oduc).
+Playlist YouTube : https://www.youtube.com/playlist?list=PLIH7fFAL27l8.
+
+## Alternative locale sans API ni abonnement (Mac)
+
+Le programme facultatif utilise exclusivement l'interface web Soundiiz, dans un profil
+Chromium local séparé et privé. Une connexion initiale doit être effectuée par le
+propriétaire ; aucun cookie n'est exporté ou envoyé à GitHub. Le programme contrôle
+le catalogue publié, les titres présents, les correspondances exactes ; il n'ouvre
+jamais les lecteurs. Les cas ambigus restent à vérifier. Les vérifications locales
+sont faites au premier passage de chaque jour et dès qu'un nouvel ID apparaît, sur
+les sept derniers jours. La playlist native Soundiiz reste également synchronisée
+le soir. Attention : les changements d'interface ou une session expirée peuvent
+interrompre le programme. Il n'a pas été exécuté sur le Mac du propriétaire.
+
+Depuis le Terminal du Mac avec Python 3 et git :
+```bash
+git clone https://github.com/hugdeg/post-punk-daily.git ~/post-punk-daily
+cd ~/post-punk-daily
+bash scripts/install_playlists_mac.sh
+```
+Si le dépôt est déjà cloné, faire `git pull --ff-only` à la place du clone.
+Le Mac doit rester éveillé et la session ouverte ; un iPhone seul n'offre pas cette
+exécution locale permanente. Ne pas configurer l'ajout API en parallèle de ce worker.
