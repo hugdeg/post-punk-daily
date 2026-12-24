@@ -1,0 +1,32 @@
+name: One-off Facebook Static Caravan 2026-12-24
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/facebook-static-caravan-20261224-once.yml'
+permissions:
+  contents: read
+concurrency:
+  group: facebook-static-caravan-20261224-once
+  cancel-in-progress: false
+jobs:
+  publish_once:
+    if: github.ref == 'refs/heads/main' && github.repository == 'hugdeg/post-punk-daily' && github.run_attempt == 1 && github.event.before == '44d2307d6557f27c926685e90c2b1197e63e06fe' && github.event.head_commit.message == 'Publish authorized Static Caravan Facebook one-off 2026-12-24'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run isolated mocked tests
+        run: python -m unittest discover -s tests -p test_facebook_static_once.py -v
+      - name: Send exactly one authorized discovery and verify
+        env:
+          PPD_META_VERSION: ${{ vars.PPD_META_VERSION }}
+          PPD_FB_PAGE_ID: ${{ vars.PPD_FB_PAGE_ID }}
+          PPD_FB_TOKEN: ${{ secrets.PPD_FB_TOKEN }}
+          PPD_ONEOFF_AUTHORIZED: static-caravan-leeds:2026-12-24:facebook
+        run: python scripts/social/facebook_static_caravan_once.py
