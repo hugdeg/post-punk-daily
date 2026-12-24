@@ -665,6 +665,55 @@
         }
       ],
       "note": "Photo de presse du groupe publiée en 2021 sur The Big Takeover, crédit Suzy Guevin vérifié ; lien distant uniquement. Lecteur Bandcamp identifié dans Side-Line ; YouTube disponible en repli. Aucun choix de suivi albums ou concerts."
+    },
+    "static-caravan-leeds": {
+      "checkedOn": "2026-12-24",
+      "reviewed": {
+        "name": "Static Caravan",
+        "date": "2026-12-24",
+        "city": "Leeds (Angleterre)",
+        "country": "Royaume-Uni",
+        "genres": [
+          "Post-punk",
+          "Art rock",
+          "Krautrock"
+        ],
+        "desc": "*Static Caravan* 🇬🇧 — À Leeds, ce quintette mêle guitares anguleuses, basse expressive et rythmes hypnotiques aux couleurs krautrock. Après l’EP Absorb Everything! paru en mai 2026, le groupe a sorti un single de Noël le 16 décembre. À découvrir avec « British Rail Class 170 Turbostar ».",
+        "whatsappMessage": "*Static Caravan* 🇬🇧 — À Leeds, ce quintette mêle guitares anguleuses, basse expressive et rythmes hypnotiques aux couleurs krautrock. Après l’EP Absorb Everything! paru en mai 2026, le groupe a sorti un single de Noël le 16 décembre. À découvrir avec « British Rail Class 170 Turbostar ».\n\nhttps://staticcaravan.bandcamp.com/track/british-rail-class-170-turbostar",
+        "source": "https://www.thegryphon.co.uk/2023/03/02/static-caravan-launch-new-single-turbostar/",
+        "bandcamp": "https://staticcaravan.bandcamp.com/track/british-rail-class-170-turbostar",
+        "youtubeId": null,
+        "albumUrl": "https://staticcaravan.bandcamp.com/album/absorb-everything-2",
+        "infoUrl": "https://www.thegryphon.co.uk/2023/03/02/static-caravan-launch-new-single-turbostar/"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://staticcaravan.bandcamp.com/track/british-rail-class-170-turbostar",
+          "supports": "Titre, crédits du quintette, description du post-punk expérimental et rythmiques motorik."
+        },
+        {
+          "type": "primary",
+          "url": "https://staticcaravan.bandcamp.com/album/absorb-everything-2",
+          "supports": "EP sorti le 22 mai 2026, formation de cinq musiciens et instrumentation."
+        },
+        {
+          "type": "primary",
+          "url": "https://staticcaravan.bandcamp.com/album/christmas-be-the-place-festive-melody?action=buy",
+          "supports": "Single de Noël sorti le 16 décembre 2026."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.thegryphon.co.uk/2023/03/02/static-caravan-launch-new-single-turbostar/",
+          "supports": "Leeds, post-punk et influences expérimentales, single Turbostar."
+        },
+        {
+          "type": "secondary",
+          "url": "https://thesquareball.net/leeds-united/static-caravan/",
+          "supports": "Entretien, photographie du groupe et crédit Alex Reeve."
+        }
+      ],
+      "note": "Vérifié sur Bandcamp officiel, The Gryphon et The Square Ball. Année de formation précise non établie, donc non indiquée."
     }
   }
 }
