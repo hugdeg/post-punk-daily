@@ -40,7 +40,11 @@ with sync_playwright() as p:
         expected_desc="Independent music journal: discover a post-punk, punk, new wave, cold wave or garage band from around the world every day. Listen and share." if lang=="en" else "Journal musical indépendant : découvrez chaque jour un groupe post-punk, punk, new wave, cold wave ou garage du monde entier. Écoutez et partagez."
         for selector in ('meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'):
             expect(page.locator(selector)).to_have_attribute("content",expected_desc)
-        expect(page.locator("#cards article").first.locator(".editorial")).to_contain_text(latest["descEn" if lang=="en" else "desc"].replace("*",""))
+        # The visible editorial uses the localized WhatsApp text when supplied.
+        editorial = (latest.get("whatsappMessageEn") or latest.get("descEn")) if lang=="en" else None
+        editorial = editorial or latest.get("whatsappMessage") or latest["desc"]
+        editorial = re.sub(r"(?:\n[ \t]*(?:🎧|🎵[ \t]*À écouter[ \t]*:?)?[ \t]*)*https://[^\s]+[ \t]*$", "", editorial).rstrip()
+        expect(page.locator("#cards article").first.locator(".editorial")).to_contain_text(editorial.replace("*",""))
         expect(page.locator("#cards article").first.locator(".ppd-community")).to_be_visible()
         expect(page.locator("#ppd-suggestion-panel")).to_be_visible()
         panel=page.locator("#ppd-suggestion-panel")
