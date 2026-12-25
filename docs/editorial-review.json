@@ -714,6 +714,50 @@
         }
       ],
       "note": "Vérifié sur Bandcamp officiel, The Gryphon et The Square Ball. Année de formation précise non établie, donc non indiquée."
+    },
+    "the-rats-ghent": {
+      "checkedOn": "2026-12-25",
+      "reviewed": {
+        "name": "The Rats",
+        "date": "2026-12-25",
+        "city": "Gand",
+        "country": "Belgique",
+        "genres": [
+          "Post-punk",
+          "Crank wave",
+          "Spoken word"
+        ],
+        "desc": "*The Rats* — Pour Noël, un post-punk loin des traditionnelles chansons festives. Guitares mélancoliques, chant parlé et cordes délicates précèdent une explosion sonore avec les chanteurs de Hotel Lux et RONKER. Leur premier album Boxing Days est sorti le 20 mars 2026.",
+        "whatsappMessage": "*The Rats* 🇧🇪 — Pour Noël, un post-punk loin des traditionnelles chansons festives. Guitares mélancoliques, chant parlé et cordes délicates précèdent une explosion sonore avec les chanteurs de Hotel Lux et RONKER. Leur premier album Boxing Days est sorti le 20 mars 2026.\n\nhttps://therrrrats.bandcamp.com/track/boxing-day-4",
+        "source": "https://therrrrats.bandcamp.com/album/boxing-days",
+        "bandcamp": "https://therrrrats.bandcamp.com/track/boxing-day-4",
+        "youtubeId": "eFwdzMkCZ0w",
+        "albumUrl": "https://therrrrats.bandcamp.com/album/boxing-days",
+        "infoUrl": "https://therrrrats.bandcamp.com/"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://therrrrats.bandcamp.com/album/boxing-days",
+          "supports": "Identité, origine, discographie et date de sortie."
+        },
+        {
+          "type": "primary",
+          "url": "https://therrrrats.bandcamp.com/track/boxing-day-4",
+          "supports": "Morceau Boxing Day."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.enola.be/2025/12/22/the-rats-boxing-day/",
+          "supports": "Description musicale et contexte de sortie du single."
+        },
+        {
+          "type": "secondary",
+          "url": "https://turnupthevolume.blog/2026/12/17/how-was-2026-for-belgian-punch-rockers-the-rats/",
+          "supports": "Activité récente et discographie."
+        }
+      ],
+      "note": "Découverte spéciale Noël. Photographie distante fournie par l’éditeur."
     }
   }
 }
