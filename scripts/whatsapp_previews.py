@@ -1,4 +1,4 @@
-"""Build and verify crawler-readable WhatsApp previews. Never copy remote photos."""
+"""Build and verify crawler-readable WhatsApp previews. Hosting is handled separately by the rights gate."""
 import argparse
 import hashlib
 import io
@@ -65,7 +65,10 @@ def select_preview(root, artist, photo, retrieve=fetch):
     if original and original != BASE and public_https(original):
         try:
             info = local_image(root, original) if original.startswith(BASE) else image_info(*retrieve(original, MAX_BYTES))
-            return dict(url=original, kind="photo", **info)
+            result = dict(url=original, kind="photo", **info)
+            if original.startswith(BASE+"data/artist-photos/") and public_https(photo.get("originalUrl") or ""):
+                result["source_url"] = photo["originalUrl"]
+            return result
         except Exception as exc:
             print(f"::warning::{artist}: external/artist image unsuitable for WhatsApp ({exc}); using original PPD card")
     # Existing original branded card, not a copy or derivative of the artist photo.
