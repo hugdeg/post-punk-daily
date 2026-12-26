@@ -55,10 +55,17 @@ export function validatePayload(payload) {
   ok(Array.isArray(review.sources)&&review.sources.length>0&&review.sources.length<=30,'Missing evidence');
   for(const s of review.sources){keys(s,['type','url','supports'],'evidence');ok(['primary','secondary'].includes(s.type),'Invalid evidence type');https(s.url,'evidence URL');str(s.supports,'evidence support');}
   const rights=payload.photoRights;
-  keys(rights,['status','reviewed_on','permission_evidence','note'],'photoRights');
+  keys(rights,['status','reviewed_on','permission_evidence','note','facebook'],'photoRights');
   ok(date(rights.reviewed_on),'Invalid rights date');str(rights.note,'rights note');
   ok(rights.status==='authorized' || rights.status==='pending_editor_approved','Invalid rights status');
   if(rights.status==='authorized')str(rights.permission_evidence,'rights permission evidence');
   else ok(rights.permission_evidence===null && rights.note.includes('Décision explicite de l’éditeur du 21/12/2026') && rights.reviewed_on>='2026-12-21','External-only rights decision missing');
+  if(rights.facebook!==undefined){
+    keys(rights.facebook,['url','permission_evidence'],'photoRights.facebook');
+    ok(rights.status==='authorized','Facebook requires documented photo permission');
+    https(rights.facebook.url,'Facebook photo');
+    ok(rights.facebook.url===a.photo.url || rights.facebook.url==='https://post-punk-daily.deghorain.com/data/whatsapp-photos/'+a.id+'.jpg','Facebook photo must match artist photo');
+    str(rights.facebook.permission_evidence,'Facebook permission evidence');
+  }
   return payload;
 }
