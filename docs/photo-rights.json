@@ -7,13 +7,14 @@
     "status": "authorized",
     "reviewed_on": "2026-12-26",
     "permission_evidence": "26/12/2026 : l’éditeur confirme avoir obtenu l’accord d’utilisation de la photographie d’Agatha Is Dead! (© Marvin Machler · VISIONS), à la suite de sa demande par email. Confirmation déclarative ; texte de l’accord non transmis.",
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : l’artiste présente un contact presse officiel https://www.agathaisdead.com/kontakt ; aucune licence explicite établie pour la photo VISIONS. Ne pas prétendre disposer d'une permission sans preuve. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via email. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le 26/12/2026, réponse positive rapportée par l’éditeur : autorisation éditoriale d’utilisation de cette photo enregistrée. Portée précise sur les réseaux sociaux, l’hébergement local et les adaptations non communiquée ; ne pas présumer une extension générale. Aucune nouvelle diffusion déclenchée.",
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : l’artiste présente un contact presse officiel https://www.agathaisdead.com/kontakt ; aucune licence explicite établie pour la photo VISIONS. Ne pas prétendre disposer d'une permission sans preuve. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via email. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le 26/12/2026, réponse positive rapportée par l’éditeur : autorisation éditoriale d’utilisation de cette photo enregistrée. Portée précise sur les réseaux sociaux, l’hébergement local et les adaptations non communiquée ; ne pas présumer une extension générale. Aucune nouvelle diffusion déclenchée. Le 26/12/2026, l’éditeur précise que les visuels couverts par un accord d’utilisation peuvent être téléchargés et hébergés sur Post-Punk Daily pour la fiche éditoriale ; conserver le fichier original, sa source et son crédit. Cette décision n’étend pas les droits de republication sociale ou d’adaptation.",
     "request": {
       "channel": "email",
       "state": "granted",
       "reported_on": "2026-12-26",
       "granted_reported_on": "2026-12-26"
-    }
+    },
+    "local_hosting": true
   },
   {
     "artist": "bart-and-the-brats",
@@ -112,13 +113,14 @@
     "status": "authorized",
     "reviewed_on": "2026-12-26",
     "permission_evidence": "26/12/2026 : l’éditeur confirme l’accord d’utilisation de la photo principale de Turquoise (© Paul Marique · Intersection), après demande via Messenger. Preuve déclarative ; texte de l’accord non transmis.",
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : agence https://intersection.be/fr/artists/turquoise attribue le visuel à Paul Marique ; aucune clause de réutilisation explicite relevée. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Messenger. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le visuel de secours Le Vecteur demeure un dossier distinct, non couvert sans confirmation. Le 26/12/2026, réponse positive rapportée par l’éditeur ; utilisation éditoriale de la photo principale autorisée. Étendue sociale, hébergement, adaptations et visuel distinct Le Vecteur non confirmés ; ne pas présumer une extension.",
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : agence https://intersection.be/fr/artists/turquoise attribue le visuel à Paul Marique ; aucune clause de réutilisation explicite relevée. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Messenger. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le visuel de secours Le Vecteur demeure un dossier distinct, non couvert sans confirmation. Le 26/12/2026, réponse positive rapportée par l’éditeur ; utilisation éditoriale de la photo principale autorisée. Étendue sociale, hébergement, adaptations et visuel distinct Le Vecteur non confirmés ; ne pas présumer une extension. Le 26/12/2026, l’éditeur précise que les visuels couverts par un accord d’utilisation peuvent être téléchargés et hébergés sur Post-Punk Daily pour la fiche éditoriale ; conserver le fichier original, sa source et son crédit. Cette décision n’étend pas les droits de republication sociale ou d’adaptation.",
     "request": {
       "channel": "Messenger",
       "state": "granted",
       "reported_on": "2026-12-26",
       "granted_reported_on": "2026-12-26"
-    }
+    },
+    "local_hosting": true
   },
   {
     "artist": "zipper-melbourne",
@@ -143,7 +145,8 @@
     "status": "authorized",
     "reviewed_on": "2026-12-19",
     "permission_evidence": "Dossier de presse officiel https://plumtheband.com/press : « High-resolution JPGs, free to use for press about Plum. Please credit the photographer or artist. » Photo Shannon Marks, vérifié le 19/12/2026. Autorisation éditoriale presse uniquement.",
-    "note": "Aperçus WhatsApp/réseaux non explicitement couverts ; décision explicite de l'éditeur le 19/12/2026 d'utiliser la photo malgré cette incertitude. Image distante, sans copie locale ni déclaration d'autorisation de partage étendue. Recontrôle 21/12 : https://plumtheband.com/press présente des photos presse téléchargeables et demande de créditer les photographes ; ne pas étendre l’autorisation presse antérieure aux partages promotionnels hors contexte. Maintenir le crédit Shannon Marks. Recontrôle du 24/12/2026 : le press kit officiel confirme la mise à disposition gratuite des photos et visuels pour la presse consacrée à PLUM, avec crédit du photographe ou de l’artiste. L’éditeur confirme l’utilisation conforme à ces conditions. Le périmètre éditorial demeure distinct d’une autorisation générale pour les réseaux sociaux, la publicité ou les adaptations ; pas de nouvelle diffusion déclenchée."
+    "note": "Aperçus WhatsApp/réseaux non explicitement couverts ; décision explicite de l'éditeur le 19/12/2026 d'utiliser la photo malgré cette incertitude. Image distante, sans copie locale ni déclaration d'autorisation de partage étendue. Recontrôle 21/12 : https://plumtheband.com/press présente des photos presse téléchargeables et demande de créditer les photographes ; ne pas étendre l’autorisation presse antérieure aux partages promotionnels hors contexte. Maintenir le crédit Shannon Marks. Recontrôle du 24/12/2026 : le press kit officiel confirme la mise à disposition gratuite des photos et visuels pour la presse consacrée à PLUM, avec crédit du photographe ou de l’artiste. L’éditeur confirme l’utilisation conforme à ces conditions. Le périmètre éditorial demeure distinct d’une autorisation générale pour les réseaux sociaux, la publicité ou les adaptations ; pas de nouvelle diffusion déclenchée. Le 26/12/2026, l’éditeur précise que les visuels couverts par un accord d’utilisation peuvent être téléchargés et hébergés sur Post-Punk Daily pour la fiche éditoriale ; conserver le fichier original, sa source et son crédit. Cette décision n’étend pas les droits de republication sociale ou d’adaptation.",
+    "local_hosting": true
   },
   {
     "artist": "diagram-brothers-manchester",
@@ -227,7 +230,8 @@
     "status": "authorized",
     "reviewed_on": "2026-12-24",
     "permission_evidence": "24/12/2026 : confirmation de l’éditeur dans la conversation de suivi des droits, rapportant une réponse positive de The City Gates pour l’utilisation de cette URL exacte, avec le crédit Dino Chauvette. Preuve déclarative de l’éditeur ; correspondance privée non publiée.",
-    "note": "Photo proposée par le groupe, URL Bandcamp CDN ouverte et vérifiée le 24/12/2026. Utilisation éditoriale sur la fiche Post-Punk Daily autorisée d’après la réponse rapportée ; remplacement de l’ancienne photo Suzy Guevin. Lien distant uniquement ; portée détaillée concernant les réseaux sociaux, aperçus, hébergement local ou adaptations non reproduite dans la conversation, à confirmer avant réutilisation distincte."
+    "note": "Photo proposée par le groupe, URL Bandcamp CDN ouverte et vérifiée le 24/12/2026. Utilisation éditoriale sur la fiche Post-Punk Daily autorisée d’après la réponse rapportée ; remplacement de l’ancienne photo Suzy Guevin. Lien distant uniquement ; portée détaillée concernant les réseaux sociaux, aperçus, hébergement local ou adaptations non reproduite dans la conversation, à confirmer avant réutilisation distincte. Le 26/12/2026, l’éditeur précise que les visuels couverts par un accord d’utilisation peuvent être téléchargés et hébergés sur Post-Punk Daily pour la fiche éditoriale ; conserver le fichier original, sa source et son crédit. Cette décision n’étend pas les droits de republication sociale ou d’adaptation.",
+    "local_hosting": true
   },
   {
     "artist": "static-caravan-leeds",
@@ -237,11 +241,12 @@
     "status": "authorized",
     "reviewed_on": "2026-12-26",
     "permission_evidence": "26/12/2026 : l’éditeur confirme avoir obtenu l’autorisation d’utiliser la photo actuelle de Static Caravan (© Alex Reeve · The Square Ball), dans le cadre du suivi des droits des photographies. Confirmation déclarative ; détail de l’accord non transmis.",
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : lien distant uniquement, crédit et source visibles ; autorisation de copie locale non établie. Le 26/12/2026, l’éditeur confirme l’autorisation d’utilisation de cette photo. Utilisation éditoriale de la fiche enregistrée ; pas d’extension présumée à une copie locale, un recadrage ou la republication sur Facebook ou Instagram. Ne pas republier automatiquement la publication Facebook supprimée.",
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : lien distant uniquement, crédit et source visibles ; autorisation de copie locale non établie. Le 26/12/2026, l’éditeur confirme l’autorisation d’utilisation de cette photo. Utilisation éditoriale de la fiche enregistrée ; pas d’extension présumée à une copie locale, un recadrage ou la republication sur Facebook ou Instagram. Ne pas republier automatiquement la publication Facebook supprimée. Le 26/12/2026, l’éditeur précise que les visuels couverts par un accord d’utilisation peuvent être téléchargés et hébergés sur Post-Punk Daily pour la fiche éditoriale ; conserver le fichier original, sa source et son crédit. Cette décision n’étend pas les droits de republication sociale ou d’adaptation.",
     "request": {
       "state": "granted",
       "reported_on": "2026-12-26"
-    }
+    },
+    "local_hosting": true
   },
   {
     "artist": "the-rats-ghent",
@@ -266,12 +271,13 @@
     "status": "authorized",
     "reviewed_on": "2026-12-26",
     "permission_evidence": "26/12/2026 : l’éditeur confirme avoir obtenu l’accord d’utilisation de la photo de Pythies (© Pythies Lise L promo · Mudwaves), à la suite de sa demande. Confirmation déclarative ; texte de l’accord non transmis.",
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage distant uniquement, crédit et source visibles. Photographie promotionnelle publiée par Mudwaves, légende © Pythies Lise L promo, chargement de l’image vérifié le 26/12/2026. Aucune licence de copie locale ou de republication présumée ; autorisation spécifique à confirmer. Le 26/12/2026, l’éditeur fournit directement IMG_5013.jpeg et demande explicitement son utilisation pour l’aperçu WhatsApp. Copie optimisée de ce seul fichier fourni : data/whatsapp-photos/pythies-paris.jpg ; aucune licence de tiers présumée, statut de l’autorisation du titulaire inchangé. Le 26/12/2026, l’éditeur confirme l’utilisation de la photo fournie pour le test Facebook ponctuel ; la preuve est sa confirmation dans la conversation, sans licence générale présumée pour la photo distante. Le 26/12/2026, l’éditeur signale avoir demandé l’autorisation d’utiliser la photo ; canal non précisé, réponse du titulaire et périmètre des droits toujours en attente. Le 26/12/2026, réponse positive rapportée par l’éditeur : autorisation éditoriale d’utilisation de cette photo enregistrée. Portée précise sur Facebook, Instagram, WhatsApp, hébergement local et recadrage non reproduite ; ne pas présumer une extension générale. Les usages ponctuels déjà documentés restent inchangés ; aucune nouvelle diffusion déclenchée.",
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage distant uniquement, crédit et source visibles. Photographie promotionnelle publiée par Mudwaves, légende © Pythies Lise L promo, chargement de l’image vérifié le 26/12/2026. Aucune licence de copie locale ou de republication présumée ; autorisation spécifique à confirmer. Le 26/12/2026, l’éditeur fournit directement IMG_5013.jpeg et demande explicitement son utilisation pour l’aperçu WhatsApp. Copie optimisée de ce seul fichier fourni : data/whatsapp-photos/pythies-paris.jpg ; aucune licence de tiers présumée, statut de l’autorisation du titulaire inchangé. Le 26/12/2026, l’éditeur confirme l’utilisation de la photo fournie pour le test Facebook ponctuel ; la preuve est sa confirmation dans la conversation, sans licence générale présumée pour la photo distante. Le 26/12/2026, l’éditeur signale avoir demandé l’autorisation d’utiliser la photo ; canal non précisé, réponse du titulaire et périmètre des droits toujours en attente. Le 26/12/2026, réponse positive rapportée par l’éditeur : autorisation éditoriale d’utilisation de cette photo enregistrée. Portée précise sur Facebook, Instagram, WhatsApp, hébergement local et recadrage non reproduite ; ne pas présumer une extension générale. Les usages ponctuels déjà documentés restent inchangés ; aucune nouvelle diffusion déclenchée. Le 26/12/2026, l’éditeur précise que les visuels couverts par un accord d’utilisation peuvent être téléchargés et hébergés sur Post-Punk Daily pour la fiche éditoriale ; conserver le fichier original, sa source et son crédit. Cette décision n’étend pas les droits de republication sociale ou d’adaptation.",
     "request": {
       "state": "granted",
       "reported_on": "2026-12-26",
       "granted_reported_on": "2026-12-26"
-    }
+    },
+    "local_hosting": true
   },
   {
     "artist": "the-sick-man-of-europe",
