@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T11:32:03.869201+00:00",
+  "generated_at": "2026-12-26T10:58:52.046547+00:00",
   "window_days": 14,
   "sources": [
     {
@@ -18,7 +18,7 @@
       "status": "ok",
       "entries": 32,
       "undated": 0,
-      "matches": 4
+      "matches": 3
     },
     {
       "source": "Backseat Mafia",
@@ -162,17 +162,6 @@
       "url": "https://thequietus.com/news/remember-them/gerry-roslie-sonics-obituary/",
       "source": "The Quietus",
       "published": "2026-12-16T09:00:00+00:00",
-      "genres_signals": [
-        "punk"
-      ],
-      "score": 1,
-      "published_catalogue_hint": []
-    },
-    {
-      "title": "Don’t Be Afraid To Destroy What You’ve Made: How Hydra Head Records Remade Metal",
-      "url": "https://thequietus.com/culture/books/dont-be-afraid-to-destroy-what-youve-made-how-hydra-head-records-remade-metal/",
-      "source": "The Quietus",
-      "published": "2026-12-12T06:00:00+00:00",
       "genres_signals": [
         "punk"
       ],
@@ -1815,7 +1804,7 @@
       "site": "https://musicbrainz.org/",
       "status": "unavailable",
       "checked": 0,
-      "planned": 16,
+      "planned": 18,
       "matches": 0
     }
   ],
