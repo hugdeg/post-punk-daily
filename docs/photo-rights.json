@@ -58,7 +58,11 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : https://www.norulespr.com/necklace présente matériel de presse et crédit Ilze Mari Wessels ; ne pas assimiler un autre fichier presse à la photo Punkinfocus sans concordance exacte ni autorisation."
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : https://www.norulespr.com/necklace présente matériel de presse et crédit Ilze Mari Wessels ; ne pas assimiler un autre fichier presse à la photo Punkinfocus sans concordance exacte ni autorisation. Le 26/12/2026, l’éditeur indique avoir demandé l’autorisation d’utiliser la photo ; canal non précisé, réponse et périmètre des droits en attente.",
+    "request": {
+      "state": "sent",
+      "reported_on": "2026-12-26"
+    }
   },
   {
     "artist": "position-nuit",
