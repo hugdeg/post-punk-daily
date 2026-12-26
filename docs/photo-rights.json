@@ -182,7 +182,11 @@
     "status": "pending_editor_approved",
     "reviewed_on": "2026-12-21",
     "permission_evidence": null,
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : lien distant sourcé, crédit visible, suivi des autorisations. Photo du groupe affichée sur la fiche officielle Alcopop! Records, crédit Better Off Bed déduit du nom du fichier ; dimensions observées 1427 × 932. Aucune licence de copie ou d’hébergement local établie. Ancienne image Wall of Sound PR conservée en secours externe. Recontrôle 21/12 : Contact officiel Alcopop! https://ilovealcopop.co.uk/pages/about : Wall of Sound PR est désignée pour les demandes presse ; brouillon existant préservé, vérifier que les deux variantes du visuel sont couvertes avant tout usage élargi."
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : lien distant sourcé, crédit visible, suivi des autorisations. Photo du groupe affichée sur la fiche officielle Alcopop! Records, crédit Better Off Bed déduit du nom du fichier ; dimensions observées 1427 × 932. Aucune licence de copie ou d’hébergement local établie. Ancienne image Wall of Sound PR conservée en secours externe. Recontrôle 21/12 : Contact officiel Alcopop! https://ilovealcopop.co.uk/pages/about : Wall of Sound PR est désignée pour les demandes presse ; brouillon existant préservé, vérifier que les deux variantes du visuel sont couvertes avant tout usage élargi. Le 26/12/2026, l’éditeur indique avoir envoyé une demande d’autorisation d’utilisation de la photo de Bureau de Change ; canal non précisé, réponse et portée en attente. L’autre photographie de secours Wall of Sound PR demeure distincte ; couverture non présumée.",
+    "request": {
+      "state": "sent",
+      "reported_on": "2026-12-26"
+    }
   },
   {
     "artist": "turquoise-bruxelles",
