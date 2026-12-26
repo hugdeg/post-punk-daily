@@ -60,7 +60,7 @@ export function prepare(payload, originals) {
   ok(Array.isArray(review.sources)&&review.sources.length>0&&review.sources.length<=30,'Missing evidence');
   for(const s of review.sources){keys(s,['type','url','supports'],'evidence');ok(['primary','secondary'].includes(s.type),'Invalid evidence type');https(s.url,'evidence URL');str(s.supports,'evidence support');}
   const rights=payload.photoRights;
-  keys(rights,['status','reviewed_on','permission_evidence','note'],'photoRights');
+  keys(rights,['status','reviewed_on','permission_evidence','note','facebook'],'photoRights');
   ok(date(rights.reviewed_on),'Invalid rights date');str(rights.note,'rights note');
   ok(rights.status==='authorized' || rights.status==='pending_editor_approved','Invalid rights status');
   if(rights.status==='authorized')str(rights.permission_evidence,'rights permission evidence');
@@ -69,6 +69,13 @@ export function prepare(payload, originals) {
   ok(match,'Catalogue structure not found');
   const bands=JSON.parse(match[1]);
   const reg=JSON.parse(originals['docs/editorial-review.json']);
+  if(rights.facebook!==undefined){
+    keys(rights.facebook,['url','permission_evidence'],'photoRights.facebook');
+    ok(rights.status==='authorized','Facebook requires documented photo permission');
+    https(rights.facebook.url,'Facebook photo');
+    ok(rights.facebook.url===a.photo.url || rights.facebook.url==='https://post-punk-daily.deghorain.com/data/whatsapp-photos/'+a.id+'.jpg','Facebook photo must match artist photo');
+    str(rights.facebook.permission_evidence,'Facebook permission evidence');
+  }
   const photos=JSON.parse(originals['docs/photo-rights.json']);
   const entry={checkedOn:review.checkedOn,reviewed:Object.fromEntries(reviewedFields.map(k=>[k,a[k]??null])),sources:review.sources,note:review.note};
   const right={artist:a.id,url:a.photo.url,source:a.photo.source,credit:a.photo.credit,...rights};
