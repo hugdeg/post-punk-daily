@@ -60,6 +60,8 @@ jobs:
           python3 -m unittest discover -s tests -p test_prepare_photo_fallback.py -v
           python3 -m unittest discover -s tests -p test_static_fallback.py -v
           python3 scripts/prepare_photos.py
+          python3 -m unittest discover -s tests -p test_host_authorized_photos.py -v
+          python3 scripts/host_authorized_photos.py
           python3 scripts/resolve_site_icons.py
           python3 scripts/social/catalog.py
           python3 -m unittest discover -s tests -p test_whatsapp_previews.py -v
@@ -133,7 +135,9 @@ jobs:
         continue-on-error: true
         env:
           SITE_URL: ${{ steps.deploy.outputs.page_url }}
-        run: python3 scripts/check_photos.py "$SITE_URL"
+        run: |
+          python3 scripts/check_photos.py "$SITE_URL"
+          python3 scripts/host_authorized_photos.py --verify-live
 
       - name: Diagnose real cross-provider playback (local copy, no site writes)
         if: success() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[real-player-check]')))
