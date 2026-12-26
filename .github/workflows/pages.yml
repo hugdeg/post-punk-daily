@@ -75,6 +75,7 @@ jobs:
           node scripts/check_themes.mjs
           node scripts/check_community.mjs
           node scripts/check_analytics.mjs
+          node --test tests/photo-rights-admin.test.mjs
           node scripts/check_project_dashboard.mjs
           node scripts/check_social_live.mjs
           node scripts/check_publication_admin.mjs
