@@ -7,7 +7,7 @@ async function request(path,body,access,method="POST"){const r=await fetch(base+
 async function api(body){if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-analytics-admin",body,token)}
 const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
-function logout(msg=""){token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if(typeof window!=="undefined")window.PPDContinuity?.reset();if($("backupStatus"))$("backupStatus").textContent="";if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
+function logout(msg=""){token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if(typeof window!=="undefined")window.PPDContinuity?.reset();if($("backupStatus"))$("backupStatus").textContent="";if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("projectSearch").value="";$("projectAreaFilter").replaceChildren();$("projectStatusFilter").value="active";$("projectPriorityFilter").value="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
 async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications();await loadDiscoveryJobs();if(round===authRound)loadRss()}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
@@ -179,20 +179,23 @@ $("pushDisable").onclick=()=>pushAction($("pushDisable"),async status=>{
 });
 
 
-const projectLabels={realise:"Réalisé",en_cours:"En cours",a_faire:"À faire",a_verifier:"À vérifier",plus_tard:"Plus tard"};
-const projectPriorities={P0:"P0 · Urgente",P1:"P1 · Haute",P2:"P2 · Normale",P3:"P3 · Basse",V2:"V2 · Plus tard"};
+const projectLabels={realise:"Réalisé",en_cours:"En cours",a_faire:"À faire",a_verifier:"À vérifier",plus_tard:"Reporté",obsolete:"Obsolète"};
+const projectPriorities={P0:"P0 · Critique",P1:"P1 · Haute",P2:"P2 · Normale",P3:"P3 · Basse",V2:"V2 · Plus tard"};
+const projectOpen=t=>["a_faire","en_cours","a_verifier"].includes(t.status);
+const projectNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const projectHeaders=()=>({apikey:key,Authorization:"Bearer "+token});
 const projectDate=x=>x?new Date(x+"T12:00:00Z").toLocaleDateString("fr-FR"):"Non définie";
+const projectToday=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});
 async function projectGet(path){
  const r=await fetch(base+"/rest/v1/"+path,{headers:projectHeaders(),cache:"no-store"});
  if(!r.ok)throw Error("HTTP "+r.status);
  return r.json();
 }
 async function projectSave(t,changes){
- const r=await fetch(base+"/rest/v1/ppd_project_tasks?id=eq."+encodeURIComponent(t.id),{method:"PATCH",headers:{...projectHeaders(),"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(changes)});
+ if(!token||!t.updated_at)throw Error("Actualiser avant de modifier");
+ const r=await fetch(base+"/rest/v1/ppd_project_tasks?id=eq."+encodeURIComponent(t.id)+"&updated_at=eq."+encodeURIComponent(t.updated_at),{method:"PATCH",headers:{...projectHeaders(),"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(changes)});
  if(!r.ok)throw Error("HTTP "+r.status);
- const rows=await r.json();if(!Array.isArray(rows)||rows.length!==1)throw Error("Enregistrement non confirmé");
- Object.assign(t,rows[0]);
+ const rows=await r.json();if(!Array.isArray(rows)||rows.length!==1)throw Error("Modification non confirmée (action possiblement modifiée ailleurs) : actualiser.");
 }
 function projectSelect(values,value){
  const select=document.createElement("select");
@@ -200,11 +203,16 @@ function projectSelect(values,value){
  select.value=value;return select;
 }
 function applyProjectFilter(){
- const filter=$("projectStatusFilter").value, out=$("projectTasks");
+ const filter=$("projectStatusFilter").value, priority=$("projectPriorityFilter").value, area=$("projectAreaFilter").value,q=projectNorm($("projectSearch").value.trim()), out=$("projectTasks");
  const articles=[...out.querySelectorAll(".project-task")];
  let visible=0;
- for(const article of articles){article.hidden=Boolean(filter&&article.dataset.status!==filter);if(!article.hidden)visible++}
+ for(const article of articles){
+ const d=article.dataset;
+ article.hidden=Boolean((filter==="active"?!projectOpen(d):filter&&d.status!==filter)||(priority&&d.priority!==priority)||(area&&d.area!==area)||(q&&!d.search.includes(q)));
+ if(!article.hidden)visible++;
+ }
  for(const group of out.querySelectorAll(".project-group"))group.hidden=!Array.from(group.querySelectorAll(".project-task")).some(article=>!article.hidden);
+ for(const b of $("projectSummary").querySelectorAll(".project-kpi"))b.setAttribute("aria-pressed",String(b.dataset.status===filter));
  $("projectFilterCount").textContent=visible+" action"+(visible===1?"":"s")+" affichée"+(visible===1?"":"s")+" sur "+articles.length+(visible===0?" — aucun résultat.":".");
 }
 async function loadProject(){
@@ -217,23 +225,27 @@ async function loadProject(){
   if(!token||round!==authRound)return;
   if(!Array.isArray(tasks)||!Array.isArray(history))throw Error("Réponse inattendue");
   out.replaceChildren();summary.replaceChildren();
-  const completed=tasks.filter(t=>t.status==="realise").length,active=tasks.filter(t=>t.status!=="plus_tard");
-  const percent=active.length?Math.round(active.filter(t=>t.status==="realise").length/active.length*100):0;
-  summary.append(el("p",tasks.length+" tâches · "+new Set(tasks.map(t=>t.chantier)).size+" chantiers · "+completed+" réalisées","hint"));
-  const progress= document.createElement("progress");progress.max=100;progress.value=percent;progress.setAttribute("aria-label","Tâches terminées hors idées futures");summary.append(progress,el("p",percent+" % de tâches terminées (hors « Plus tard »). Ce taux ne mesure pas l'effort restant.","hint"));
-  const upcoming=tasks.filter(t=>t.due_date&&t.status!=="realise").sort((a,b)=>a.due_date.localeCompare(b.due_date)).slice(0,5);
-  if(upcoming.length){const h=el("h3","Prochaines échéances");summary.append(h);for(const t of upcoming)summary.append(el("p",projectDate(t.due_date)+" — "+t.task_code+" · "+t.title,"hint"))}
-  status.textContent="Échéances, priorités et statuts modifiables. Historique des 100 dernières modifications.";
+  const area=$("projectAreaFilter"),oldArea=area.value;area.replaceChildren();for(const name of ["",...new Set(tasks.map(t=>t.chantier).sort((a,b)=>a.localeCompare(b,"fr")))]){const o=el("option",name||"Tous");o.value=name;area.append(o)}area.value=tasks.some(t=>t.chantier===oldArea)?oldArea:"";
+  const active=tasks.filter(projectOpen),kpis=el("div","","project-kpis");
+  for(const [value,caption] of [["active","Actions ouvertes"],["en_cours","En cours"],["a_faire","À faire"],["a_verifier","À vérifier"]]){
+   const b=el("button","","project-kpi");b.type="button";b.dataset.status=value;b.append(el("strong",String(value==="active"?active.length:tasks.filter(t=>t.status===value).length)),el("span",caption));b.onclick=()=>{$("projectStatusFilter").value=value;applyProjectFilter()};kpis.append(b);
+  }
+  summary.append(kpis,el("p",["P0","P1","P2","P3"].map(p=>p+" : "+active.filter(t=>t.priority===p).length).join(" · ")+" · "+tasks.filter(t=>t.status==="realise").length+" réalisées · "+tasks.filter(t=>t.status==="obsolete").length+" obsolètes · "+tasks.filter(t=>t.status==="plus_tard").length+" reportées","hint"));
+  status.textContent="Données Supabase actualisées. Déplier une action pour proposer, modifier ou valider un changement. Aucun changement automatique.";
   const historyByTask=new Map();
   for(const h of history){if(!historyByTask.has(h.task_id))historyByTask.set(h.task_id,[]);historyByTask.get(h.task_id).push(h)}
   const groups={};
-  for(const [key,label] of [["active","Chantiers actuels"],["future","Idées futures"]]){
+  for(const [key,label] of Object.entries(projectPriorities)){
    const group=el("section","","project-group"),heading=el("h3",label,"project-group-title");
    heading.id="project-group-"+key;group.setAttribute("aria-labelledby",heading.id);group.append(heading);out.append(group);groups[key]=group;
   }
   for(const t of tasks){
-   const article=el("article","","project-task");
-   article.dataset.status=t.status;article.append(el("p",t.task_code+" · "+t.chantier,"hint project-code"),el("h3",t.title));
+   const article=el("details","","project-task");
+   Object.assign(article.dataset,{status:t.status,priority:t.priority,area:t.chantier,search:projectNorm([t.task_code,t.title,t.chantier].join(" "))});
+   const head=el("summary","","project-task-title"),short=String(t.title||"").split("\n")[0],caption=el("span",short.length>145?short.slice(0,142)+"…":short,"project-task-text");
+   caption.append(el("span",t.chantier+(t.due_date?" · Échéance "+projectDate(t.due_date):""),"project-meta"));
+   head.append(el("span",t.task_code,"project-code"),caption,el("span",projectLabels[t.status]||t.status,"project-state "+t.status));article.append(head);
+   const body=el("div","","project-task-body");body.append(el("p",t.title));
    const controls=el("div","","project-controls");
    const fields=[
     ["Statut",projectSelect(projectLabels,t.status),"status"],
@@ -241,19 +253,20 @@ async function loadProject(){
     ["Échéance",document.createElement("input"),"due_date"]
    ];
    fields[2][1].type="date";fields[2][1].value=t.due_date||"";
-   for(const [caption,control,field] of fields){
-    const label=el("label",caption);label.append(control);controls.append(label);
-    control.onchange=async()=>{
-     const before=t[field]||"",value=field==="due_date"?(control.value||null):control.value;
-     control.disabled=true;
-     try{await projectSave(t,{[field]:value});status.textContent="Modification enregistrée et historisée.";await loadProject()}
-     catch(e){control.value=before;status.textContent="Enregistrement impossible : "+e.message;control.disabled=false}
-    };
+   const review=el("div","","project-review"),preview=el("p","Aucun changement proposé.","hint"),save=el("button","Valider les changements","primary"),cancel=el("button","Annuler","quiet");save.type=cancel.type="button";save.disabled=cancel.disabled=true;
+   const pending=()=>Object.fromEntries(fields.map(([,control,field])=>[field,field==="due_date"?(control.value||null):control.value]).filter(([field,value])=>value!==(t[field]??null)));
+   function reviewChanges(){const entries=Object.entries(pending());save.disabled=cancel.disabled=!entries.length;preview.textContent=entries.length?entries.map(([f,v])=>f==="status"?"Statut : "+projectLabels[t.status]+" → "+projectLabels[v]:f==="priority"?"Priorité : "+t.priority+" → "+v:"Échéance : "+projectDate(t.due_date)+" → "+projectDate(v)).join(" · "):"Aucun changement proposé."}
+   for(const [labelText,control] of fields){const label=el("label",labelText);label.append(control);controls.append(label);control.onchange=reviewChanges}
+   cancel.onclick=()=>{for(const [,control,field] of fields)control.value=t[field]||"";reviewChanges()};
+   save.onclick=async()=>{if(!token||round!==authRound)return;const changes=pending();if(!Object.keys(changes).length)return;save.disabled=cancel.disabled=true;for(const [,c] of fields)c.disabled=true;try{await projectSave(t,changes);if(!token||round!==authRound)return;await loadProject();if(token&&round===authRound)status.textContent="Modification enregistrée et historisée."}catch(e){if(!token||round!==authRound)return;for(const [,c] of fields)c.disabled=false;reviewChanges();status.textContent="Enregistrement impossible : "+e.message}};
+   body.append(controls);review.append(preview,save,cancel);
+   if(t.status==="en_cours"&&t.due_date&&t.due_date<projectToday()){
+    const suggest=el("button","Proposer : À vérifier","quiet");suggest.type="button";suggest.onclick=()=>{fields[0][1].value="a_verifier";reviewChanges();preview.textContent+=" · Échéance dépassée : vérifier l’avancement réel, sans présumer la fin."};review.append(suggest);
    }
-   article.append(controls);
+   body.append(review);
    const entries=historyByTask.get(t.id)||[];
-   const details=document.createElement("details");const head=document.createElement("summary");head.textContent="Historique ("+entries.length+")";details.append(head);
-   if(!entries.length)details.append(el("p","Aucune modification enregistrée depuis l'activation du suivi.","hint"));
+   const details=document.createElement("details");const histHead=document.createElement("summary");histHead.textContent="Historique ("+entries.length+")";details.append(histHead);
+   if(!entries.length)details.append(el("p","Aucune modification dans l’historique chargé.","hint"));
    for(const h of entries){
     const changes=[];
     if(h.old_status!==h.new_status)changes.push("Statut : "+(projectLabels[h.old_status]||h.old_status)+" → "+(projectLabels[h.new_status]||h.new_status));
@@ -261,16 +274,17 @@ async function loadProject(){
     if(h.old_due_date!==h.new_due_date)changes.push("Échéance : "+projectDate(h.old_due_date)+" → "+projectDate(h.new_due_date));
     details.append(el("p",new Date(h.changed_at).toLocaleString("fr-FR")+" · "+changes.join(" ; "),"hint"));
    }
-   if(t.evidence_url){
-    try{const u=new URL(t.evidence_url);if(u.protocol==="https:"){const a=el("a","Voir la preuve","project-evidence");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";article.append(a)}}catch(_){}
-   }
-   article.append(details);groups[t.status==="plus_tard"?"future":"active"].append(article);
+   if(t.evidence_url){try{const u=new URL(t.evidence_url);if(u.protocol==="https:"){const a=el("a","Voir la preuve","project-evidence");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";body.append(a)}}catch(_){}}
+   body.append(details);article.append(body);(groups[t.priority]||groups.V2).append(article);
   }
   applyProjectFilter();
  }catch(e){if(!token||round!==authRound)return;out.replaceChildren();summary.replaceChildren();$("projectFilterCount").textContent="";status.textContent="Plan projet indisponible : "+e.message}
 }
 $("projectRefresh").onclick=loadProject;
 $("projectStatusFilter").onchange=applyProjectFilter;
+$("projectPriorityFilter").onchange=applyProjectFilter;
+$("projectAreaFilter").onchange=applyProjectFilter;
+$("projectSearch").oninput=applyProjectFilter;
 
 async function loadBackupStatus(){
  const out=$("backupStatus"),b=$("backupRefresh"),round=authRound;
