@@ -758,6 +758,50 @@
         }
       ],
       "note": "Découverte spéciale Noël. Photographie distante fournie par l’éditeur."
+    },
+    "pythies-paris": {
+      "checkedOn": "2026-12-26",
+      "reviewed": {
+        "name": "Pythies",
+        "date": "2026-12-26",
+        "city": "Paris",
+        "country": "France",
+        "genres": [
+          "Grunge",
+          "Punk alternatif",
+          "Influences post-punk"
+        ],
+        "desc": "*Pythies* — Des guitares abrasives, une basse pesante et un chant habité : le projet parisien de Lise.L conjugue l’énergie brute du grunge des années 90 et une écriture féministe. Son premier album Suck It est sorti le 9 décembre 2026 chez Icy Cold Records. À découvrir avec « Unholy Addiction ».",
+        "whatsappMessage": "*Pythies* 🇫🇷 — Des guitares abrasives, une basse pesante et un chant habité : le projet parisien de Lise.L conjugue l’énergie brute du grunge des années 90 et une écriture féministe. Son premier album Suck It est sorti le 9 décembre 2026 chez Icy Cold Records. À découvrir avec « Unholy Addiction ».\n\nhttps://pythiesband.bandcamp.com/track/unholy-addiction",
+        "source": "https://icycoldrecords.bandcamp.com/album/icr195-pythies-suck-it",
+        "bandcamp": "https://pythiesband.bandcamp.com/track/unholy-addiction",
+        "youtubeId": "z4aWhNx3su0",
+        "albumUrl": "https://icycoldrecords.bandcamp.com/album/icr195-pythies-suck-it",
+        "infoUrl": "https://pythiesband.bandcamp.com/"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://icycoldrecords.bandcamp.com/album/icr195-pythies-suck-it",
+          "supports": "Album, label, date et discographie."
+        },
+        {
+          "type": "primary",
+          "url": "https://pythiesband.bandcamp.com/track/unholy-addiction",
+          "supports": "Morceau Unholy Addiction, identité, origine et activité."
+        },
+        {
+          "type": "secondary",
+          "url": "https://mudwaves.com/blog/unholy-addiction-is-the-lead-single-from-pythies-forthcoming-debut-album",
+          "supports": "Photo de presse créditée, clip et contexte musical."
+        },
+        {
+          "type": "secondary",
+          "url": "https://doomed-nation.com/french-bitchy-grunge-project-pythies-released-debut-album-suck-it-out-now-via-icy-cold-records/",
+          "supports": "Sortie du premier album, identité et parcours du projet."
+        }
+      ],
+      "note": "Pythies est le projet solo de Lise.L, avec des musiciennes invitées. Photographie promotionnelle récente identifiée et chargée sur la page source."
     }
   }
 }
