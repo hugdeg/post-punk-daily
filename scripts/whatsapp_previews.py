@@ -55,6 +55,12 @@ def local_image(root, url):
     return image_info(path.read_bytes(), mime)
 
 def select_preview(root, artist, photo, retrieve=fetch):
+    # Explicitly supplied editorial preview assets take priority over external photos.
+    # Do not silently substitute a generic card if such an asset is invalid.
+    supplied = "data/whatsapp-photos/" + artist + ".jpg"
+    if (root / supplied).is_file():
+        url = BASE + supplied
+        return dict(url=url, kind="photo", **local_image(root, url))
     original = urljoin(BASE, photo.get("url") or "") if photo else ""
     if original and original != BASE and public_https(original):
         try:

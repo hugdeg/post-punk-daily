@@ -22,6 +22,19 @@ class PreviewTest(unittest.TestCase):
         card.parent.mkdir(parents=True)
         card.write_bytes(jpeg())
         self.photo = {"url":"https://example.com/photo.jpg"}
+    def test_editor_supplied_photo_has_priority(self):
+        target = self.root / "data/whatsapp-photos/test.jpg"
+        target.parent.mkdir(parents=True)
+        target.write_bytes(jpeg((1062,980)))
+        def fail(*_):
+            self.fail("External photo should not be fetched")
+        result = wa.select_preview(self.root, "test", self.photo, fail)
+        self.assertEqual(result["url"], wa.BASE + "data/whatsapp-photos/test.jpg")
+        self.assertEqual(result["kind"], "photo")
+        self.assertEqual((result["width"], result["height"]), (1062,980))
+        target.write_bytes(b"bad")
+        with self.assertRaises(Exception):
+            wa.select_preview(self.root, "test", self.photo, fail)
     def test_external_photo_preferred_without_copying(self):
         before = list(self.root.rglob("*"))
         result = wa.select_preview(self.root, "test", self.photo, lambda *_:(jpeg(),"image/jpeg"))
