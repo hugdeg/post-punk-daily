@@ -716,7 +716,7 @@
       "note": "Vérifié sur Bandcamp officiel, The Gryphon et The Square Ball. Année de formation précise non établie, donc non indiquée."
     },
     "the-rats-ghent": {
-      "checkedOn": "2026-12-25",
+      "checkedOn": "2026-12-26",
       "reviewed": {
         "name": "The Rats",
         "date": "2026-12-25",
@@ -727,8 +727,8 @@
           "Crank wave",
           "Spoken word"
         ],
-        "desc": "*The Rats* — Pour Noël, un post-punk loin des traditionnelles chansons festives. Guitares mélancoliques, chant parlé et cordes délicates précèdent une explosion sonore avec les chanteurs de Hotel Lux et RONKER. Leur premier album Boxing Days est sorti le 20 mars 2026.",
-        "whatsappMessage": "*The Rats* 🇧🇪 — Pour Noël, un post-punk loin des traditionnelles chansons festives. Guitares mélancoliques, chant parlé et cordes délicates précèdent une explosion sonore avec les chanteurs de Hotel Lux et RONKER. Leur premier album Boxing Days est sorti le 20 mars 2026.\n\nhttps://therrrrats.bandcamp.com/track/boxing-day-4",
+        "desc": "*The Rats* — Originaire de Gand, le groupe mêle guitares nerveuses, chant parlé et passages mélancoliques. Sur « Boxing Day », la tension monte progressivement jusqu’à une déflagration punk. Leur premier album Boxing Days est paru le 20 mars 2026.",
+        "whatsappMessage": "*The Rats* 🇧🇪 — Originaire de Gand, le groupe mêle guitares nerveuses, chant parlé et passages mélancoliques. Sur « Boxing Day », la tension monte progressivement jusqu’à une déflagration punk. Leur premier album Boxing Days est paru le 20 mars 2026.\n\nhttps://therrrrats.bandcamp.com/track/boxing-day-4",
         "source": "https://therrrrats.bandcamp.com/album/boxing-days",
         "bandcamp": "https://therrrrats.bandcamp.com/track/boxing-day-4",
         "youtubeId": "eFwdzMkCZ0w",
@@ -739,12 +739,12 @@
         {
           "type": "primary",
           "url": "https://therrrrats.bandcamp.com/album/boxing-days",
-          "supports": "Identité, origine, discographie et date de sortie."
+          "supports": "Identité, origine, premier album et date du 20 mars 2026 ; évolution vers un son plus axé sur les guitares."
         },
         {
           "type": "primary",
           "url": "https://therrrrats.bandcamp.com/track/boxing-day-4",
-          "supports": "Morceau Boxing Day."
+          "supports": "Morceau Boxing Day : chant parlé, guitares et progression de la tension vers un final énergique."
         },
         {
           "type": "secondary",
@@ -757,7 +757,7 @@
           "supports": "Activité récente et discographie."
         }
       ],
-      "note": "Découverte spéciale Noël. Photographie distante fournie par l’éditeur."
+      "note": "Découverte du 25 décembre. Photographie distante fournie par l’éditeur. Relecture du 26/12 : recentrage du texte FR/EN et WhatsApp sur The Rats ; les mentions de collaborateurs et le contexte Noël ont été retirés. Vérification sur les pages officielles Bandcamp du groupe."
     },
     "pythies-paris": {
       "checkedOn": "2026-12-26",
