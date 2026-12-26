@@ -71,6 +71,11 @@ function buildManual(v,now){
   const review={checkedOn:date,sources:[...evidence.values()],note:text(v.reviewNote,"Limites de la vérification")};
   const permission=String(v.permission??"").trim();
   const photoRights={status:permission?"authorized":"pending_editor_approved",reviewed_on:date,permission_evidence:permission?text(permission,"Preuve de permission"):null,note:permission?"Permission documentée par l’éditeur ; lien distant uniquement.":"Décision explicite de l’éditeur du 21/12/2026 : lien distant uniquement, crédit et source visibles ; autorisation de copie locale non établie."};
+  const facebookPermission=String(v.facebookPermission??"").trim();
+  if(facebookPermission){
+    if(!permission)throw Error("Documente également la permission de la photo pour la fiche.");
+    photoRights.facebook={url:photo.url,permission_evidence:text(facebookPermission,"Permission Facebook")};
+  }
   return {version:1,artist,review,photoRights};
 }
 function assertSourcePolicy(payload){
@@ -103,7 +108,7 @@ Retourne uniquement UN objet JSON strict, sans Markdown, conforme à cette struc
   "photoRights": {"status":"pending_editor_approved","reviewed_on":"${day}","permission_evidence":null,"note":"Décision explicite de l’éditeur du 21/12/2026 : lien distant uniquement, crédit visible, aucune autorisation de copie locale présumée."}
 }
 
-Champs facultatifs : artist.albumUrl (album officiel), artist.youtubeId, artist.embed (URL Bandcamp EmbeddedPlayer vérifiée), artist.socials (clés web, links, ig, fb, x, bc, yt, sc, spotify, deezer, qobuz, tt, bsky, apple ; uniquement liens officiels vérifiés). N'ajoute aucun autre champ. Le site calcule le lien WhatsApp définitif après publication. Colle le JSON dans PPD Admin pour validation humaine.
+Champs facultatifs : artist.albumUrl (album officiel), artist.youtubeId, artist.embed (URL Bandcamp EmbeddedPlayer vérifiée), artist.socials (clés web, links, ig, fb, x, bc, yt, sc, spotify, deezer, qobuz, tt, bsky, apple ; uniquement liens officiels vérifiés). Si et seulement si la permission documentée couvre explicitement la republication de cette photo sur Facebook, renseigne photoRights.status = "authorized", photoRights.permission_evidence et photoRights.facebook = {"url": "URL exacte de la photo", "permission_evidence": "preuve publique vérifiable de l’autorisation Facebook"}. Sinon, omets facebook : le site pourra être publié mais le post Facebook sera bloqué. N'ajoute aucun autre champ. Le site calcule le lien WhatsApp définitif après publication. Colle le JSON dans PPD Admin pour validation humaine.
 
 Pistes musicales non vérifiées :
 ${String(pistes||"Aucune piste chargée ; recherche à partir des sources publiques.").split("\n").filter(line=>!(/post-punk\.com/i.test(line))).join("\n")}
