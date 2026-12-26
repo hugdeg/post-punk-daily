@@ -4,14 +4,15 @@
     "url": "https://www.visions.de/wp-content/uploads/AgathaIsDead_Press_Marvin-Machler-15-copy-e1773224702728-1068x602.jpeg",
     "source": "https://www.visions.de/news/in-zement-gemeisselt/",
     "credit": "© Marvin Machler · VISIONS",
-    "status": "pending_existing",
-    "reviewed_on": "2026-12-18",
-    "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : l’artiste présente un contact presse officiel https://www.agathaisdead.com/kontakt ; aucune licence explicite établie pour la photo VISIONS. Ne pas prétendre disposer d'une permission sans preuve. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via email. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande.",
+    "status": "authorized",
+    "reviewed_on": "2026-12-26",
+    "permission_evidence": "26/12/2026 : l’éditeur confirme avoir obtenu l’accord d’utilisation de la photographie d’Agatha Is Dead! (© Marvin Machler · VISIONS), à la suite de sa demande par email. Confirmation déclarative ; texte de l’accord non transmis.",
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : l’artiste présente un contact presse officiel https://www.agathaisdead.com/kontakt ; aucune licence explicite établie pour la photo VISIONS. Ne pas prétendre disposer d'une permission sans preuve. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via email. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le 26/12/2026, réponse positive rapportée par l’éditeur : autorisation éditoriale d’utilisation de cette photo enregistrée. Portée précise sur les réseaux sociaux, l’hébergement local et les adaptations non communiquée ; ne pas présumer une extension générale. Aucune nouvelle diffusion déclenchée.",
     "request": {
       "channel": "email",
-      "state": "sent",
-      "reported_on": "2026-12-26"
+      "state": "granted",
+      "reported_on": "2026-12-26",
+      "granted_reported_on": "2026-12-26"
     }
   },
   {
