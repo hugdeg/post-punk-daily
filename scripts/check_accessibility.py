@@ -212,7 +212,7 @@ try:
                 task=p.locator('section[aria-labelledby="project-group-P1"] .project-task').first
                 press(p,task.locator(".project-task-title"))
                 expect(task).to_have_attribute("open","")
-                status=task.get_by_label("Statut",exact=True)
+                status=task.get_by_label("Statut PI-001",exact=True)
                 save=task.get_by_role("button",name="Valider les changements")
                 expect(save).to_be_disabled()
                 status.select_option("obsolete")
