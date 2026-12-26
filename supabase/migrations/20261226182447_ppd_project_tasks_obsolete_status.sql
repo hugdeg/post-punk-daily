@@ -1,0 +1,1 @@
+alter table public.ppd_project_tasks drop constraint ppd_project_tasks_status_check, add constraint ppd_project_tasks_status_check check (status in ('realise','en_cours','a_faire','a_verifier','plus_tard','obsolete'));
