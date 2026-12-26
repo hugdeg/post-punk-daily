@@ -209,7 +209,7 @@ try:
                 expect(p.locator("#project-group-P1")).to_be_visible()
                 expect(p.locator("#project-group-P0")).to_be_hidden()
                 p.locator("#projectSearch").fill("")
-                task=p.locator("#project-group-P1 .project-task").first
+                task=p.locator('section[aria-labelledby="project-group-P1"] .project-task').first
                 press(p,task.locator(".project-task-title"))
                 expect(task).to_have_attribute("open","")
                 status=task.get_by_label("Statut",exact=True)
