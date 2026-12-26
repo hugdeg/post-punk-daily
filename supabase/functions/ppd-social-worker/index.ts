@@ -41,10 +41,23 @@ Deno.serve(async req=>{
    if(row.discovery_date!==b.discovery_date||row.message!==b.message)return reply({error:"editorial_version_changed"},409);
    return reply({state:row.state});
   }
-  if(b.action==="claim"){
-   if(b.network==="whatsapp"||!["pending","retry"].includes(row.state)||row.attempts>=5||Date.parse(row.next_attempt_at)>Date.parse(now))return reply({state:row.state});
-   const gate=await db({artist_id:"eq."+b.artist_id,network:"eq.whatsapp",state:"eq.published",discovery_date:"eq."+row.discovery_date,select:"artist_id"});
-   if(gate.length!==1)return reply({state:"pending"});
+  if(b.action==="claim"||b.action==="claim_site"){
+   const site=b.action==="claim_site";
+   if(site){
+    // Separate first-attempt-only Facebook path. The historical WhatsApp gate is unchanged.
+    const canonical="https://post-punk-daily.deghorain.com/artistes/"+b.artist_id+"/";
+    const today=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});
+    if(b.network!=="facebook"||b.site_url!==canonical||row.discovery_date<"2026-12-26"||row.discovery_date>today)return reply({error:"site_gate"},400);
+    if(row.state!=="pending"||row.attempts!==0)return reply({state:row.state});
+    const manifest=await fetch("https://post-punk-daily.deghorain.com/data/social-publications.json",{redirect:"error",cache:"no-store"});
+    if(!manifest.ok)throw Error("site verification failure");
+    const live=await manifest.json();
+    if(!Array.isArray(live)||live.filter(x=>x.id===b.artist_id&&x.date===row.discovery_date&&x.url===canonical&&typeof x.text==="string"&&row.message.startsWith(x.text)).length!==1)return reply({error:"site_gate"},409);
+   }else{
+    if(b.network==="whatsapp"||!["pending","retry"].includes(row.state)||row.attempts>=5||Date.parse(row.next_attempt_at)>Date.parse(now))return reply({state:row.state});
+    const gate=await db({artist_id:"eq."+b.artist_id,network:"eq.whatsapp",state:"eq.published",discovery_date:"eq."+row.discovery_date,select:"artist_id"});
+    if(gate.length!==1)return reply({state:"pending"});
+   }
    const claim=crypto.randomUUID();
    const changed=await db({...q,state:"eq."+row.state,attempts:"eq."+row.attempts,updated_at:"eq."+row.updated_at},"PATCH",{state:"sending",claim,attempts:row.attempts+1,updated_at:now,code:null},"return=representation");
    return reply(changed.length===1?{state:"sending",claim}:{state:"sending"});
