@@ -1,0 +1,34 @@
+name: One-off Facebook Pythies photo 2026-12-26
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/facebook-pythies-20261226-once.yml'
+permissions:
+  contents: read
+concurrency:
+  group: facebook-pythies-20261226-once
+  cancel-in-progress: false
+jobs:
+  publish_once:
+    if: github.ref == 'refs/heads/main' && github.repository == 'hugdeg/post-punk-daily' && github.run_attempt == 1 && github.event.before == '798b78a66f29402637967c3faa4cd1a349a5e0f1' && startsWith(github.event.head_commit.message, 'Publish authorized Pythies Facebook photo 2026-12-26')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run isolated mocked tests
+        run: |
+          python -m unittest discover -s tests -p test_facebook_static_once.py -v
+          python -m unittest discover -s tests -p test_facebook_pythies_once.py -v
+      - name: Send exactly one authorized artist photo and verify
+        env:
+          PPD_META_VERSION: ${{ vars.PPD_META_VERSION }}
+          PPD_FB_PAGE_ID: ${{ vars.PPD_FB_PAGE_ID }}
+          PPD_FB_TOKEN: ${{ secrets.PPD_FB_TOKEN }}
+          PPD_ONEOFF_AUTHORIZED: pythies-paris:2026-12-26:facebook
+        run: python scripts/social/facebook_pythies_once.py
