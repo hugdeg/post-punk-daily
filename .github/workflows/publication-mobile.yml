@@ -82,9 +82,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.import.outputs.sha }}
+          ARTIST_ID: ${{ steps.import.outputs.id }}
         run: |
           since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          gh workflow run pages.yml --ref main
+          gh workflow run pages.yml --ref main -f facebook_artist="$ARTIST_ID"
           run_id=""
           for i in $(seq 1 36); do
             run_id=$(gh run list --workflow pages.yml --commit "$SHA" --event workflow_dispatch --limit 20 --json databaseId,createdAt --jq "map(select(.createdAt >= \"$since\")) | first | .databaseId // empty")
