@@ -39,6 +39,15 @@ class Tests(unittest.TestCase):
         self.assertIsNone(approved_photo(A,[dict(RIGHT,status="pending_editor_approved")],INFO))
         self.assertEqual(approved_photo(A,[RIGHT],INFO)["image"],INFO["url"])
 
+    def test_hosted_copy_requires_same_explicit_social_permission(self):
+        digest="a"*64
+        hosted=dict(INFO,url="https://post-punk-daily.deghorain.com/data/artist-photos/example-"+digest[:16]+".jpg",source_url=INFO["url"],sha256=digest)
+        right=dict(RIGHT,url=INFO["url"])
+        self.assertEqual(approved_photo(A,[right],hosted)["image"],hosted["url"])
+        self.assertIsNone(approved_photo(A,[dict(right,facebook={})],hosted))
+        self.assertIsNone(approved_photo(A,[dict(right,url="https://wrong.example/photo.jpg")],hosted))
+        self.assertIsNone(approved_photo(A,[right],dict(hosted,sha256="b"*64)))
+
     def test_block_without_photo(self):
         ledger=Ledger()
         def forbidden(*args): raise AssertionError("Unexpected call")
