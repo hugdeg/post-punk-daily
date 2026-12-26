@@ -44,7 +44,7 @@ def mock(route):
             else: raise AssertionError("Unexpected synthetic admin operation")
         elif "/rest/v1/ppd_project_tasks" in req.url:
             assert req.method=="GET" and req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
-            data=[{"id":1,"task_code":"PI-001","chantier":"Pilotage","title":"Action fictive","status":"a_faire","priority":"P1","due_date":None,"evidence_url":"https://example.invalid/proof"},{"id":2,"task_code":"V2-001","chantier":"V2","title":"Idée fictive","status":"plus_tard","priority":"V2","due_date":None,"evidence_url":None}]
+            data=[{"id":1,"task_code":"PI-001","chantier":"Pilotage","title":"Action fictive","status":"a_faire","priority":"P1","due_date":None,"evidence_url":"https://example.invalid/proof"},{"id":2,"task_code":"V2-001","chantier":"V2","title":"Idée fictive","status":"plus_tard","priority":"V2","due_date":None,"evidence_url":None},{"id":3,"task_code":"PI-002","chantier":"Pilotage","title":"Action obsolète fictive","status":"obsolete","priority":"P0","due_date":None,"evidence_url":None}]
         elif "/rest/v1/ppd_project_task_history" in req.url:
             assert req.method=="GET" and req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
             data=[]
@@ -186,10 +186,42 @@ try:
                 expect(p.locator("#projectTasks")).to_contain_text("Action fictive")
                 expect(p.locator("#projectTasks")).to_contain_text("Idée fictive")
                 expect(p.locator("#projectTasks .project-evidence")).to_have_attribute("href","https://example.invalid/proof")
+                # Active actions are shown by default, while future and obsolete rows stay available.
+                expect(p.locator("#projectStatusFilter")).to_have_value("active")
+                expect(p.locator("#project-group-P1")).to_be_visible()
+                expect(p.locator("#project-group-V2")).to_be_hidden()
+                expect(p.locator("#project-group-P0")).to_be_hidden()
                 p.locator("#projectStatusFilter").select_option("plus_tard")
-                expect(p.locator("#project-group-active")).to_be_hidden()
-                expect(p.locator("#project-group-future")).to_be_visible()
+                expect(p.locator("#project-group-P1")).to_be_hidden()
+                expect(p.locator("#project-group-V2")).to_be_visible()
+                p.locator("#projectStatusFilter").select_option("obsolete")
+                expect(p.locator("#project-group-V2")).to_be_hidden()
+                expect(p.locator("#project-group-P0")).to_be_visible()
                 p.locator("#projectStatusFilter").select_option("")
+                p.locator("#projectPriorityFilter").select_option("P1")
+                expect(p.locator("#project-group-P1")).to_be_visible()
+                expect(p.locator("#project-group-P0")).to_be_hidden()
+                p.locator("#projectPriorityFilter").select_option("")
+                p.locator("#projectAreaFilter").select_option("Pilotage")
+                expect(p.locator("#project-group-V2")).to_be_hidden()
+                p.locator("#projectAreaFilter").select_option("")
+                p.locator("#projectSearch").fill("PI-001")
+                expect(p.locator("#project-group-P1")).to_be_visible()
+                expect(p.locator("#project-group-P0")).to_be_hidden()
+                p.locator("#projectSearch").fill("")
+                task=p.locator("#project-group-P1 .project-task").first
+                press(p,task.locator(".project-task-title"))
+                expect(task).to_have_attribute("open","")
+                status=task.get_by_label("Statut",exact=True)
+                save=task.get_by_role("button",name="Valider les changements")
+                expect(save).to_be_disabled()
+                status.select_option("obsolete")
+                expect(save).to_be_enabled()
+                expect(task.locator(".project-review")).to_contain_text("Obsolète")
+                # No writes are allowed by the mock. Cancel restores the original value.
+                task.get_by_role("button",name="Annuler").click()
+                expect(status).to_have_value("a_faire")
+                expect(save).to_be_disabled()
                 reflow(p,"administration tableau de bord");axe(p,"administration tableau de bord simulé")
             p.close()
         # Cover the menu breakpoint, tablet, laptop and wide desktop in BOTH languages.
