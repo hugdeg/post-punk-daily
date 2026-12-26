@@ -45,9 +45,12 @@ def check_live(a, live):
 def approved_photo(a, rights, info):
     if info.get("kind") != "photo":
         return None
+    source = info.get("source_url")
+    digest = info.get("sha256","")
+    hosted = isinstance(source,str) and re.fullmatch(r"[a-f0-9]{64}",digest or "") and any(info.get("url")==BASE+"data/artist-photos/"+a["id"]+"-"+digest[:16]+"."+ext for ext in ("jpg","png","webp"))
     rows = [r for r in rights if r.get("artist")==a["id"] and
             r.get("status")=="authorized" and isinstance(r.get("facebook"),dict) and
-            r["facebook"].get("url")==info.get("url") and
+            (r["facebook"].get("url")==info.get("url") or (hosted and r.get("url")==source and r["facebook"].get("url")==source)) and
             isinstance(r["facebook"].get("permission_evidence"),str) and
             r["facebook"]["permission_evidence"].strip() and
             isinstance(r.get("credit"),str) and r["credit"].strip()]
