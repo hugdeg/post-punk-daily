@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.request import Request
 from zoneinfo import ZoneInfo
 from catalog import BASE, catalog
-from publish import OPENER, request, meta_id, required, publish_facebook, eligible
+from publish import OPENER, request, meta_id, required, publish_facebook
 from facebook_static_caravan_once import PAGE, read_graph, run, result
 
 ARTIST = "pythies-paris"
@@ -15,14 +15,19 @@ DAY = "2026-12-26"
 AUTH = ARTIST + ":" + DAY + ":facebook"
 PHOTO_PATH = "data/whatsapp-photos/pythies-paris.jpg"
 PHOTO_BLOB = "87ebb5839159b24fd5e39af3de66454b2814fc23"
-CREDIT = "Photo : visuel fourni par l’éditeur (crédit photographe non confirmé)."
+CREDIT = "Photo promotionnelle : © Pythies Lise L promo · Mudwaves."
 
 def git_blob(data):
     return hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
 
 def select_artist(local, live, photo):
     items = [a for a in local if a["id"] == ARTIST and a["date"] == DAY]
-    if len(items) != 1 or eligible(items,live,DAY,DAY) != items:
+    if not isinstance(live,list):
+        raise ValueError("Invalid live manifest")
+    matches=[a for a in live if isinstance(a,dict) and a.get("id")==ARTIST]
+    # The generated WhatsApp link gains preview/version/UTM parameters at build time.
+    # Require exact parity for every other catalog field, including the Facebook caption and URL.
+    if len(items)!=1 or len(matches)!=1 or {k:v for k,v in items[0].items() if k!="whatsapp"}!={k:v for k,v in matches[0].items() if k!="whatsapp"}:
         raise ValueError("Deployed discovery does not match")
     if git_blob(photo) != PHOTO_BLOB or not photo.startswith(b"\xff\xd8"):
         raise ValueError("Approved photo does not match")
