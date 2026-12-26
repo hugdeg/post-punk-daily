@@ -7,7 +7,12 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : l’artiste présente un contact presse officiel https://www.agathaisdead.com/kontakt ; aucune licence explicite établie pour la photo VISIONS. Ne pas prétendre disposer d'une permission sans preuve."
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : l’artiste présente un contact presse officiel https://www.agathaisdead.com/kontakt ; aucune licence explicite établie pour la photo VISIONS. Ne pas prétendre disposer d'une permission sans preuve. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via email. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande.",
+    "request": {
+      "channel": "email",
+      "state": "sent",
+      "reported_on": "2026-12-26"
+    }
   },
   {
     "artist": "bart-and-the-brats",
@@ -17,7 +22,12 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : les mentions légales officielles https://www.coucoufest.fr/mentions-legales/ indiquent que les usages de reproduction ou publication nécessitent une autorisation écrite préalable ; demander au festival le titulaire et la portée exacte des droits. Demande préparée, non envoyée. Ne pas étendre l'usage à une copie ou publication sociale sans permission."
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : les mentions légales officielles https://www.coucoufest.fr/mentions-legales/ indiquent que les usages de reproduction ou publication nécessitent une autorisation écrite préalable ; demander au festival le titulaire et la portée exacte des droits. Demande préparée, non envoyée. Ne pas étendre l'usage à une copie ou publication sociale sans permission. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Messenger. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande.",
+    "request": {
+      "channel": "Messenger",
+      "state": "sent",
+      "reported_on": "2026-12-26"
+    }
   },
   {
     "artist": "bureau-de-change",
@@ -57,7 +67,12 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Dossier de presse officiel ; photo créditée. Portée précise de la réutilisation à confirmer. Recontrôle 21/12 : dossier presse officiel https://positionnuit.com/electronic-press-kit-epk avec crédits distincts par image ; aucune portée de licence explicite relevée ; conserver crédit actuel, pas de copie locale. Recontrôle 21/12 : formulaire officiel https://positionnuit.com/contact ; demande d'autorisation auprès du photographe ou du titulaire préparée, non envoyée."
+    "note": "Dossier de presse officiel ; photo créditée. Portée précise de la réutilisation à confirmer. Recontrôle 21/12 : dossier presse officiel https://positionnuit.com/electronic-press-kit-epk avec crédits distincts par image ; aucune portée de licence explicite relevée ; conserver crédit actuel, pas de copie locale. Recontrôle 21/12 : formulaire officiel https://positionnuit.com/contact ; demande d'autorisation auprès du photographe ou du titulaire préparée, non envoyée. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Bandcamp. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande.",
+    "request": {
+      "channel": "Bandcamp",
+      "state": "sent",
+      "reported_on": "2026-12-26"
+    }
   },
   {
     "artist": "schonwald",
@@ -67,7 +82,12 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : Identité du groupe et label confirmées https://www.manicdepression.fr/artists/schonwald/ ; contact officiel https://www.manicdepression.fr/contact/ cohérent avec le brouillon existant. Photographe et autorisation non établis."
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : Identité du groupe et label confirmées https://www.manicdepression.fr/artists/schonwald/ ; contact officiel https://www.manicdepression.fr/contact/ cohérent avec le brouillon existant. Photographe et autorisation non établis. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Bandcamp. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande.",
+    "request": {
+      "channel": "Bandcamp",
+      "state": "sent",
+      "reported_on": "2026-12-26"
+    }
   },
   {
     "artist": "the-sick-man-of-europe",
@@ -87,7 +107,12 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : agence https://intersection.be/fr/artists/turquoise attribue le visuel à Paul Marique ; aucune clause de réutilisation explicite relevée."
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : agence https://intersection.be/fr/artists/turquoise attribue le visuel à Paul Marique ; aucune clause de réutilisation explicite relevée. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Messenger. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le visuel de secours Le Vecteur demeure un dossier distinct, non couvert sans confirmation.",
+    "request": {
+      "channel": "Messenger",
+      "state": "sent",
+      "reported_on": "2026-12-26"
+    }
   },
   {
     "artist": "zipper-melbourne",
@@ -97,7 +122,12 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : article original Backseat Mafia du 31/03/2026 accessible, image présentée sans crédit individuel ni permission explicite relevée. Recontrôle 21/12 : canal éditorial officiel https://www.backseatmafia.com/about-contact/ ; demande d'identification du photographe et d'autorisation préparée, non envoyée."
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : article original Backseat Mafia du 31/03/2026 accessible, image présentée sans crédit individuel ni permission explicite relevée. Recontrôle 21/12 : canal éditorial officiel https://www.backseatmafia.com/about-contact/ ; demande d'identification du photographe et d'autorisation préparée, non envoyée. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Bandcamp. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande.",
+    "request": {
+      "channel": "Bandcamp",
+      "state": "sent",
+      "reported_on": "2026-12-26"
+    }
   },
   {
     "artist": "plum-chicago",
@@ -194,10 +224,14 @@
     "url": "https://thesquareball.net/wp-content/uploads/TSB-23-24-03-Static-Caravan.jpg",
     "source": "https://thesquareball.net/leeds-united/static-caravan/",
     "credit": "© Alex Reeve · The Square Ball (2023)",
-    "status": "pending_editor_approved",
-    "reviewed_on": "2026-12-24",
-    "permission_evidence": null,
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : lien distant uniquement, crédit et source visibles ; autorisation de copie locale non établie."
+    "status": "authorized",
+    "reviewed_on": "2026-12-26",
+    "permission_evidence": "26/12/2026 : l’éditeur confirme avoir obtenu l’autorisation d’utiliser la photo actuelle de Static Caravan (© Alex Reeve · The Square Ball), dans le cadre du suivi des droits des photographies. Confirmation déclarative ; détail de l’accord non transmis.",
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : lien distant uniquement, crédit et source visibles ; autorisation de copie locale non établie. Le 26/12/2026, l’éditeur confirme l’autorisation d’utilisation de cette photo. Utilisation éditoriale de la fiche enregistrée ; pas d’extension présumée à une copie locale, un recadrage ou la republication sur Facebook ou Instagram. Ne pas republier automatiquement la publication Facebook supprimée.",
+    "request": {
+      "state": "granted",
+      "reported_on": "2026-12-26"
+    }
   },
   {
     "artist": "the-rats-ghent",
@@ -207,7 +241,12 @@
     "status": "pending_editor_approved",
     "reviewed_on": "2026-12-25",
     "permission_evidence": null,
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage distant uniquement, sans copie locale. Photographie attribuée à Ward Van Hooreweghe d’après le nom du fichier. Autorisation spécifique en attente."
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage distant uniquement, sans copie locale. Photographie attribuée à Ward Van Hooreweghe d’après le nom du fichier. Autorisation spécifique en attente. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Messenger. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande.",
+    "request": {
+      "channel": "Messenger",
+      "state": "sent",
+      "reported_on": "2026-12-26"
+    }
   },
   {
     "artist": "pythies-paris",
@@ -217,6 +256,10 @@
     "status": "pending_editor_approved",
     "reviewed_on": "2026-12-26",
     "permission_evidence": null,
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage distant uniquement, crédit et source visibles. Photographie promotionnelle publiée par Mudwaves, légende © Pythies Lise L promo, chargement de l’image vérifié le 26/12/2026. Aucune licence de copie locale ou de republication présumée ; autorisation spécifique à confirmer. Le 26/12/2026, l’éditeur fournit directement IMG_5013.jpeg et demande explicitement son utilisation pour l’aperçu WhatsApp. Copie optimisée de ce seul fichier fourni : data/whatsapp-photos/pythies-paris.jpg ; aucune licence de tiers présumée, statut de l’autorisation du titulaire inchangé. Le 26/12/2026, l’éditeur confirme l’utilisation de la photo fournie pour le test Facebook ponctuel ; la preuve est sa confirmation dans la conversation, sans licence générale présumée pour la photo distante."
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage distant uniquement, crédit et source visibles. Photographie promotionnelle publiée par Mudwaves, légende © Pythies Lise L promo, chargement de l’image vérifié le 26/12/2026. Aucune licence de copie locale ou de republication présumée ; autorisation spécifique à confirmer. Le 26/12/2026, l’éditeur fournit directement IMG_5013.jpeg et demande explicitement son utilisation pour l’aperçu WhatsApp. Copie optimisée de ce seul fichier fourni : data/whatsapp-photos/pythies-paris.jpg ; aucune licence de tiers présumée, statut de l’autorisation du titulaire inchangé. Le 26/12/2026, l’éditeur confirme l’utilisation de la photo fournie pour le test Facebook ponctuel ; la preuve est sa confirmation dans la conversation, sans licence générale présumée pour la photo distante. Le 26/12/2026, l’éditeur signale avoir demandé l’autorisation d’utiliser la photo ; canal non précisé, réponse du titulaire et périmètre des droits toujours en attente.",
+    "request": {
+      "state": "sent",
+      "reported_on": "2026-12-26"
+    }
   }
 ]
