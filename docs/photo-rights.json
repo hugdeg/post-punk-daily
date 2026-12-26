@@ -109,14 +109,15 @@
     "url": "https://intersection.be/uploads/pictures/artists/small/turquoise-0.jpg",
     "source": "https://intersection.be/fr/artists/turquoise",
     "credit": "© Paul Marique · Intersection",
-    "status": "pending_existing",
-    "reviewed_on": "2026-12-18",
-    "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : agence https://intersection.be/fr/artists/turquoise attribue le visuel à Paul Marique ; aucune clause de réutilisation explicite relevée. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Messenger. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le visuel de secours Le Vecteur demeure un dossier distinct, non couvert sans confirmation.",
+    "status": "authorized",
+    "reviewed_on": "2026-12-26",
+    "permission_evidence": "26/12/2026 : l’éditeur confirme l’accord d’utilisation de la photo principale de Turquoise (© Paul Marique · Intersection), après demande via Messenger. Preuve déclarative ; texte de l’accord non transmis.",
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : agence https://intersection.be/fr/artists/turquoise attribue le visuel à Paul Marique ; aucune clause de réutilisation explicite relevée. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Messenger. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le visuel de secours Le Vecteur demeure un dossier distinct, non couvert sans confirmation. Le 26/12/2026, réponse positive rapportée par l’éditeur ; utilisation éditoriale de la photo principale autorisée. Étendue sociale, hébergement, adaptations et visuel distinct Le Vecteur non confirmés ; ne pas présumer une extension.",
     "request": {
       "channel": "Messenger",
-      "state": "sent",
-      "reported_on": "2026-12-26"
+      "state": "granted",
+      "reported_on": "2026-12-26",
+      "granted_reported_on": "2026-12-26"
     }
   },
   {
@@ -172,7 +173,7 @@
     "status": "pending_editor_approved",
     "reviewed_on": "2026-12-21",
     "permission_evidence": null,
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : pochette officielle de repli, lien distant uniquement, crédit officiel Bandcamp. Tous droits réservés ; aucune licence de réutilisation établie, jamais copier localement. Recontrôle 21/12 : contact officiel https://www.theleaflabel.com/contact/ ; demande distincte pour ce visuel de repli préparée en brouillon, non envoyée. Aucune nouvelle autorisation."
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : pochette officielle de repli, lien distant uniquement, crédit officiel Bandcamp. Tous droits réservés ; aucune licence de réutilisation établie, jamais copier localement. Recontrôle 21/12 : contact officiel https://www.theleaflabel.com/contact/ ; demande distincte pour ce visuel de repli préparée en brouillon, non envoyée. Aucune nouvelle autorisation. Le 26/12/2026, remplacée sur la fiche par le portrait officiel du profil Bandcamp choisi par l’éditeur ; conservée au registre à titre historique."
   },
   {
     "artist": "bureau-de-change",
@@ -271,5 +272,15 @@
       "reported_on": "2026-12-26",
       "granted_reported_on": "2026-12-26"
     }
+  },
+  {
+    "artist": "the-sick-man-of-europe",
+    "url": "https://f4.bcbits.com/img/0045986168_10.jpg",
+    "source": "https://thesickmanofeurope.bandcamp.com/album/the-intermittent-signal",
+    "credit": "Portrait officiel · The Sick Man Of Europe / Bandcamp · Photographe non confirmé",
+    "status": "pending_editor_approved",
+    "reviewed_on": "2026-12-26",
+    "permission_evidence": null,
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : lien distant uniquement, crédit et source visibles. Le 26/12/2026, l’éditeur demande expressément d’utiliser ce visuel exact. URL et image carrée noir et blanc vérifiées ; le lien du portrait de profil The Sick Man Of Europe sur la page officielle Bandcamp The Intermittent Signal pointe exactement vers ce JPEG. Crédit photographie Bella Keery indiqué pour l’album, mais attribution spécifique du portrait non confirmée. Aucune autorisation de copie locale, recadrage ou publication sociale présumée ; demande d’autorisation de ce visuel exact à tracer."
   }
 ]
