@@ -14,7 +14,9 @@ class TestPythies(TestCase):
     with patch("facebook_pythies_once.PHOTO_BLOB",git_blob(photo)):
       a=select_artist([A],[A],photo)
       self.assertEqual(a["image"],BASE+PHOTO_PATH)
-      self.assertIn("crédit photographe non confirmé",a["text"])
+      self.assertIn("Pythies Lise L promo",a["text"])
+      self.assertEqual(select_artist([A],[{**A,"whatsapp":"utm preview"}],photo)["image"],BASE+PHOTO_PATH)
+      with self.assertRaises(ValueError): select_artist([A],[{**A,"text":"wrong"}],photo)
       with self.assertRaises(ValueError): select_artist([A],[A],b"different")
  def test_post_with_photo(self):
     query=Mock(side_effect=[{"id":PAGE},{"data":[]},POST,WITH_PHOTO]);send=Mock(return_value=POST["id"])

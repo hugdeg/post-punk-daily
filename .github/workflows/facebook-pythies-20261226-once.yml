@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish_once:
-    if: github.ref == 'refs/heads/main' && github.repository == 'hugdeg/post-punk-daily' && github.run_attempt == 1 && github.event.before == '798b78a66f29402637967c3faa4cd1a349a5e0f1' && startsWith(github.event.head_commit.message, 'Publish authorized Pythies Facebook photo 2026-12-26')
+    if: github.ref == 'refs/heads/main' && github.repository == 'hugdeg/post-punk-daily' && github.run_attempt == 1 && github.event.before == 'c91d755bdf6ff9f671ff9296bf3442bb47a591f5' && startsWith(github.event.head_commit.message, 'Retry blocked preflight Pythies Facebook photo 2026-12-26')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
