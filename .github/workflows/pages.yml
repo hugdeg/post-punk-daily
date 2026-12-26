@@ -56,8 +56,11 @@ jobs:
           python3 -m unittest discover -s tests -p test_static_fallback.py -v
           python3 scripts/prepare_photos.py
           python3 scripts/resolve_site_icons.py
-          node scripts/generate_artist_pages.mjs
           python3 scripts/social/catalog.py
+          python3 -m unittest discover -s tests -p test_whatsapp_previews.py -v
+          python3 scripts/whatsapp_previews.py build
+          node scripts/generate_artist_pages.mjs
+          python3 scripts/whatsapp_previews.py check
           python3 scripts/check_social_manifest.py
           python3 scripts/social/readiness.py
           python3 scripts/check_seo.py
@@ -116,6 +119,8 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
       - name: Verify published SEO
         run: python3 scripts/check_seo.py --live
+      - name: Verify published WhatsApp previews
+        run: python3 scripts/whatsapp_previews.py live
       - name: Verify published social assets
         run: python3 scripts/check_social_manifest.py --live
       - name: Verify published photos
@@ -128,3 +133,4 @@ jobs:
         if: success() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[real-player-check]')))
         continue-on-error: true
         run: python3 scripts/check_real_players.py
+

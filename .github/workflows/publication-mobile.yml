@@ -116,4 +116,7 @@ jobs:
           artist = json.load(open(sys.argv[3], encoding='utf-8'))['artist']
           assert p.canonical == sys.argv[2] and artist['name'] in (p.title or ''), 'Wrong published page'
           PY
+          python3 -m pip install Pillow
+          python3 scripts/whatsapp_previews.py live --artist "$ARTIST_ID"
           printf '### Publication vérifiée\n\n%s\n\nOuvrir la fiche et utiliser son bouton WhatsApp.\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+

@@ -43,6 +43,7 @@ def check(live=False):
                 return response.read().decode("utf-8")
         return (Path("public")/(path+"index.html" if not path or path.endswith("/") else path)).read_text(encoding="utf-8")
     ids=json.loads(read("data/artists.json"))
+    previews=json.loads(read("data/whatsapp-previews.json"))
     assert ids and len(ids)==len(set(ids)) and all(re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",x) for x in ids)
     all_fr=["artistes/"+x+"/" for x in ids]
     en_ids=[x for x in ids if Page(read("artistes/"+x+"/")).alternates.get("en")==BASE+"en/artistes/"+x+"/"]
@@ -97,7 +98,9 @@ def check(live=False):
             assert BASE+("en/" if language=="en" else "") in internal, "resolved link to journal "+path
         image=page.meta.get("og:image")
         if image:
-            assert urlsplit(image).scheme=="https" and image in page.images and page.meta.get("twitter:image")==image, "inconsistent preview "+path
+            assert urlsplit(image).scheme=="https" and page.meta.get("twitter:image")==image, "inconsistent preview "+path
+            candidates = list(previews.values()) if path in ("","en/") else [previews[path.rstrip("/").split("/")[-1]]]
+            assert any(p["url"]==image and p["type"]==page.meta.get("og:image:type") and str(p["width"])==page.meta.get("og:image:width") and str(p["height"])==page.meta.get("og:image:height") for p in candidates), "preview manifest mismatch "+path
             assert page.meta.get("og:image:secure_url")==image, "secure preview image "+path
             assert page.meta.get("og:image:alt","").strip() and page.meta.get("twitter:image:alt")==page.meta["og:image:alt"], "preview image accessibility "+path
         else:
@@ -130,3 +133,4 @@ if __name__=="__main__":
             if not args.live or attempt==2:
                 print("PPD_DETAIL seo sitemap fail",str(e));raise
             time.sleep(20)
+

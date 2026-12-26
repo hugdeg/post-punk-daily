@@ -45,6 +45,9 @@ const localBody=(b,lang)=>lang==='en'?String(b.whatsappMessageEn||b.descEn||body
 const photoFor=b=>b.photo||photos[b.id];
 function https(v){if(!v)return '';try{let u=new URL(v,base);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}}
 const imageFor=b=>https(photoFor(b)?.url);
+const previews=JSON.parse(readFileSync(join(root,'data','whatsapp-previews.json'),'utf8'));
+const previewFor=b=>{const p=previews[b.id];if(!p||!https(p.url)||!p.type||!p.width||!p.height||!/^\w{64}$/.test(p.sha256))throw Error('Missing WhatsApp preview: '+b.id);return p};
+const previewVersions=Object.fromEntries(bands.map(b=>[b.id,previewFor(b).sha256.slice(0,12)]));
 const visitorCredit=b=>{const nick=typeof b.suggestedBy==='string'?b.suggestedBy.trim():'';return nick.length>=2&&nick.length<=32&&/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(nick)&&/\p{L}/u.test(nick)?'Proposé par : '+nick:''};
 const origin=(b,lang='fr')=>[city(b,lang),country(b,lang)].filter(Boolean).join(', ');
 const genres=(b,lang='fr')=>Array.isArray(b.genres)?b.genres.map(g=>lang==='en'?(enGenre[g]||g):g):[];
@@ -52,12 +55,12 @@ const description=(b,lang='fr')=>{
   const t=[b.name,genres(b,lang).join(', '),origin(b,lang)].filter(Boolean).join(' — ')+'. '+clean(lang==='en'?(b.descEn||localBody(b,lang)):(b.desc||body(b))).replace(/\s+/g,' ');
   return t.length<=170?t:t.slice(0,167).replace(/\s+\S*$/,'')+'…';
 };
-function tags(title,desc,url,image,alt,type='website',lang='fr',alternates=null){
+function tags(title,desc,url,image,alt,type='website',lang='fr',alternates=null,preview=null){
   return [
     '<link rel="canonical" href="'+esc(url)+'">',
     ...(alternates?Object.entries(alternates).map(([l,u])=>'<link rel="alternate" hreflang="'+esc(l)+'" href="'+esc(u)+'">'):[]),
     '<meta name="description" content="'+esc(desc)+'">',
-    ...Object.entries({'og:type':type,'og:site_name':'Post-Punk Daily','og:title':title,'og:description':desc,'og:url':url,'og:locale':lang==='en'?'en_GB':'fr_FR',...(image?{'og:image':image,'og:image:secure_url':image,'og:image:alt':alt}:{})}).map(([k,v])=>'<meta property="'+esc(k)+'" content="'+esc(v)+'">'),
+    ...Object.entries({'og:type':type,'og:site_name':'Post-Punk Daily','og:title':title,'og:description':desc,'og:url':url,'og:locale':lang==='en'?'en_GB':'fr_FR',...(image?{'og:image':image,'og:image:secure_url':image,'og:image:alt':alt,...(preview?{'og:image:type':preview.type,'og:image:width':preview.width,'og:image:height':preview.height}:{})}:{})}).map(([k,v])=>'<meta property="'+esc(k)+'" content="'+esc(v)+'">'),
     ...Object.entries({'twitter:card':image?'summary_large_image':'summary','twitter:title':title,'twitter:description':desc,...(image?{'twitter:image':image,'twitter:image:alt':alt}:{})}).map(([k,v])=>'<meta name="'+esc(k)+'" content="'+esc(v)+'">')
   ].join('\n');
 }
@@ -96,7 +99,7 @@ for(const b of sorted){
   seen.add(b.id);
 }
 function inject(title,meta,cards){
-  const page=html.replace('<title>Post-Punk Daily</title>',()=>'<title>'+esc(title)+'</title>\n'+meta).replace('<div id="cards"></div>',()=>'<div id="cards">'+cards+'</div>');
+  const page=html.replace('const previewVersions={};',()=> 'const previewVersions='+JSON.stringify(previewVersions)+';').replace('<title>Post-Punk Daily</title>',()=>'<title>'+esc(title)+'</title>\n'+meta).replace('<div id="cards"></div>',()=>'<div id="cards">'+cards+'</div>');
   if(!page.includes('rel="canonical"')||!page.includes('<article'))throw Error('SEO injection failed');
   return page;
 }
@@ -119,7 +122,7 @@ function localized(page,lang){
     });
 }
 for(const b of sorted){
-  const image=imageFor(b),photo=photoFor(b);
+  const image=imageFor(b),photo=photoFor(b),preview=previewFor(b);
   if(!image)console.warn('::warning::Aperçu sans image vérifiée : '+b.id);
   for(const lang of english(b)?['fr','en']:['fr']){
     const url=urlFor(b,lang),isEn=lang==='en';
@@ -128,7 +131,7 @@ for(const b of sorted){
     const artist=group(b),article={'@type':'BlogPosting','@id':url+'#discovery',headline:title,description:desc,articleBody:clean(localBody(b,lang)),inLanguage:lang,mainEntityOfPage:url,about:{'@id':artist['@id']},publisher:{'@type':'Organization',name:'Post-Punk Daily'},...(image?{image}:{}),...(https(b.source)?{citation:https(b.source)}:{})};
     const match=r=>String(r.artist).toLowerCase()===b.name.toLowerCase();
     const graph=[website,{'@type':'WebPage','@id':url,url,name:title,inLanguage:lang,isPartOf:{'@id':website['@id']},mainEntity:{'@id':article['@id']}},article,artist,...albumData(albums.filter(match)),...concertData(concerts.filter(match))];
-    const meta='<base href="'+(isEn?'../../../':'../../')+'">\n'+tags(title,desc,url,image,alt,'article',lang,english(b)?alternatives(urlFor(b),urlFor(b,'en')):null)+'\n'+jsonld(graph);
+    const meta='<base href="'+(isEn?'../../../':'../../')+'">\n'+tags(title,desc,url,preview.url,preview.kind==='card'?(isEn?'Post-Punk Daily discovery: ':'Découverte Post-Punk Daily : ')+b.name:alt,'article',lang,english(b)?alternatives(urlFor(b),urlFor(b,'en')):null,preview)+'\n'+jsonld(graph);
     const page=localized(inject(title,meta,staticCard(b,true,lang)).replace('class="skip-link" href="#heading"','class="skip-link" href="'+(isEn?'en/':'')+'artistes/'+esc(b.id)+'/#heading"').replace('<body>','<body data-artist="'+esc(b.id)+'">').replace('<div class="journal-intro">','<a class="action artist-return" href="'+(isEn?'en/':'./')+'">'+(isEn?'← All discoveries':'← Toutes les découvertes')+'</a><div class="journal-intro">'),lang);
     if(!page.includes('data-artist="'+b.id+'"'))throw Error('Invalid artist page: '+b.id);
     const dir=join(root,...(isEn?['en']:[]),'artistes',b.id);mkdirSync(dir,{recursive:true});
@@ -136,13 +139,13 @@ for(const b of sorted){
     console.log(b.id+' '+lang+' '+(image?'image configured':'no verified image')+' '+url);
   }
 }
-const first=sorted.find(b=>imageFor(b)),homeImage=first?imageFor(first):'';
+const first=sorted[0],homePreview=first?previewFor(first):null,homeImage=homePreview?.url||'';
 for(const lang of ['fr','en']){
   const isEn=lang==='en',url=base+(isEn?'en/':'');
   const homeTitle=isEn?'Post-Punk Daily — Post-punk, punk and new wave discoveries':'Post-Punk Daily — Découvertes post-punk, punk et new wave';
   const homeDesc=isEn?'Independent music journal: discover a post-punk, punk, new wave, cold wave or garage band from around the world every day. Listen and share.':'Journal musical indépendant : découvrez chaque jour un groupe post-punk, punk, new wave, cold wave ou garage du monde entier. Écoutez et partagez.';
   const homeGraph=[website,{'@type':'CollectionPage','@id':url,url,name:homeTitle,description:homeDesc,inLanguage:lang,isPartOf:{'@id':website['@id']},mainEntity:{'@type':'ItemList',name:isEn?'The discovery journal':'Le journal des découvertes',itemListElement:sorted.map((b,i)=>({'@type':'ListItem',position:i+1,url:urlFor(b,isEn&&english(b)?'en':'fr'),name:b.name}))}},...albumData(albums),...concertData(concerts)];
-  const homeMeta=(isEn?'<base href="../">\n':'')+tags(homeTitle,homeDesc,url,homeImage,first?(isEn?'Latest discovery: ':'Dernière découverte : ')+first.name:'','website',lang,alternatives(base,base+'en/'))+'\n'+jsonld(homeGraph);
+  const homeMeta=(isEn?'<base href="../">\n':'')+tags(homeTitle,homeDesc,url,homeImage,first?(isEn?'Latest discovery: ':'Dernière découverte : ')+first.name:'','website',lang,alternatives(base,base+'en/'),homePreview)+'\n'+jsonld(homeGraph);
   const target=isEn?join(root,'en'):root;mkdirSync(target,{recursive:true});
   writeFileSync(join(target,'index.html'),protect(localized(inject(homeTitle,homeMeta,sorted.map(b=>staticCard(b,false,lang)).join('\n')).replace('class="skip-link" href="#heading"','class="skip-link" href="'+(isEn?'en/':'')+'#heading"'),lang)));
 }
@@ -188,3 +191,4 @@ writeFileSync(join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n
 writeFileSync(join(root,'data','artists.json'),JSON.stringify([...seen],null,2)+'\n');
 writeFileSync(join(root,'data','artists-meta.json'),JSON.stringify(bands.map(b=>({id:b.id,name:b.name,genres:genres(b),country:b.country||''})),null,2)+'\n');
 console.log('Generated '+seen.size+' French and '+sorted.filter(english).length+' English artist pages, static content, sitemap and CSP.');
+
