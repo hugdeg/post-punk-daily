@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 const secret='synthetic_worker_credential_0123456789';
-let handler, row, gate, patches, reads, dbFailed, raceFinish;
+let handler, row, gate, patches, reads, dbFailed, raceFinish, siteLive;
 globalThis.Deno={env:{get:k=>({SUPABASE_URL:'https://synthetic.invalid',SUPABASE_SERVICE_ROLE_KEY:'mock',PPD_SOCIAL_WORKER_TOKEN:secret}[k])},serve:fn=>{handler=fn}};
 const reset=(extra={})=>{
  row={state:'pending',attempts:0,claim:null,updated_at:'2026-12-19T10:00:00Z',next_attempt_at:'2026-12-19T10:00:00Z',discovery_date:'2026-12-19',message:'Approved draft',...extra};
- gate=false;patches=0;reads=0;dbFailed=false;raceFinish=false;
+ gate=false;patches=0;reads=0;dbFailed=false;raceFinish=false;siteLive=false;
 };
 globalThis.fetch=async (url,opt)=>{
  const target=new URL(url);
+ if(target.origin==='https://post-punk-daily.deghorain.com'){assert.equal(target.pathname,'/data/social-publications.json');return Response.json(siteLive?[{id:'synthetic',date:row.discovery_date,url:'https://post-punk-daily.deghorain.com/artistes/synthetic/',text:'Approved draft'}]:[]);}
  assert.equal(target.origin,'https://synthetic.invalid',"No real network");
  assert.equal(target.pathname,'/rest/v1/ppd_social_publications');
  const q=target.searchParams;
@@ -95,4 +96,19 @@ assert.equal((await invoke({action:'claim',network:'threads'})).status,400);
 assert.equal((await invoke({action:'claim',artist_id:'invalid id'})).status,400);
 assert.equal(reads,0);assert.equal(patches,0);
 passed('unsupported network and invalid ID rejected before DB');
+reset({discovery_date:new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"})});
+const site_url='https://post-punk-daily.deghorain.com/artistes/synthetic/';
+assert.equal((await invoke({action:'claim_site',network:'instagram',site_url})).status,400);
+assert.equal((await invoke({action:'claim_site',site_url})).status,409);
+assert.equal(patches,0);
+siteLive=true;
+const siteClaim=await (await invoke({action:'claim_site',site_url})).json();
+assert.equal(siteClaim.state,'sending');assert.ok(siteClaim.claim);
+assert.equal((await (await invoke({action:'claim_site',site_url})).json()).claim,undefined);
+assert.deepEqual(await (await finish(siteClaim.claim,'uncertain')).json(),{state:'uncertain'});
+assert.deepEqual(await (await invoke({action:'claim_site',site_url})).json(),{state:'uncertain'});
+passed('site gate only Facebook, live manifest, first claim, no uncertain replay');
+reset({discovery_date:'2026-12-25'});siteLive=true;
+assert.equal((await invoke({action:'claim_site',site_url})).status,400);
+assert.equal(patches,0);passed('historical site publication excluded');
 console.log('PPD_SOCIAL_WORKER',scenarios.length,'synthetic scenarios; zero real calls');

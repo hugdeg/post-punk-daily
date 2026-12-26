@@ -1,0 +1,64 @@
+import os
+import sys
+import unittest
+from unittest.mock import patch
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts/social"))
+from facebook_after_site import candidates, approved_photo, dispatch, check_live, PAGE
+
+A={"id":"example","name":"Example","date":"2026-12-27","text":"Discovery","url":"https://post-punk-daily.deghorain.com/artistes/example/","whatsapp":"share"}
+INFO={"kind":"photo","url":"https://example.org/photo.jpg"}
+RIGHT={"artist":"example","status":"authorized","credit":"Artist promo","facebook":{"url":INFO["url"],"permission_evidence":"Explicit social use permission (test fixture)"}}
+class Ledger:
+    def __init__(self,state="pending"): self.calls=[]; self.state=state
+    def call(self,action,**kw):
+        self.calls.append((action,kw))
+        if action=="prepare": return {"state":self.state}
+        if action=="claim_site": return {"state":"sending","claim":"test"}
+        if action=="finish": return {"state":kw["state"]}
+        raise AssertionError(action)
+
+class Tests(unittest.TestCase):
+    def test_select(self):
+        for event,old,explicit in [("schedule",set(),""),("push",{"example"},""),("workflow_dispatch",set(),"")]:
+            self.assertEqual(candidates([A],event,old,explicit,"2026-12-27"),[])
+        self.assertEqual(candidates([A],"push",set(),"","2026-12-27"),[A])
+        self.assertEqual(candidates([A],"workflow_dispatch",set(),"example","2026-12-27"),[A])
+        self.assertEqual(candidates([dict(A,date="2026-12-25")],"push",set(),"","2026-12-27"),[])
+        self.assertEqual(candidates([A],"push",set(),"","2026-12-26"),[])
+        with self.assertRaises(ValueError): candidates([A,dict(A,id="other")],"push",set(),"","2026-12-27")
+
+    def test_live(self):
+        check_live(A,[dict(A,whatsapp="other")])
+        with self.assertRaises(ValueError): check_live(A,[dict(A,text="changed")])
+
+    def test_rights(self):
+        self.assertIsNone(approved_photo(A,[],INFO))
+        self.assertIsNone(approved_photo(A,[RIGHT],dict(INFO,kind="card")))
+        self.assertIsNone(approved_photo(A,[RIGHT],dict(INFO,url="https://example.org/other.jpg")))
+        self.assertIsNone(approved_photo(A,[dict(RIGHT,status="pending_editor_approved")],INFO))
+        self.assertEqual(approved_photo(A,[RIGHT],INFO)["image"],INFO["url"])
+
+    def test_block_without_photo(self):
+        ledger=Ledger()
+        def forbidden(*args): raise AssertionError("Unexpected call")
+        self.assertEqual(dispatch(A,None,INFO,ledger,forbidden,forbidden),"blocked")
+        self.assertEqual(ledger.calls[-1][1]["code"],"photo_rights_unconfirmed")
+
+    def test_no_replay(self):
+        for state in ("published","sending","uncertain","blocked"):
+            ledger=Ledger(state)
+            self.assertEqual(dispatch(A,None,INFO,ledger),state)
+            self.assertEqual(len(ledger.calls),1)
+
+    @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
+    def test_send(self):
+        photo=approved_photo(A,[RIGHT],INFO)
+        for outcome in [dict(state="published",code="confirmed_fb_photo",remote_id="123"),dict(state="uncertain",code="published_photo_not_verified",remote_id="123")]:
+            ledger=Ledger(); sent=[]
+            self.assertEqual(dispatch(A,photo,INFO,ledger,lambda *x: None,lambda a,t: sent.append(a) or outcome),outcome["state"])
+            self.assertEqual(sent,[photo])
+            self.assertEqual([x[0] for x in ledger.calls],["prepare","claim_site","finish"])
+            self.assertEqual(ledger.calls[-1][1]["remote_id"],"123" if outcome["state"]=="published" else None)
+
+if __name__=="__main__": unittest.main()
