@@ -294,10 +294,19 @@
     "url": "https://f4.bcbits.com/img/0007223234_10.jpg",
     "source": "https://thelineslondon.bandcamp.com/track/white-night",
     "credit": "The Lines / Bandcamp — photographie d’archive, photographe non identifié",
-    "status": "pending_editor_approved",
+    "status": "authorized",
     "reviewed_on": "2026-12-27",
-    "permission_evidence": null,
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage distant uniquement, crédit et source visibles. Photographie d’archive du profil officiel The Lines sur Bandcamp, URL de l’image ouverte et vérifiée le 27/12/2026. Photographe non identifié ; aucune autorisation de copie locale ou de republication présumée."
+    "permission_evidence": "27/12/2026 : l’éditeur confirme avoir déjà obtenu l’autorisation Facebook d’utiliser la photographie d’archive exacte de The Lines. Confirmation déclarative ; texte de l’accord et crédit photographique nominatif non transmis.",
+    "note": "Affichage distant sur le site au titre de la décision éditoriale du 21/12/2026. Accord Facebook déclaré le 27/12/2026 pour cette photographie exacte uniquement. Aucun accord distinct de copie/hébergement local ou d’adaptation n’est présumé.",
+    "request": {
+      "state": "granted",
+      "granted_reported_on": "2026-12-27"
+    },
+    "local_hosting": false,
+    "facebook": {
+      "url": "https://f4.bcbits.com/img/0007223234_10.jpg",
+      "permission_evidence": "27/12/2026 : confirmation explicite de l’éditeur dans la conversation de publication : « J’ai déjà obtenu l’autorisation Facebook de la photo »."
+    }
   },
   {
     "artist": "agatha-is-dead-berlin",

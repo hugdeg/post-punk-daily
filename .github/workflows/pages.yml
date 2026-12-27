@@ -12,6 +12,7 @@ on:
     - cron: "15 5 * * *"
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -131,6 +132,29 @@ jobs:
         with:
           path: public
           name: github-pages-${{ github.run_attempt }}
+      - name: Confirm uploaded Pages artifact is visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request, urllib.error
+          url = os.environ["GITHUB_API_URL"] + "/repos/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"] + "/artifacts?per_page=100"
+          expected = "github-pages-" + os.environ["GITHUB_RUN_ATTEMPT"]
+          for attempt in range(8):
+              try:
+                  request = urllib.request.Request(url, headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"})
+                  with urllib.request.urlopen(request, timeout=10) as response:
+                      data = json.load(response)
+                  if any(a.get("name")==expected and not a.get("expired") and a.get("size_in_bytes",0)>0 for a in data.get("artifacts",[])):
+                      print("Uploaded Pages artifact visible:",expected)
+                      time.sleep(3)
+                      break
+              except (OSError,ValueError):
+                  pass
+              if attempt==7:
+                  raise SystemExit("Pages artifact not visible; no deployment attempted")
+              time.sleep(5)
+          PY
       - uses: actions/deploy-pages@v4
         id: deploy
         with:

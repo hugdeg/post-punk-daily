@@ -42,3 +42,6 @@ The City Gates : [photo autorisée – Dino Chauvette](https://f4.bcbits.com/img
 Bonjour, je tiens Post-Punk Daily, un journal musical indépendant sans publicité, et souhaiterais présenter votre artiste avec ce visuel : [URL exacte]. Pourriez-vous confirmer si vous m'autorisez à l'utiliser sur le site et dans les aperçus de partage (WhatsApp et réseaux sociaux), à titre gratuit, avec le crédit que vous indiquez ? Merci de préciser le titulaire des droits, le crédit exact et les éventuelles restrictions. Si vous préférez, vous pouvez proposer une autre photo de presse expressément autorisée. Merci !
 
 Hello, I run Post-Punk Daily, an independent non-advertising music journal. May I use this specific image [exact URL] on the website and its social/WhatsApp sharing previews, free of charge, with your requested credit? Please confirm the rights holder, exact credit and any restrictions, or suggest an alternative press photo explicitly cleared for this purpose. Thank you!
+
+## The Lines — 27/12/2026
+Photo d’archive exacte : https://f4.bcbits.com/img/0007223234_10.jpg (The Lines / Bandcamp, photographe non identifié). L’éditeur confirme avoir obtenu l’autorisation Facebook. Preuve déclarative enregistrée ; pas d’autorisation de copie locale ou d’autres usages présumée. Le site conserve le lien distant.
