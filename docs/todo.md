@@ -61,3 +61,12 @@
 - [ ] Bloquer toute diffusion sans approbation explicite et conserver un historique des validations et échecs.
 
 **État :** mécanisme à développer ; aucune publication automatique multiréseaux active.
+
+## Veille quotidienne simplifiée — 27/12/2026
+
+- [x] Conserver la priorité FIFO des suggestions déjà validées et la validation ChatGPT unique pour les découvertes IA.
+- [x] Fast path GitHub pour une nouvelle découverte atomique limitée aux trois fichiers publics; contrôles techniques complets sur les autres changements.
+- [x] Déclenchement des playlists uniquement après confirmation du partage WhatsApp; contrôle ciblé d'un ID.
+- [ ] Confirmer en conditions réelles le prochain artiste accepté : site, Facebook, aperçu WhatsApp, puis playlists après partage.
+- [ ] Enrichissement indépendant des sources (normalisation URL, médias/labels, flux RSS vérifiés, synchronisation Sources) : étendre le registre existant sans bloquer la publication.
+- [ ] Graphe de connaissances privé : relations vérifiées artiste/source, y compris propositions non publiées; visualisation et filtres PPD Admin; aucune exposition des décisions/pseudonymes privés.

@@ -222,8 +222,16 @@ def main():
     parser.add_argument("--catalogue", default="index.html")
     parser.add_argument("--output", default="monitoring/playlists")
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--artist", help="ID de la seule découverte partagée")
     args = parser.parse_args()
-    rows = run(catalogue(args.catalogue), args.apply)
+    bands = catalogue(args.catalogue)
+    if args.artist:
+        bands = [b for b in bands if b.get("id") == args.artist]
+        if len(bands) != 1:
+            parser.error("Artist ID absent or ambiguous in public catalogue")
+    if args.apply and not args.artist:
+        parser.error("--apply requires the explicit shared --artist")
+    rows = run(bands, args.apply)
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps({"checked": datetime.now(timezone.utc).isoformat(), "rows": rows}, ensure_ascii=False, indent=2))

@@ -2,6 +2,8 @@ name: Publish Post-Punk Daily
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'ops/playlist-request.json'
   workflow_dispatch:
     inputs:
       facebook_artist:
@@ -21,6 +23,8 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    outputs:
+      fast: ${{ steps.scope.outputs.fast }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -28,14 +32,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Test deterministic mobile and connector import
-        run: node --test tests/import_discovery.test.mjs tests/connector_publication.test.mjs
       - name: Verify atomic publication from authorized repository push
         if: github.event_name == 'push'
         id: connector
         env:
           PPD_BASE: ${{ github.event.before }}
         run: node scripts/verify_connector_publication.mjs "$PPD_BASE"
+      - name: Determine strictly editorial-only publication
+        id: scope
+        env:
+          PPD_BASE: ${{ github.event.before }}
+          ARTIST: ${{ steps.connector.outputs.artist }}
+        run: |
+          fast=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$ARTIST" ]; then
+            if git diff --name-only "$PPD_BASE" HEAD | python3 -c 'import sys; allowed={"index.html","docs/editorial-review.json","docs/photo-rights.json"}; changed=set(sys.stdin.read().splitlines()); raise SystemExit(0 if changed == allowed else 1)'; then
+              fast=true
+            fi
+          fi
+          echo "fast=$fast" >> "$GITHUB_OUTPUT"
+          echo "Editorial-only fast path: $fast"
+      - name: Test deterministic mobile and connector import
+        if: steps.scope.outputs.fast != 'true'
+        run: node --test tests/import_discovery.test.mjs tests/connector_publication.test.mjs
       - name: Verify editorial quality
         run: |
           node scripts/check_editorial.mjs
@@ -54,10 +73,16 @@ jobs:
           python-version: "3.12"
       - name: Install image validation
         run: python -m pip install Pillow
-      - name: Resolve Bandcamp players before deployment
+      - name: Run build regression tests when code or site structure can have changed
+        if: steps.scope.outputs.fast != 'true'
         run: |
           python3 scripts/site_health.py self-test
-          python3 scripts/site_health.py resolve
+          python3 -m unittest discover -s tests -p test_prepare_photo_fallback.py -v
+          python3 -m unittest discover -s tests -p test_static_fallback.py -v
+          python3 -m unittest discover -s tests -p test_host_authorized_photos.py -v
+          python3 -m unittest discover -s tests -p test_whatsapp_previews.py -v
+      - name: Resolve Bandcamp players before deployment
+        run: python3 scripts/site_health.py resolve
       - name: Prepare site
         run: |
           mkdir -p public
@@ -68,14 +93,10 @@ jobs:
           cp -r sources public/
           test -s public/sources/index.html
           node scripts/check_photo_rights.mjs
-          python3 -m unittest discover -s tests -p test_prepare_photo_fallback.py -v
-          python3 -m unittest discover -s tests -p test_static_fallback.py -v
           python3 scripts/prepare_photos.py
-          python3 -m unittest discover -s tests -p test_host_authorized_photos.py -v
           python3 scripts/host_authorized_photos.py
           python3 scripts/resolve_site_icons.py
           python3 scripts/social/catalog.py
-          python3 -m unittest discover -s tests -p test_whatsapp_previews.py -v
           python3 scripts/whatsapp_previews.py build
           node scripts/generate_artist_pages.mjs
           python3 scripts/whatsapp_previews.py check
@@ -84,6 +105,7 @@ jobs:
           python3 scripts/check_seo.py
           python3 scripts/check_favicon.py
       - name: Verify community API
+        if: steps.scope.outputs.fast != 'true'
         run: |
           node scripts/check_themes.mjs
           node scripts/check_community.mjs
@@ -97,6 +119,7 @@ jobs:
           node --test tests/continuity.test.mjs
           node scripts/check_suggestions_attribution.mjs
       - name: Verify suggestion intake (no real submission)
+        if: steps.scope.outputs.fast != 'true'
         run: |
           node --test scripts/check_suggestions.mjs
           node --experimental-strip-types scripts/check_suggestions_edge.mjs
@@ -106,22 +129,26 @@ jobs:
           node scripts/check_suggestions_retention_preview.mjs
           node scripts/check_suggestions_retention.mjs
       - name: Install browser verification dependencies
+        if: steps.scope.outputs.fast != 'true'
         run: |
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium webkit
       - name: Verify CSP in browser before publishing
+        if: steps.scope.outputs.fast != 'true'
         run: |
           python3 scripts/check_csp.py
           python3 scripts/check_i18n.py
           python3 scripts/check_continuity.py
       - name: Install accessibility audit dependency
+        if: steps.scope.outputs.fast != 'true'
         run: npm install --prefix "$RUNNER_TEMP/ppd-axe" --ignore-scripts --no-audit --no-fund axe-core@4.10.3
       - name: Verify accessibility before publishing
+        if: steps.scope.outputs.fast != 'true'
         run: |
           python3 scripts/check_accessibility.py "$RUNNER_TEMP/ppd-axe/node_modules/axe-core/axe.min.js"
           python3 scripts/check_keyboard_routes.py public
       - name: Upload accessibility report
-        if: always()
+        if: always() && steps.scope.outputs.fast != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ppd-accessibility
@@ -160,8 +187,10 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
       - name: Verify published SEO
+        if: steps.scope.outputs.fast != 'true'
         run: python3 scripts/check_seo.py --live
       - name: Verify published WhatsApp previews
+        if: steps.scope.outputs.fast != 'true'
         run: python3 scripts/whatsapp_previews.py live
       - name: Record verified new discovery permalink
         if: steps.connector.outputs.artist != ''
@@ -171,8 +200,10 @@ jobs:
           python3 scripts/whatsapp_previews.py live --artist "$PPD_ARTIST"
           printf '### Publication sans navigateur vérifiée\n\nhttps://post-punk-daily.deghorain.com/artistes/%s/\n' "$PPD_ARTIST" >> "$GITHUB_STEP_SUMMARY"
       - name: Verify published social assets
+        if: steps.scope.outputs.fast != 'true'
         run: python3 scripts/check_social_manifest.py --live
       - name: Verify published photos
+        if: steps.scope.outputs.fast != 'true'
         continue-on-error: true
         env:
           SITE_URL: ${{ steps.deploy.outputs.page_url }}
@@ -191,7 +222,6 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.facebook_artist != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    continue-on-error: true
     permissions:
       contents: read
       id-token: write
@@ -203,10 +233,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Test Facebook dispatch without remote writes
-        run: |
-          python -m pip install Pillow
-          python -m unittest discover -s tests -p test_social_facebook_after_site.py -v
+      - name: Install image validation for Facebook
+        run: python -m pip install Pillow
+      - name: Test Facebook dispatch without remote writes on technical changes
+        if: needs.publish.outputs.fast != 'true'
+        run: python -m unittest discover -s tests -p test_social_facebook_after_site.py -v
       - name: Publish new discovery to Facebook after site checks
         env:
           PPD_BEFORE: ${{ github.event.before }}

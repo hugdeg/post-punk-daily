@@ -1,5 +1,6 @@
 import os
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
@@ -56,8 +57,6 @@ class Playlists(unittest.TestCase):
         with patch.object(s,"api",side_effect=[{"items":[{"status":{"privacyStatus":"public"}}]},{}]), patch.object(s,"youtube_list",return_value={"abcdefghijk"}):
             self.assertEqual(s.youtube_state(b,set(),"PLtest","token",True),"ajoute_verifie")
 
-if __name__ == "__main__":
-    unittest.main()
 
 class LocalWorker(unittest.TestCase):
     def test_exact_result(self):
@@ -65,3 +64,23 @@ class LocalWorker(unittest.TestCase):
         self.assertTrue(exact_option("Select : British Rail Class 170 Turbostar, Static Caravan", "Static Caravan", "British Rail Class 170 Turbostar"))
         self.assertFalse(exact_option("Select : British Rail Class 170 Turbostar (live), Static Caravan", "Static Caravan", "British Rail Class 170 Turbostar"))
         self.assertFalse(exact_option("Select : British Rail Class 170 Turbostar, Other Artist", "Static Caravan", "British Rail Class 170 Turbostar"))
+
+class TargetedShare(unittest.TestCase):
+    def test_only_shared_artist(self):
+        other = {**B, "id": "other"}
+        with tempfile.TemporaryDirectory() as out, patch.object(sys, "argv", ["sync_playlists", "--apply", "--artist", B["id"], "--output", out]), patch.object(s, "catalogue", return_value=[B, other]), patch.object(s, "run", return_value=[]) as run:
+            self.assertEqual(s.main(), 0)
+            run.assert_called_once_with([B], True)
+    def test_no_bulk_apply(self):
+        with patch.object(sys, "argv", ["sync_playlists", "--apply"]), patch.object(s, "catalogue", return_value=[B]), patch.object(s, "run") as run:
+            with self.assertRaises(SystemExit):
+                s.main()
+            run.assert_not_called()
+    def test_unknown_artist_fails_closed(self):
+        with patch.object(sys, "argv", ["sync_playlists", "--apply", "--artist", "unknown"]), patch.object(s, "catalogue", return_value=[B]), patch.object(s, "run") as run:
+            with self.assertRaises(SystemExit):
+                s.main()
+            run.assert_not_called()
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,10 +1,13 @@
 # Playlists PPD sans IA
 
-Après chaque déploiement Pages réussi, un workflow indépendant contrôle le catalogue
-publié. L'échec d'une playlist n'annule jamais la publication du site. Il produit
-un rapport et un CSV de métadonnées Soundiiz dans les artefacts GitHub Actions ; la
-dernière découverte non confirmée déclenche un échec visible et une alerte.
-Les titres historiques sont contrôlés, pas ajoutés rétroactivement automatiquement.
+Après confirmation explicite « Partagé » par l'éditeur (WhatsApp), l'agent écrit dans
+`ops/playlist-request.json` sur main un JSON public précis : `{"version":1,"artist":"<id>","shared_on":"AAAA-MM-JJ"}`.
+Ce commit ne déclenche pas Pages; il déclenche le workflow indépendant `PPD - Playlists sans IA`.
+Ne jamais écrire ce fichier avant partage confirmé. Le workflow vérifie le permalien
+public et réconcilie uniquement l'ID demandé via `--artist`. Une relance ne doit
+pas dupliquer les pistes. Le mode workflow_dispatch exige aussi l'identifiant explicitement partagé.
+L'échec d'une playlist n'annule jamais la publication du site. Rapport et CSV de métadonnées
+Soundiiz dans les artefacts ; aucune autre découverte n'est ajoutée par ce déclencheur.
 Aucune piste audio n'est téléchargée ni diffusée.
 
 - Deezer maître : https://www.deezer.com/playlist/16120901463. Lecture via API officielle ;
@@ -29,8 +32,8 @@ Aucune piste audio n'est téléchargée ni diffusée.
   Sans ID vidéo, laisser en attente. L'identifiant de la playlist YouTube a été confirmé : PLIH7fFAL27l8. Le rapport ne prétend jamais confirmer une exécution Soundiiz.
 
 Les lecteurs existants, les textes et les choix de suivi ne sont pas modifiés.
-Le workflow peut être lancé manuellement depuis Actions ; ne pas lancer sur une branche
-tierce. Les secrets ne sont ni stockés dans le dépôt ni écrits dans le rapport.
+Le workflow peut être lancé manuellement depuis Actions seulement après partage confirmé,
+avec l'identifiant de l'artiste; ne pas lancer sur une branche tierce. Les secrets ne sont ni stockés dans le dépôt ni écrits dans le rapport.
 
 ## Vérification du 24 décembre 2026
 
