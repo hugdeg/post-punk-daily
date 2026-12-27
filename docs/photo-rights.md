@@ -11,7 +11,7 @@ Mise à jour : 24/12/2026. **Le crédit n'est pas une licence.** La décision de
 | glittering-insects | [Pochette officielle du disque · Total Punk Records · crédit graphique non identifié](https://totalpunkrecords.com/products/glittering-insects-glittering-insects-lp-preorder) | À confirmer |
 | necklace-johannesburg | [© Ilze Mari Wessels · Punkinfocus](https://punkinfocus.com/necklace-manual-breather-debut-album-brazil-tour/) | À confirmer |
 | position-nuit | [Credit: Kourosh Erfanian](https://positionnuit.com/electronic-press-kit-epk) | Autorisation éditoriale confirmée le 27/12/2026 ; hébergement local permis |
-| schonwald | [Crédit photographique non identifié](https://post-punk-daily.deghorain.com/data/artist-photos/schonwald-0c008161dc47bfad.jpg) | Autorisation éditoriale confirmée le 27/12/2026 pour le portrait carré fourni ; original hébergé |
+| schonwald | [Schonwald](https://post-punk-daily.deghorain.com/data/artist-photos/schonwald-0c008161dc47bfad.jpg) | Autorisation éditoriale confirmée le 27/12/2026 pour le portrait carré fourni ; original hébergé |
 | the-sick-man-of-europe | [© Bella Keery · The Organ](https://organthing.com/2025/06/04/organ-thing-the-sick-man-of-europes-80s-sounding-slightly-post-punk-flavoured-crisp-clean-alternative-sounding-machine-driven-electronic-debut-album-is-about-to-land/) | À confirmer |
 | turquoise-bruxelles | [© Paul Marique · Intersection](https://intersection.be/fr/artists/turquoise) | À confirmer |
 | zipper-melbourne | [Backseat Mafia · Crédit photographique non identifié](https://www.backseatmafia.com/track-zipper-reveals-stunning-post-punk-new-single-hiko/) | Autorisation éditoriale confirmée le 27/12/2026 ; hébergement local permis |
