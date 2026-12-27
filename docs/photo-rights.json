@@ -69,16 +69,18 @@
     "artist": "position-nuit",
     "url": "https://images.zoogletools.com/s:bzglfiles/u/1331325/960a0ff1a73fa4b8eb732b1a1b02406dbbbf2e24/original/7bbc23d4-b57f-4ddc-936e-6b7c63f223b1.jpeg/!!/b:W1sicmVzaXplIiw1MDBdLFsibWF4Il0sWyJ3ZSJdXQ==/meta:eyJzcmNCdWNrZXQiOiJiemdsZmlsZXMifQ==.jpg",
     "source": "https://positionnuit.com/electronic-press-kit-epk",
-    "credit": "© Kourosh Erfanian · Dossier de presse officiel",
-    "status": "pending_existing",
-    "reviewed_on": "2026-12-18",
-    "permission_evidence": null,
-    "note": "Dossier de presse officiel ; photo créditée. Portée précise de la réutilisation à confirmer. Recontrôle 21/12 : dossier presse officiel https://positionnuit.com/electronic-press-kit-epk avec crédits distincts par image ; aucune portée de licence explicite relevée ; conserver crédit actuel, pas de copie locale. Recontrôle 21/12 : formulaire officiel https://positionnuit.com/contact ; demande d'autorisation auprès du photographe ou du titulaire préparée, non envoyée. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Bandcamp. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande.",
+    "credit": "Credit: Kourosh Erfanian",
+    "status": "authorized",
+    "reviewed_on": "2026-12-27",
+    "permission_evidence": "27/12/2026 : l’éditeur confirme avoir obtenu l’accord de POSITION NUIT pour l’utilisation de la photographie principale, avec le crédit exact demandé « Credit: Kourosh Erfanian ». Confirmation déclarative ; texte de l’accord non transmis.",
+    "note": "Dossier de presse officiel ; photo créditée. Portée précise de la réutilisation à confirmer. Recontrôle 21/12 : dossier presse officiel https://positionnuit.com/electronic-press-kit-epk avec crédits distincts par image ; aucune portée de licence explicite relevée ; conserver crédit actuel, pas de copie locale. Recontrôle 21/12 : formulaire officiel https://positionnuit.com/contact ; demande d'autorisation auprès du photographe ou du titulaire préparée, non envoyée. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Bandcamp. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le 27/12/2026, l’éditeur rapporte une réponse positive du groupe et précise le libellé de crédit à afficher : « Credit: Kourosh Erfanian ». Usage éditorial et hébergement local selon la décision du 26/12/2026 ; conserver la photographie originale et sa source. Ne pas présumer d’autorisation de republication sociale ou d’adaptation.",
     "request": {
       "channel": "Bandcamp",
-      "state": "sent",
-      "reported_on": "2026-12-26"
-    }
+      "state": "granted",
+      "reported_on": "2026-12-26",
+      "granted_reported_on": "2026-12-27"
+    },
+    "local_hosting": true
   },
   {
     "artist": "schonwald",

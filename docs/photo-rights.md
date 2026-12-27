@@ -10,7 +10,7 @@ Mise à jour : 24/12/2026. **Le crédit n'est pas une licence.** La décision de
 | bureau-de-change (secours) | [© Better Off Bed (crédit indiqué dans le nom du fichier) · Wall of Sound PR](https://wallofsoundpr.co.uk/bureau-de-change-sign-to-alcopop-records-reveal-new-single-the-gammons-lament/) | À confirmer |
 | glittering-insects | [Pochette officielle du disque · Total Punk Records · crédit graphique non identifié](https://totalpunkrecords.com/products/glittering-insects-glittering-insects-lp-preorder) | À confirmer |
 | necklace-johannesburg | [© Ilze Mari Wessels · Punkinfocus](https://punkinfocus.com/necklace-manual-breather-debut-album-brazil-tour/) | À confirmer |
-| position-nuit | [© Kourosh Erfanian · Dossier de presse officiel](https://positionnuit.com/electronic-press-kit-epk) | À confirmer |
+| position-nuit | [Credit: Kourosh Erfanian](https://positionnuit.com/electronic-press-kit-epk) | Autorisation éditoriale confirmée le 27/12/2026 ; hébergement local permis |
 | schonwald | [Photo officielle · SCHONWALD / Bandcamp · Photographe non identifié](https://schonwald.bandcamp.com/) | À confirmer |
 | the-sick-man-of-europe | [© Bella Keery · The Organ](https://organthing.com/2025/06/04/organ-thing-the-sick-man-of-europes-80s-sounding-slightly-post-punk-flavoured-crisp-clean-alternative-sounding-machine-driven-electronic-debut-album-is-about-to-land/) | À confirmer |
 | turquoise-bruxelles | [© Paul Marique · Intersection](https://intersection.be/fr/artists/turquoise) | À confirmer |
