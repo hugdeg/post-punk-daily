@@ -38,6 +38,9 @@ def mock(route):
                 data={"aal2":req.headers.get("authorization")=="Bearer synthetic-mfa-fixture","factors":[{"id":fixture_id,"factor_type":"totp","friendly_name":"Fixture"}]}
             elif action=="report":
                 data={"totals":{"sessions":1,"pages":1,"views":1,"votes":1,"likes":1,"pending":0},"daily":[],"artists":[{"id":ids[0],"views":1,"votes":1,"likes":1}],"sources":[{"label":"direct","value":1}],"devices":[],"platforms":[],"shares":[],"navigation":[],"filters":[]}
+            elif action=="photo-rights":
+                assert req.method=="POST" and req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
+                data={"revision":"a"*40,"photos":[{"artist_id":"synthetic-artist","name":"Photo fictive","role":"primary","state":"unconfirmed","url":"https://example.invalid/photo.jpg","source":"https://example.invalid/source","credit":"Crédit fictif","facebook":False}]}
             elif action=="comments": data={"comments":[]}
             elif action=="publications": data={"publications":[{"artist_id":"synthetic-artist","artist_name":"Publication fictive","discovery_date":"2026-12-19","network":"whatsapp","message":"Message de test","state":"manual","attempts":0,"updated_at":"2026-12-19T10:00:00Z"}],"more":False}
             elif action=="suggestions": data={"suggestions":[{"id":"first","artist_name":"Premier validé","nickname":"PunkFan1","state":"accepted","created_at":"2026-12-19T10:00:00Z","decision_at":"2026-12-19T11:00:00Z"},{"id":"second","artist_name":"Second validé","nickname":"PunkFan2","state":"accepted","created_at":"2026-12-18T10:00:00Z","decision_at":"2026-12-19T12:00:00Z"},{"id":fixture_id,"artist_name":"Fixture group","nickname":"PunkFan","state":"awaiting_validation","checked_at":"2026-12-19T10:00:00Z","review":{"artist":"Fixture group","origin":"Rennes","style":"Post-punk","description":"Fiche de test","listen_url":"https://example.invalid/listen","sources":["https://example.invalid/source"]}}]}
@@ -181,6 +184,7 @@ try:
                 expect(p.locator("#suggestionList article").nth(0)).to_contain_text("Position 1")
                 expect(p.locator("#suggestionList article").nth(1)).to_contain_text("Second validé")
                 expect(p.locator("#suggestionList article").nth(1)).to_contain_text("Position 2")
+                expect(p.locator("#photoRightsList")).to_contain_text("Photo fictive")
                 expect(p.locator("#publicationList")).to_contain_text("Publication fictive")
                 expect(p.get_by_role("button",name="Marquer partagé")).to_be_enabled()
                 expect(p.locator("#projectTasks")).to_contain_text("Action fictive")
