@@ -7,9 +7,20 @@ import tempfile
 import unittest
 from PIL import Image
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"scripts"))
-from host_authorized_photos import host,BASE,verify
+from host_authorized_photos import host,BASE,verify,image_extension,LIMIT
 
 class Tests(unittest.TestCase):
+    def test_authorized_high_resolution_file_keeps_original_and_checks_format(self):
+        image=io.BytesIO()
+        Image.new("RGB",(250,250)).save(image,format="JPEG")
+        data=image.getvalue()+b"\x00"*8_000_000
+        self.assertGreater(len(data),8_000_000)
+        self.assertEqual(image_extension(data,"image/jpeg"),"jpg")
+        self.assertEqual(image_extension(data,"application/octet-stream"),"jpg")
+        with self.assertRaises(ValueError):
+            image_extension(data,"text/html")
+        with self.assertRaises(ValueError):
+            image_extension(b"x"*(LIMIT+1),"image/jpeg")
     def test_exact_permission_only_for_both_catalogue_shapes(self):
         image=io.BytesIO();Image.new("RGB",(250,250)).save(image,format="JPEG");data=image.getvalue()
         def photo(slug):

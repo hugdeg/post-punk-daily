@@ -19,20 +19,24 @@ class Response(io.BytesIO):
     headers=Headers()
 
 class PhotoFallbackTest(unittest.TestCase):
-    def run_case(self, working):
+    def run_case(self, working, *, large=False, authorized=False):
         image=io.BytesIO()
         Image.new("RGB",(200,200)).save(image,format="JPEG")
+        data=image.getvalue()+(b"\x00"*8_000_000 if large else b"")
         attempts=[]
         def fetch(req,timeout):
             attempts.append(req.full_url)
             if req.full_url not in working:
                 raise TimeoutError("synthetic")
-            return Response(image.getvalue())
+            return Response(data)
         with tempfile.TemporaryDirectory() as d:
             old=os.getcwd()
             try:
                 os.chdir(d)
                 pathlib.Path("public").mkdir()
+                if authorized:
+                    pathlib.Path("docs").mkdir()
+                    pathlib.Path("docs/photo-rights.json").write_text(json.dumps([{"artist":"artist", **PRIMARY, "status":"authorized", "permission_evidence":"Synthetic", "local_hosting":True}]))
                 path=pathlib.Path("public/index.html")
                 path.write_text("const photos="+json.dumps({"artist":{**PRIMARY,"externalFallback":SECOND}})+";const photo=")
                 with patch("urllib.request.urlopen",side_effect=fetch),patch.dict(os.environ,{},clear=True):
@@ -41,6 +45,12 @@ class PhotoFallbackTest(unittest.TestCase):
                 self.assertEqual(list(pathlib.Path("public").iterdir()),[path])
                 return result,attempts
             finally: os.chdir(old)
+    def test_large_photo_requires_exact_authorization(self):
+        actual,attempts=self.run_case({PRIMARY["url"]},large=True,authorized=True)
+        self.assertEqual(attempts,[PRIMARY["url"]])
+        self.assertEqual(actual,{**PRIMARY,"externalFallback":SECOND})
+        actual,attempts=self.run_case({PRIMARY["url"]},large=True,authorized=False)
+        self.assertEqual(attempts,[PRIMARY["url"],SECOND["url"]])
     def test_primary_success(self):
         actual,attempts=self.run_case({PRIMARY["url"]})
         self.assertEqual(attempts,[PRIMARY["url"]])

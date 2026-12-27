@@ -9,20 +9,32 @@ if not match:
     raise SystemExit("Photo configuration missing")
 photos = json.loads(match.group(1))
 report = []
-def fetch(url):
+DEFAULT_LIMIT = 8_000_000
+AUTHORIZED_LIMIT = 32_000_000
+rights_path = pathlib.Path("docs/photo-rights.json")
+rights = json.loads(rights_path.read_text(encoding="utf-8")) if rights_path.is_file() else []
+def authorized(artist, candidate):
+    rows = [r for r in rights if r.get("artist") == artist and all(r.get(k) == candidate.get(k) for k in ("url", "source", "credit"))]
+    return len(rows) == 1 and rows[0].get("status") == "authorized" and isinstance(rows[0].get("permission_evidence"), str) and bool(rows[0]["permission_evidence"].strip()) and rows[0].get("local_hosting") is not False
+def fetch(url, approved=False):
     if urllib.parse.urlparse(url).scheme != "https":
         raise ValueError("HTTPS required")
     req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0 (compatible; Post-Punk-Daily/1.0)"})
     with urllib.request.urlopen(req, timeout=15) as response:
-        data = response.read(8_000_001)
+        limit = AUTHORIZED_LIMIT if approved else DEFAULT_LIMIT
+        data = response.read(limit + 1)
         mime = response.headers.get_content_type()
-    if not 0 < len(data) <= 8_000_000 or mime not in ("image/jpeg","image/png","image/webp"):
-        raise ValueError("Invalid image format or size")
+    if not 0 < len(data) <= limit:
+        raise ValueError("Invalid image size (limit "+str(limit)+" bytes)")
+    formats = {"JPEG":("image/jpeg","jpg"),"PNG":("image/png","png"),"WEBP":("image/webp","webp")}
     with Image.open(io.BytesIO(data)) as im:
+        detected = formats.get(im.format)
+        if not detected or (mime != detected[0] and not (approved and mime in ("application/octet-stream", "image/jpg"))):
+            raise ValueError("Invalid image format or MIME")
         if im.width < 160 or im.height < 160 or im.width * im.height > 40_000_000:
             raise ValueError("Invalid dimensions")
         im.verify()
-    return data, {"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[mime]
+    return data, detected[1]
 for artist, photo in photos.items():
     original = {k: photo[k] for k in ("url","credit","source","creditEn") if k in photo}
     fallback = photo.get("externalFallback")
@@ -32,7 +44,7 @@ for artist, photo in photos.items():
         try:
             if not candidate.get("credit") or not candidate.get("source"):
                 raise ValueError("Missing attribution")
-            data, ext = fetch(candidate["url"])
+            data, ext = fetch(candidate["url"], approved=authorized(artist, candidate))
             photo.update({k:candidate[k] for k in ("url","credit","source")})
             if candidate is fallback:
                 photo["externalFallback"] = original

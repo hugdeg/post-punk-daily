@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 BASE="https://post-punk-daily.deghorain.com/"
-LIMIT=8_000_000
+LIMIT=32_000_000  # This downloader runs only for exact authorized photos.
 FORMATS={"JPEG":("image/jpeg","jpg"),"PNG":("image/png","png"),"WEBP":("image/webp","webp")}
 def https(url):
     try:
@@ -29,7 +29,7 @@ def fetch(url):
 def image_extension(data,mime):
     if not 0<len(data)<=LIMIT: raise ValueError("Invalid image size")
     with Image.open(io.BytesIO(data)) as im:
-        if im.format not in FORMATS or FORMATS[im.format][0]!=mime or min(im.size)<160 or im.width*im.height>40_000_000:
+        if im.format not in FORMATS or (FORMATS[im.format][0]!=mime and mime not in ("application/octet-stream","image/jpg")) or min(im.size)<160 or im.width*im.height>40_000_000:
             raise ValueError("Invalid image format or dimensions")
         ext=FORMATS[im.format][1]
         im.verify()
@@ -65,7 +65,8 @@ def host(root,rights,retrieve=fetch):
             rel="data/artist-photos/"+slug+"-"+digest[:16]+"."+ext
             dest=root/rel;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
             p["originalUrl"]=url;p["url"]=BASE+rel
-            report[slug]={"url":p["url"],"source_url":url,"sha256":digest,"bytes":len(data),"type":mime}
+            canonical_mime=next(kind for kind,extension in FORMATS.values() if extension==ext)
+            report[slug]={"url":p["url"],"source_url":url,"sha256":digest,"bytes":len(data),"type":canonical_mime}
             print("Hosted authorized photo:",slug)
         except Exception:
             print("::warning::"+slug+": authorized photo could not be mirrored; remote link retained")
