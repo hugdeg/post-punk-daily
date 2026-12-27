@@ -32,6 +32,18 @@ class Playlists(unittest.TestCase):
     def test_verify_write(self):
         with patch.object(s,"api",side_effect=[{"data":[TRACK]},True]), patch.object(s,"deezer_list",return_value=[TRACK]):
             self.assertEqual(s.deezer_state(B,TRACK["title"],[],"token",True),"ajoute_verifie")
+    def test_the_lines_exact_provider_match(self):
+        b = {"name":"The Lines","id":"the-lines-london","date":"2026-12-27","desc":"Écouter « White Night »."}
+        track = {"id":2617018692,"title":"White Night","artist":{"name":"The Lines","id":400328}}
+        wrong = {**track,"id":888888}
+        self.assertEqual(s.exact_deezer(b,"White Night",[wrong,track]),["2617018692"])
+        with patch.object(s,"api") as api:
+            self.assertEqual(s.deezer_state(b,"White Night",[track],"token",True),"present_verifie")
+            self.assertEqual(s.youtube_state(b,{"XoyDyzBIhmQ"},"PLtest","token",True),"present_verifie")
+            api.assert_not_called()
+        with patch.object(s,"api",return_value=track) as api:
+            self.assertEqual(s.deezer_state(b,"White Night",[wrong],None,True),"autorisation_requise")
+            api.assert_called_once_with(s.DEEZER + "/track/2617018692")
     def test_no_unverified_video(self):
         self.assertEqual(s.youtube_state({**B,"id":"unknown"},set(),"PLtest","token",True),"video_officielle_non_identifiee")
     def test_youtube_duplicate(self):

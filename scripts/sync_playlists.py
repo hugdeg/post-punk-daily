@@ -14,8 +14,10 @@ DEEZER = "https://api.deezer.com"
 YT = "https://www.googleapis.com/youtube/v3"
 MASTER = "16120901463"
 YOUTUBE_PLAYLIST = "PLIH7fFAL27l8"
-# Verified exact studio track through Soundiiz on 2026-12-24.
-VERIFIED_VIDEOS = {"static-caravan-leeds": "uZOQCi-Oduc"}
+# Exact provider matches verified in playlist membership through Soundiiz.
+# The Lines: Soul Jazz Records compilation, 3:25, confirmed 2026-12-27.
+VERIFIED_DEEZER = {"the-lines-london": ("2617018692", "400328")}
+VERIFIED_VIDEOS = {"static-caravan-leeds": "uZOQCi-Oduc", "the-lines-london": "XoyDyzBIhmQ"}
 START = "2026-12-24"  # Earlier editorial entries are audited, not automatically inserted.
 
 
@@ -83,11 +85,14 @@ def exact_deezer(b, title, rows):
     artist_url = (b.get("socials") or {}).get("deezer", "")
     m = re.fullmatch(r"https://(?:www\.)?deezer\.com/(?:[a-z]{2}/)?artist/(\d+)/?", artist_url)
     matches = {}
+    approved = VERIFIED_DEEZER.get(b.get("id"))
     for r in rows:
         a = r.get("artist") or {}
         if norm(a.get("name", "")) != norm(b["name"]) or norm(r.get("title", "")) != norm(title):
             continue
         if m and str(a.get("id")) != m[1]:
+            continue
+        if approved and (str(r.get("id")), str(a.get("id"))) != approved:
             continue
         if str(r.get("id", "")).isdigit():
             matches[str(r["id"])] = r
@@ -118,7 +123,11 @@ def deezer_state(b, title, rows, token, apply):
     if exact_deezer(b, title, rows):
         return "present_verifie"
     try:
-        results = api(DEEZER + "/search/track", {"q": f'artist:"{b["name"]}" track:"{title}"', "limit": 50})
+        approved = VERIFIED_DEEZER.get(b.get("id"))
+        if approved:
+            results = {"data": [api(DEEZER + "/track/" + approved[0])]}
+        else:
+            results = api(DEEZER + "/search/track", {"q": f'artist:"{b["name"]}" track:"{title}"', "limit": 50})
         ids = exact_deezer(b, title, results["data"])
         if not ids:
             return "aucune_correspondance_exacte"
