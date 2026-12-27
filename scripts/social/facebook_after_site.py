@@ -17,6 +17,12 @@ START = "2026-12-26"
 def candidates(local, event, previous, explicit, today):
     if event == "push":
         items = [a for a in local if a["id"] not in previous]
+        # An earlier push can add the artist but fail before deployment. A
+        # subsequent repair push must still process that same day's artist;
+        # the persistent ledger refuses replay of published/uncertain/sending
+        # or blocked entries. No historical fallback on schedules or later days.
+        if not items:
+            items = [a for a in local if a["date"] == today and a["id"] in previous]
     elif event == "workflow_dispatch" and explicit:
         items = [a for a in local if a["id"] == explicit]
         if len(items) != 1:

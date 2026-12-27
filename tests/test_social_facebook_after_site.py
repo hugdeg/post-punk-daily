@@ -20,13 +20,26 @@ class Ledger:
 
 class Tests(unittest.TestCase):
     def test_select(self):
-        for event,old,explicit in [("schedule",set(),""),("push",{"example"},""),("workflow_dispatch",set(),"")]:
+        for event,old,explicit in [("schedule",set(),""),("workflow_dispatch",set(),"")]:
             self.assertEqual(candidates([A],event,old,explicit,"2026-12-27"),[])
         self.assertEqual(candidates([A],"push",set(),"","2026-12-27"),[A])
         self.assertEqual(candidates([A],"workflow_dispatch",set(),"example","2026-12-27"),[A])
         self.assertEqual(candidates([dict(A,date="2026-12-25")],"push",set(),"","2026-12-27"),[])
         self.assertEqual(candidates([A],"push",set(),"","2026-12-26"),[])
         with self.assertRaises(ValueError): candidates([A,dict(A,id="other")],"push",set(),"","2026-12-27")
+
+    def test_repair_push_same_day_only(self):
+        old = dict(A,id="older",date="2026-12-26")
+        self.assertEqual(candidates([old,A],"push",{"older","example"},"","2026-12-27"),[A])
+        self.assertEqual(candidates([old,A],"push",{"older","example"},"","2026-12-28"),[])
+        self.assertEqual(candidates([old,A],"schedule",set(),"","2026-12-27"),[])
+        with self.assertRaises(ValueError):
+            candidates([A,dict(A,id="other")],"push",{"example","other"},"","2026-12-27")
+        # A same-day repair cannot resend an artist whose ledger is terminal.
+        for state in ("published","sending","uncertain","blocked"):
+            ledger=Ledger(state)
+            self.assertEqual(dispatch(A,None,INFO,ledger),state)
+            self.assertEqual([x[0] for x in ledger.calls],["prepare"])
 
     def test_live(self):
         check_live(A,[dict(A,whatsapp="other")])
