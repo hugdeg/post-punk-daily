@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from catalog import BASE, catalog
 from publish import Ledger, request, required, meta_id, WORKER
 from facebook_pythies_once import confirm_photo
-from facebook_static_caravan_once import PAGE
+from facebook_static_caravan_once import PAGE, read_graph
 
 START = "2026-12-26"
 OIDC_AUDIENCE = "urn:ppd:facebook:ledger:v1"
@@ -33,8 +33,21 @@ class GitHubLedger:
     def call(self,action,**kw):
         return request(WORKER,dict(action=action,**kw),extra={"X-PPD-OIDC":github_id_token()})
 
+def push_explicit_artist(message):
+    # A narrowly scoped one-off request from the authorized main-branch commit.
+    lines=[x for x in message.splitlines() if x.startswith("PPD-Facebook-Artist:")]
+    if not lines:
+        return ""
+    if len(lines)!=1 or not re.fullmatch(r"PPD-Facebook-Artist: [a-z0-9]+(?:-[a-z0-9]+)*",lines[0]) or len(lines[0].split(": ",1)[1])>100:
+        raise ValueError("Invalid explicit Facebook request")
+    return lines[0].split(": ",1)[1]
+
 def candidates(local, event, previous, explicit, today):
-    if event == "push":
+    if event == "push" and explicit:
+        items = [a for a in local if a["id"] == explicit]
+        if len(items)!=1 or any(a["id"] not in previous and a["id"]!=explicit for a in local):
+            raise ValueError("Ambiguous one-off Facebook request")
+    elif event == "push":
         items = [a for a in local if a["id"] not in previous]
         # An earlier push can add the artist but fail before deployment. A
         # subsequent repair push must still process that same day's artist;
@@ -123,7 +136,8 @@ def main():
         raise ValueError("Repository guard")
     event=os.environ.get("GITHUB_EVENT_NAME")
     previous=previous_ids(os.environ.get("PPD_BEFORE")) if event=="push" else set()
-    items=candidates(catalog(),event,previous,os.environ.get("PPD_ARTIST"),dt.datetime.now(ZoneInfo("Europe/Paris")).date().isoformat())
+    explicit=push_explicit_artist(subprocess.check_output(["git","log","-1","--format=%B"],text=True)) if event=="push" else os.environ.get("PPD_ARTIST")
+    items=candidates(catalog(),event,previous,explicit,dt.datetime.now(ZoneInfo("Europe/Paris")).date().isoformat())
     if not items:
         print("Facebook: no new discovery; no external write.")
         return 0
@@ -142,6 +156,14 @@ def main():
         print("Facebook: GitHub OIDC authentication probe failed; no ledger or Meta write.",file=sys.stderr)
         return 1
     print("Facebook: GitHub OIDC ledger authenticated.")
+    # Read-only verification even while photographic permission is pending.
+    try:
+        if meta_id("PPD_FB_PAGE_ID")!=PAGE or str(read_graph("me?fields=id",required("PPD_FB_TOKEN")).get("id",""))!=PAGE:
+            raise ValueError("Wrong Page")
+    except Exception:
+        print("Facebook: read-only Page authentication failed; no write.",file=sys.stderr)
+        return 1
+    print("Facebook: Page token authenticated by read-only GET.")
     if photo is None:
         state="awaiting_photo_permission"
     else:

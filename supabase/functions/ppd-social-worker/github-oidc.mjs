@@ -22,7 +22,7 @@ export function expectedClaims(c,now){
     c.ref===REF&&c.ref_type==="branch"&&c.workflow_ref===WORKFLOW&&
     ["push","workflow_dispatch"].includes(c.event_name)&&c.runner_environment==="github-hosted"&&
     Number.isInteger(c.iat)&&Number.isInteger(c.nbf)&&Number.isInteger(c.exp)&&
-    c.iat<=now+30&&c.iat>=now-900&&c.nbf<=now+30&&c.nbf>=c.iat-30&&
+    c.iat<=now+30&&c.iat>=now-900&&c.nbf<=now+30&&c.nbf>=c.iat-900&&
     c.exp>now&&c.exp>c.iat&&c.exp-c.iat<=900;
 }
 let cache=null;

@@ -127,6 +127,7 @@ const oidc=await sign();
 const oidcCall=async(body,token=oidc,extra={})=>handler(new Request('https://worker.invalid',{method:'POST',headers:{'x-ppd-oidc':token,...extra},body:JSON.stringify(body)}));
 reset({discovery_date:new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})});
 assert.deepEqual(await (await oidcCall({action:'probe'})).json(),{ok:true,credential:'github-oidc'});
+assert.equal((await oidcCall({action:'probe'},await sign({nbf:n-600}))).status,200);
 assert.equal(reads,0);assert.equal(patches,0);
 for(const changes of [{aud:'other'},{iss:'https://evil.invalid'},{repository_id:'1'},{repository_owner_id:'1'},{workflow_ref:'other'},{ref:'refs/heads/test'},{event_name:'schedule'},{event_name:'pull_request'},{runner_environment:'self-hosted'},{exp:n-1},{nbf:n+60},{iat:n-2000},{sub:'repo:other'}]){
  assert.equal((await oidcCall({action:'probe'},await sign(changes))).status,403);

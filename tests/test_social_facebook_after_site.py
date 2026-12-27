@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts/social"))
-from facebook_after_site import candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE
+from facebook_after_site import candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE, push_explicit_artist
 
 A={"id":"example","name":"Example","date":"2026-12-27","text":"Discovery","url":"https://post-punk-daily.deghorain.com/artistes/example/","whatsapp":"share"}
 INFO={"kind":"photo","url":"https://example.org/photo.jpg"}
@@ -32,6 +32,16 @@ class Tests(unittest.TestCase):
         with patch.dict(os.environ,{"ACTIONS_ID_TOKEN_REQUEST_URL":"https://example.invalid/idtoken"}),patch("facebook_after_site.request") as request:
             with self.assertRaises(ValueError): github_id_token()
             request.assert_not_called()
+
+    def test_explicit_recovery_after_day_boundary(self):
+        message="Approve rights\n\nPPD-Facebook-Artist: example\n"
+        self.assertEqual(push_explicit_artist(message),"example")
+        self.assertEqual(push_explicit_artist("Ordinary fix"),"")
+        self.assertEqual(candidates([A],"push",{"example"},"example","2026-12-29"),[A])
+        self.assertEqual(candidates([A],"schedule",set(),"example","2026-12-29"),[])
+        with self.assertRaises(ValueError): push_explicit_artist(message+"PPD-Facebook-Artist: other")
+        with self.assertRaises(ValueError): push_explicit_artist("PPD-Facebook-Artist: ../other")
+        with self.assertRaises(ValueError): candidates([A,dict(A,id="other")],"push",{"example"},"example","2026-12-29")
 
     def test_select(self):
         for event,old,explicit in [("schedule",set(),""),("workflow_dispatch",set(),"")]:
