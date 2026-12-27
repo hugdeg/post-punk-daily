@@ -5,7 +5,7 @@ Mise à jour : 24/12/2026. **Le crédit n'est pas une licence.** La décision de
 | Artiste | Crédit/source indiqué | État |
 |---|---|---|
 | agatha-is-dead-berlin | [Marvin Machler · Snowhite PR](https://snowhitepr.com/promotion/agathaisdead_album_eng/lib/AiD!-Presse_MarvinMachler-22.jpg) | Autorisation éditoriale confirmée le 27/12/2026 (nouvelle photo) ; hébergement local permis |
-| bart-and-the-brats | [Source : CoucouFest 2026 · Crédit photographique non identifié](https://www.coucoufest.fr/) | À confirmer |
+| bart-and-the-brats | [Guillaume D'Arsène](https://post-punk-daily.deghorain.com/data/artist-photos/bart-and-the-brats-bdf96bf982c469e3.jpg) | Autorisation éditoriale confirmée le 27/12/2026 ; original hébergé |
 | bureau-de-change (photo principale) | [© Better Off Bed (crédit indiqué dans le nom du fichier) · Alcopop! Records](https://ilovealcopop.co.uk/collections/bureau-de-change) | Autorisation éditoriale confirmée le 27/12/2026 ; hébergement local permis |
 | bureau-de-change (secours) | [© Better Off Bed (crédit indiqué dans le nom du fichier) · Wall of Sound PR](https://wallofsoundpr.co.uk/bureau-de-change-sign-to-alcopop-records-reveal-new-single-the-gammons-lament/) | À confirmer |
 | glittering-insects | [Pochette officielle du disque · Total Punk Records · crédit graphique non identifié](https://totalpunkrecords.com/products/glittering-insects-glittering-insects-lp-preorder) | À confirmer |

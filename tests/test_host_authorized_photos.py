@@ -1,4 +1,5 @@
 import io
+import hashlib
 import json
 import pathlib
 import re
@@ -21,6 +22,25 @@ class Tests(unittest.TestCase):
             image_extension(data,"text/html")
         with self.assertRaises(ValueError):
             image_extension(b"x"*(LIMIT+1),"image/jpeg")
+    def test_supplied_original_is_verified_without_network(self):
+        image=io.BytesIO()
+        Image.new("RGB",(250,250)).save(image,format="JPEG")
+        data=image.getvalue()
+        digest=hashlib.sha256(data).hexdigest()
+        rel="data/artist-photos/test-"+digest[:16]+".jpg"
+        photo={"url":BASE+rel,"source":BASE+rel,"credit":"Fixture","editorial_only":True}
+        with tempfile.TemporaryDirectory() as d:
+            root=pathlib.Path(d)
+            p=root/"index.html";p.write_text("const bands="+json.dumps([{"id":"test"}])+";const photos="+json.dumps({"test":photo})+";const photo=")
+            target=root/rel;target.parent.mkdir(parents=True);target.write_bytes(data)
+            row={"artist":"test",**photo,"status":"authorized","permission_evidence":"Synthetic","sha256":digest}
+            def no_network(*_): self.fail("Local original must not be fetched remotely")
+            result=host(root,[row],no_network)
+            self.assertEqual(result["test"]["sha256"],digest)
+            self.assertEqual(target.read_bytes(),data)
+            verify(root)
+            target.write_bytes(data+b"x")
+            with self.assertRaises(ValueError): host(root,[row],no_network)
     def test_exact_permission_only_for_both_catalogue_shapes(self):
         image=io.BytesIO();Image.new("RGB",(250,250)).save(image,format="JPEG");data=image.getvalue()
         def photo(slug):

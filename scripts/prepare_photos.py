@@ -1,5 +1,5 @@
 """Validate artist photos and resolve only explicitly approved alternatives."""
-import json, pathlib, urllib.request, urllib.parse, re, io, os
+import json, pathlib, urllib.request, urllib.parse, re, io, os, hashlib
 from PIL import Image
 root = pathlib.Path("public")
 path = root / "index.html"
@@ -16,14 +16,28 @@ rights = json.loads(rights_path.read_text(encoding="utf-8")) if rights_path.is_f
 def authorized(artist, candidate):
     rows = [r for r in rights if r.get("artist") == artist and all(r.get(k) == candidate.get(k) for k in ("url", "source", "credit"))]
     return len(rows) == 1 and rows[0].get("status") == "authorized" and isinstance(rows[0].get("permission_evidence"), str) and bool(rows[0]["permission_evidence"].strip()) and rows[0].get("local_hosting") is not False
-def fetch(url, approved=False):
+def fetch(url, approved=False, artist=None):
     if urllib.parse.urlparse(url).scheme != "https":
         raise ValueError("HTTPS required")
-    req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0 (compatible; Post-Punk-Daily/1.0)"})
-    with urllib.request.urlopen(req, timeout=15) as response:
-        limit = AUTHORIZED_LIMIT if approved else DEFAULT_LIMIT
-        data = response.read(limit + 1)
-        mime = response.headers.get_content_type()
+    limit = AUTHORIZED_LIMIT if approved else DEFAULT_LIMIT
+    public_prefix = "https://post-punk-daily.deghorain.com/data/artist-photos/"
+    if url.startswith(public_prefix):
+        name = url.removeprefix(public_prefix)
+        local = re.fullmatch(r"([a-z0-9]+(?:-[a-z0-9]+)*)-([a-f0-9]{16})\.(jpg|png|webp)", name)
+        if not approved or not local or local[1] != artist:
+            raise ValueError("Unapproved or invalid local artist photo")
+        target = root / "data/artist-photos" / name
+        if target.stat().st_size > limit:
+            raise ValueError("Local image exceeds size budget")
+        data = target.read_bytes()
+        if hashlib.sha256(data).hexdigest()[:16] != local[2]:
+            raise ValueError("Local image digest mismatch")
+        mime = {"jpg":"image/jpeg","png":"image/png","webp":"image/webp"}[local[3]]
+    else:
+        req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0 (compatible; Post-Punk-Daily/1.0)"})
+        with urllib.request.urlopen(req, timeout=15) as response:
+            data = response.read(limit + 1)
+            mime = response.headers.get_content_type()
     if not 0 < len(data) <= limit:
         raise ValueError("Invalid image size (limit "+str(limit)+" bytes)")
     formats = {"JPEG":("image/jpeg","jpg"),"PNG":("image/png","png"),"WEBP":("image/webp","webp")}
@@ -44,7 +58,7 @@ for artist, photo in photos.items():
         try:
             if not candidate.get("credit") or not candidate.get("source"):
                 raise ValueError("Missing attribution")
-            data, ext = fetch(candidate["url"], approved=authorized(artist, candidate))
+            data, ext = fetch(candidate["url"], approved=authorized(artist, candidate), artist=artist)
             photo.update({k:candidate[k] for k in ("url","credit","source")})
             if candidate is fallback:
                 photo["externalFallback"] = original
@@ -59,9 +73,11 @@ for artist, photo in photos.items():
                 photo["url"] = dest.as_posix()
                 status = "Verified and copied locally"
             else:
-                status = "Verified external image; reuse permission unconfirmed"
+                status = "Verified authorized local original" if candidate["url"].startswith("https://post-punk-daily.deghorain.com/data/artist-photos/") else "Verified external image"
             break
         except Exception as exc:
+            if candidate["url"].startswith("https://post-punk-daily.deghorain.com/data/artist-photos/"):
+                raise ValueError("Invalid registered local artist photo: "+artist) from exc
             errors.append(str(exc))
     else:
         status = "Unavailable — source link retained; no substitute misidentified"

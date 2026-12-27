@@ -24,7 +24,7 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : les mentions légales officielles https://www.coucoufest.fr/mentions-legales/ indiquent que les usages de reproduction ou publication nécessitent une autorisation écrite préalable ; demander au festival le titulaire et la portée exacte des droits. Demande préparée, non envoyée. Ne pas étendre l'usage à une copie ou publication sociale sans permission. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Messenger. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le 27/12/2026, l’éditeur confirme avoir obtenu l’autorisation d’utiliser une nouvelle photographie de concert, fournie en pièce jointe, avec le crédit exact « Guillaume D'Arsène ». Cette autorisation concerne exclusivement le nouveau visuel, pas la photographie CoucouFest actuellement référencée. Remplacement et enregistrement de l’URL exacte à effectuer dès que le fichier original est accessible ; ne pas modifier le statut des droits de l’ancien visuel.",
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : les mentions légales officielles https://www.coucoufest.fr/mentions-legales/ indiquent que les usages de reproduction ou publication nécessitent une autorisation écrite préalable ; demander au festival le titulaire et la portée exacte des droits. Demande préparée, non envoyée. Ne pas étendre l'usage à une copie ou publication sociale sans permission. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Messenger. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le 27/12/2026, l’éditeur confirme avoir obtenu l’autorisation d’utiliser une nouvelle photographie de concert, fournie en pièce jointe, avec le crédit exact « Guillaume D'Arsène ». Cette autorisation concerne exclusivement le nouveau visuel, pas la photographie CoucouFest actuellement référencée. Remplacement et enregistrement de l’URL exacte à effectuer dès que le fichier original est accessible ; ne pas modifier le statut des droits de l’ancien visuel. Le 27/12/2026, photographie CoucouFest remplacée par la nouvelle photo de Guillaume D'Arsène, dont le fichier JPEG a été fourni directement par l’éditeur. Cet ancien visuel est conservé comme enregistrement historique uniquement.",
     "request": {
       "channel": "Messenger",
       "state": "sent",
@@ -328,5 +328,21 @@
       "granted_reported_on": "2026-12-27"
     },
     "local_hosting": true
+  },
+  {
+    "artist": "bart-and-the-brats",
+    "url": "https://post-punk-daily.deghorain.com/data/artist-photos/bart-and-the-brats-bdf96bf982c469e3.jpg",
+    "source": "https://post-punk-daily.deghorain.com/data/artist-photos/bart-and-the-brats-bdf96bf982c469e3.jpg",
+    "credit": "Guillaume D'Arsène",
+    "status": "authorized",
+    "reviewed_on": "2026-12-27",
+    "permission_evidence": "27/12/2026 : l’éditeur confirme avoir obtenu l’accord d’utilisation de cette nouvelle photographie de concert et fournit le fichier JPEG exact avec le crédit Guillaume D'Arsène. Confirmation déclarative ; texte de l’accord non transmis.",
+    "note": "Original fourni directement par l’éditeur : bart_and_the_brats.jpg, 2048 × 1520 px, 224643 octets, SHA-256 bdf96bf982c469e3bb7a04c433ba344f1ad1ad1fa97d50f95518cc2dcfe9ceb3. Hébergé sur Post-Punk Daily sans modification, signature conservée. Accord pour usage éditorial ; aucune extension de droits aux réseaux sociaux ou adaptations présumée. Le lien Facebook temporaire n’est pas publié.",
+    "request": {
+      "state": "granted",
+      "granted_reported_on": "2026-12-27"
+    },
+    "local_hosting": true,
+    "sha256": "bdf96bf982c469e3bb7a04c433ba344f1ad1ad1fa97d50f95518cc2dcfe9ceb3"
   }
 ]

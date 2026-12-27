@@ -58,17 +58,31 @@ def host(root,rights,retrieve=fetch):
         row=rows[0]
         if row.get("status")!="authorized" or not isinstance(row.get("permission_evidence"),str) or not row["permission_evidence"].strip() or row.get("local_hosting") is False:
             continue
-        if not https(url) or url.startswith(BASE): continue
+        if not https(url): continue
         try:
-            data,mime=retrieve(url);ext=image_extension(data,mime)
+            if url.startswith(BASE):
+                name=url.removeprefix(BASE+"data/artist-photos/") if url.startswith(BASE+"data/artist-photos/") else ""
+                local=re.fullmatch(r"([a-z0-9]+(?:-[a-z0-9]+)*)-([a-f0-9]{16})\.(jpg|png|webp)",name)
+                if not local or local[1]!=slug: raise ValueError("Invalid local photo path")
+                dest=root/"data/artist-photos"/name
+                if dest.stat().st_size>LIMIT: raise ValueError("Invalid image size")
+                data=dest.read_bytes()
+                if hashlib.sha256(data).hexdigest()[:16]!=local[2]: raise ValueError("Local photo hash mismatch")
+                if row.get("sha256") and hashlib.sha256(data).hexdigest()!=row["sha256"]: raise ValueError("Original photo hash mismatch")
+                mime=next(kind for kind,ext in FORMATS.values() if ext==local[3])
+            else:
+                data,mime=retrieve(url)
+            ext=image_extension(data,mime)
             digest=hashlib.sha256(data).hexdigest()
             rel="data/artist-photos/"+slug+"-"+digest[:16]+"."+ext
-            dest=root/rel;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
+            dest=root/rel;dest.parent.mkdir(parents=True,exist_ok=True)
+            if not url.startswith(BASE): dest.write_bytes(data)
             p["originalUrl"]=url;p["url"]=BASE+rel
             canonical_mime=next(kind for kind,extension in FORMATS.values() if extension==ext)
             report[slug]={"url":p["url"],"source_url":url,"sha256":digest,"bytes":len(data),"type":canonical_mime}
             print("Hosted authorized photo:",slug)
         except Exception:
+            if url.startswith(BASE): raise
             print("::warning::"+slug+": authorized photo could not be mirrored; remote link retained")
     for match,obj in sorted([(bmatch,bands),(pmatch,photos)],key=lambda x:x[0].start(1),reverse=True):
         html=html[:match.start(1)]+serialize(obj)+html[match.end(1):]

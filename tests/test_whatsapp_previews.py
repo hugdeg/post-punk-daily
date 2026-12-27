@@ -35,6 +35,12 @@ class PreviewTest(unittest.TestCase):
         target.write_bytes(b"bad")
         with self.assertRaises(Exception):
             wa.select_preview(self.root, "test", self.photo, fail)
+    def test_editorial_only_photo_keeps_original_branded_preview(self):
+        def fail(*_):
+            self.fail("Editorial-only photo should not be fetched for social preview")
+        result=wa.select_preview(self.root,"test",{**self.photo,"editorial_only":True},fail)
+        self.assertEqual(result["kind"],"card")
+        self.assertEqual(result["url"],wa.BASE+"data/social/test.jpg")
     def test_external_photo_preferred_without_copying(self):
         before = list(self.root.rglob("*"))
         result = wa.select_preview(self.root, "test", self.photo, lambda *_:(jpeg(),"image/jpeg"))

@@ -61,6 +61,10 @@ def select_preview(root, artist, photo, retrieve=fetch):
     if (root / supplied).is_file():
         url = BASE + supplied
         return dict(url=url, kind="photo", **local_image(root, url))
+    # An editorial-only permission must not create a new social preview.
+    if photo and photo.get("editorial_only") is True:
+        url = BASE + "data/social/" + artist + ".jpg"
+        return dict(url=url, kind="card", **local_image(root, url))
     original = urljoin(BASE, photo.get("url") or "") if photo else ""
     if original and original != BASE and public_https(original):
         try:

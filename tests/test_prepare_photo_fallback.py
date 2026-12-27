@@ -1,5 +1,6 @@
 """Synthetic tests of build-time photo fallback; no external network or copies."""
 import io
+import hashlib
 import json
 import os
 import pathlib
@@ -51,6 +52,35 @@ class PhotoFallbackTest(unittest.TestCase):
         self.assertEqual(actual,{**PRIMARY,"externalFallback":SECOND})
         actual,attempts=self.run_case({PRIMARY["url"]},large=True,authorized=False)
         self.assertEqual(attempts,[PRIMARY["url"],SECOND["url"]])
+    def test_authorized_supplied_original_is_read_from_build(self):
+        img=io.BytesIO()
+        Image.new("RGB",(200,200)).save(img,format="JPEG")
+        data=img.getvalue()
+        digest=hashlib.sha256(data).hexdigest()
+        rel="data/artist-photos/artist-"+digest[:16]+".jpg"
+        url="https://post-punk-daily.deghorain.com/"+rel
+        photo={"url":url,"source":url,"credit":"Fixture"}
+        with tempfile.TemporaryDirectory() as d:
+            old=os.getcwd()
+            try:
+                os.chdir(d)
+                p=pathlib.Path("public")/rel
+                p.parent.mkdir(parents=True)
+                p.write_bytes(data)
+                path=pathlib.Path("public/index.html")
+                catalog="const photos="+json.dumps({"artist":photo})+";const photo="
+                path.write_text(catalog)
+                pathlib.Path("docs").mkdir()
+                registry=pathlib.Path("docs/photo-rights.json")
+                registry.write_text(json.dumps([{"artist":"artist",**photo,"status":"authorized","permission_evidence":"Synthetic","local_hosting":True}]))
+                with patch("urllib.request.urlopen",side_effect=AssertionError("network not allowed")),patch.dict(os.environ,{},clear=True):
+                    runpy.run_path(str(SCRIPT),run_name="__main__")
+                    self.assertEqual(json.loads(re.search(r'const photos=(\{.*?\});const photo=',path.read_text()).group(1))["artist"],photo)
+                    path.write_text(catalog)
+                    p.write_bytes(data+b"x")
+                    with self.assertRaises(ValueError):
+                        runpy.run_path(str(SCRIPT),run_name="__main__")
+            finally: os.chdir(old)
     def test_primary_success(self):
         actual,attempts=self.run_case({PRIMARY["url"]})
         self.assertEqual(attempts,[PRIMARY["url"]])
