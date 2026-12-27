@@ -90,7 +90,7 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : Identité du groupe et label confirmées https://www.manicdepression.fr/artists/schonwald/ ; contact officiel https://www.manicdepression.fr/contact/ cohérent avec le brouillon existant. Photographe et autorisation non établis. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Bandcamp. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande.",
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : Identité du groupe et label confirmées https://www.manicdepression.fr/artists/schonwald/ ; contact officiel https://www.manicdepression.fr/contact/ cohérent avec le brouillon existant. Photographe et autorisation non établis. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via Bandcamp. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le 27/12/2026, remplacée par une nouvelle photographie fournie et autorisée explicitement par l’éditeur ; l’accord ne s’applique pas à ce fichier historique.",
     "request": {
       "channel": "Bandcamp",
       "state": "sent",
@@ -344,5 +344,23 @@
     },
     "local_hosting": true,
     "sha256": "bdf96bf982c469e3bb7a04c433ba344f1ad1ad1fa97d50f95518cc2dcfe9ceb3"
+  },
+  {
+    "artist": "schonwald",
+    "url": "https://post-punk-daily.deghorain.com/data/artist-photos/schonwald-0c008161dc47bfad.jpg",
+    "source": "https://post-punk-daily.deghorain.com/data/artist-photos/schonwald-0c008161dc47bfad.jpg",
+    "credit": "Crédit photographique non identifié",
+    "status": "authorized",
+    "reviewed_on": "2026-12-27",
+    "permission_evidence": "27/12/2026 : l’éditeur confirme l’accord d’utilisation de la nouvelle photographie carrée de SCHONWALD, puis confirme explicitement que le fichier schonwald-2.jpeg (portrait devant une architecture en béton) est bien le visuel autorisé. Confirmation déclarative ; texte de l’accord non transmis.",
+    "note": "Original JPEG fourni directement par l’éditeur : 930 × 930 px, 122653 octets, SHA-256 0c008161dc47bfadbac82e3faccd76ab45f02b92b0d3b566f837071c8c3e0163. Photographe non identifié selon l’éditeur ; crédit neutre demandé. Hébergement éditorial de l’original, sans modification ; aucune extension de droits présumée.",
+    "request": {
+      "channel": "Bandcamp",
+      "state": "granted",
+      "reported_on": "2026-12-26",
+      "granted_reported_on": "2026-12-27"
+    },
+    "local_hosting": true,
+    "sha256": "0c008161dc47bfadbac82e3faccd76ab45f02b92b0d3b566f837071c8c3e0163"
   }
 ]
