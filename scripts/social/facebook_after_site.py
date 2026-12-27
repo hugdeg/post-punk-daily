@@ -5,14 +5,33 @@ import os
 import re
 import subprocess
 import sys
+from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from catalog import BASE, catalog
-from publish import Ledger, request, required, meta_id
+from publish import Ledger, request, required, meta_id, WORKER
 from facebook_pythies_once import confirm_photo
 from facebook_static_caravan_once import PAGE
 
 START = "2026-12-26"
+OIDC_AUDIENCE = "urn:ppd:facebook:ledger:v1"
+
+def github_id_token():
+    url = urlsplit(required("ACTIONS_ID_TOKEN_REQUEST_URL"))
+    host = url.hostname or ""
+    if url.scheme != "https" or not host.endswith(".actions.githubusercontent.com") or url.username or url.password or url.port not in (None,443) or url.fragment:
+        raise ValueError("Invalid OIDC issuer URL")
+    params = [(k,v) for k,v in parse_qsl(url.query,keep_blank_values=True) if k != "audience"]
+    params.append(("audience", OIDC_AUDIENCE))
+    result = request(urlunsplit((url.scheme,url.netloc,url.path,urlencode(params),"")),token=required("ACTIONS_ID_TOKEN_REQUEST_TOKEN"))
+    token = result.get("value") if isinstance(result,dict) else None
+    if not isinstance(token,str) or not 100<len(token)<=16000 or not re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+",token):
+        raise ValueError("Invalid OIDC token")
+    return token
+
+class GitHubLedger:
+    def call(self,action,**kw):
+        return request(WORKER,dict(action=action,**kw),extra={"X-PPD-OIDC":github_id_token()})
 
 def candidates(local, event, previous, explicit, today):
     if event == "push":
@@ -113,7 +132,20 @@ def main():
     info=request(BASE+"data/whatsapp-previews.json")[a["id"]]
     rights=json.loads(Path("docs/photo-rights.json").read_text())
     photo=approved_photo(a,rights,info)
-    state=dispatch(a,photo,info,Ledger(required("PPD_SOCIAL_WORKER_TOKEN")))
+    # Prove the federated trust before any ledger mutation. A missing photo
+    # right is not a terminal attempt; permission may arrive after today.
+    ledger=GitHubLedger()
+    try:
+        if ledger.call("probe")!={"ok":True,"credential":"github-oidc"}:
+            raise ValueError("OIDC probe failed")
+    except Exception:
+        print("Facebook: GitHub OIDC authentication probe failed; no ledger or Meta write.",file=sys.stderr)
+        return 1
+    print("Facebook: GitHub OIDC ledger authenticated.")
+    if photo is None:
+        state="awaiting_photo_permission"
+    else:
+        state=dispatch(a,photo,info,ledger)
     msg=f"Facebook — {a['id']}: {state}"
     print(msg)
     if os.environ.get("GITHUB_STEP_SUMMARY"):

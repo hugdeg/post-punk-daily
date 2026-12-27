@@ -1,3 +1,4 @@
+import {verifyGithubOIDC} from './github-oidc.mjs';
 // Single-purpose credential. Never accept a service-role key from GitHub.
 const base=Deno.env.get("SUPABASE_URL")||"";
 function envKey(){try{return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||""}catch{return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||""}}
@@ -22,16 +23,28 @@ const validDate=(s:unknown)=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&
 const uuid=(s:unknown)=>typeof s==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s);
 Deno.serve(async req=>{
  if(req.method!=="POST")return reply({error:"method"},405);
- if(!await auth(req.headers.get("x-ppd-worker")||""))return reply({error:"forbidden"},403);
+ const oidc=req.headers.get("x-ppd-oidc")||"", legacy=req.headers.get("x-ppd-worker")||"";
+ if(oidc&&legacy)return reply({error:"forbidden"},403);
+ if(oidc?!await verifyGithubOIDC(oidc):!await auth(legacy))return reply({error:"forbidden"},403);
  try{
   if(Number(req.headers.get("content-length")||0)>10000)return reply({error:"size"},413);
   const raw=await req.text();if(raw.length>10000)return reply({error:"size"},413);
   let b;try{b=JSON.parse(raw)}catch{return reply({error:"invalid"},400)}
+  if(oidc&&b&&b.action==="probe"&&Object.keys(b).length===1)return reply({ok:true,credential:"github-oidc"});
+  // Federated identity is restricted to Facebook site dispatch; it cannot use
+  // the existing social-network or WhatsApp-gated claim path.
+  if(oidc&&(!b||b.network!=="facebook"||!["prepare","claim_site","finish"].includes(b.action)))return reply({error:"forbidden"},403);
   if(!b||!isId(b.artist_id)||!["facebook","instagram","whatsapp"].includes(b.network))return reply({error:"invalid"},400);
   const q={artist_id:"eq."+b.artist_id,network:"eq."+b.network};
   const now=new Date().toISOString();
   if(b.action==="prepare"){
    if(typeof b.artist_name!=="string"||!b.artist_name.trim()||b.artist_name.length>140||!validDate(b.discovery_date)||typeof b.message!=="string"||!b.message.trim()||b.message.length>2400)return reply({error:"invalid"},400);
+   if(oidc){
+    const manifest=await fetch("https://post-punk-daily.deghorain.com/data/social-publications.json",{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(5000)});
+    if(!manifest.ok)throw Error("site verification failure");
+    const live=await manifest.json();
+    if(!Array.isArray(live)||live.filter(x=>x.id===b.artist_id&&x.name===b.artist_name&&x.date===b.discovery_date&&typeof x.text==="string"&&(b.message===x.text||b.message.startsWith(x.text+"\n\nPhoto : "))).length!==1)return reply({error:"site_gate"},409);
+   }
    await db({on_conflict:"artist_id,network"},"POST",{artist_id:b.artist_id,artist_name:b.artist_name,discovery_date:b.discovery_date,network:b.network,message:b.message,state:b.network==="whatsapp"?"manual":"pending"},"resolution=ignore-duplicates,return=minimal");
   }
   const rows=await db({...q,select:"state,attempts,claim,updated_at,next_attempt_at,discovery_date,message"});

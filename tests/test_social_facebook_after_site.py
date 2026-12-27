@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts/social"))
-from facebook_after_site import candidates, approved_photo, dispatch, check_live, PAGE
+from facebook_after_site import candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE
 
 A={"id":"example","name":"Example","date":"2026-12-27","text":"Discovery","url":"https://post-punk-daily.deghorain.com/artistes/example/","whatsapp":"share"}
 INFO={"kind":"photo","url":"https://example.org/photo.jpg"}
@@ -19,6 +19,20 @@ class Ledger:
         raise AssertionError(action)
 
 class Tests(unittest.TestCase):
+    @patch.dict(os.environ,{"ACTIONS_ID_TOKEN_REQUEST_URL":"https://pipelines.actions.githubusercontent.com/idtoken?api-version=2.0","ACTIONS_ID_TOKEN_REQUEST_TOKEN":"synthetic"})
+    def test_oidc_token_and_ledger_scope(self):
+        token="a"*100+".b.c"
+        with patch("facebook_after_site.request",return_value={"value":token}) as request:
+            self.assertEqual(github_id_token(),token)
+            self.assertIn("audience=urn%3Appd%3Afacebook%3Aledger%3Av1",request.call_args.args[0])
+            self.assertEqual(request.call_args.kwargs["token"],"synthetic")
+        with patch("facebook_after_site.github_id_token",return_value=token),patch("facebook_after_site.request",return_value={"ok":True}) as request:
+            self.assertEqual(GitHubLedger().call("probe"),{"ok":True})
+            self.assertEqual(request.call_args.kwargs["extra"],{"X-PPD-OIDC":token})
+        with patch.dict(os.environ,{"ACTIONS_ID_TOKEN_REQUEST_URL":"https://example.invalid/idtoken"}),patch("facebook_after_site.request") as request:
+            with self.assertRaises(ValueError): github_id_token()
+            request.assert_not_called()
+
     def test_select(self):
         for event,old,explicit in [("schedule",set(),""),("workflow_dispatch",set(),"")]:
             self.assertEqual(candidates([A],event,old,explicit,"2026-12-27"),[])
