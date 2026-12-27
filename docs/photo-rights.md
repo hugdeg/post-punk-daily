@@ -14,7 +14,7 @@ Mise à jour : 24/12/2026. **Le crédit n'est pas une licence.** La décision de
 | schonwald | [Photo officielle · SCHONWALD / Bandcamp · Photographe non identifié](https://schonwald.bandcamp.com/) | À confirmer |
 | the-sick-man-of-europe | [© Bella Keery · The Organ](https://organthing.com/2025/06/04/organ-thing-the-sick-man-of-europes-80s-sounding-slightly-post-punk-flavoured-crisp-clean-alternative-sounding-machine-driven-electronic-debut-album-is-about-to-land/) | À confirmer |
 | turquoise-bruxelles | [© Paul Marique · Intersection](https://intersection.be/fr/artists/turquoise) | À confirmer |
-| zipper-melbourne | [Backseat Mafia · Crédit photographique non identifié](https://www.backseatmafia.com/track-zipper-reveals-stunning-post-punk-new-single-hiko/) | À confirmer |
+| zipper-melbourne | [Backseat Mafia · Crédit photographique non identifié](https://www.backseatmafia.com/track-zipper-reveals-stunning-post-punk-new-single-hiko/) | Autorisation éditoriale confirmée le 27/12/2026 ; hébergement local permis |
 
 | plum-chicago | [© Shannon Marks · Dossier de presse officiel PLUM](https://plumtheband.com/press) | Presse autorisée ; aperçus à confirmer |
 
