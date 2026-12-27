@@ -25,6 +25,16 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Test deterministic mobile and connector import
+        run: node --test tests/import_discovery.test.mjs tests/connector_publication.test.mjs
+      - name: Verify atomic publication from authorized repository push
+        if: github.event_name == 'push'
+        id: connector
+        env:
+          PPD_BASE: ${{ github.event.before }}
+        run: node scripts/verify_connector_publication.mjs "$PPD_BASE"
       - name: Verify editorial quality
         run: |
           node scripts/check_editorial.mjs
@@ -129,6 +139,13 @@ jobs:
         run: python3 scripts/check_seo.py --live
       - name: Verify published WhatsApp previews
         run: python3 scripts/whatsapp_previews.py live
+      - name: Record verified new discovery permalink
+        if: steps.connector.outputs.artist != ''
+        env:
+          PPD_ARTIST: ${{ steps.connector.outputs.artist }}
+        run: |
+          python3 scripts/whatsapp_previews.py live --artist "$PPD_ARTIST"
+          printf '### Publication sans navigateur vérifiée\n\nhttps://post-punk-daily.deghorain.com/artistes/%s/\n' "$PPD_ARTIST" >> "$GITHUB_STEP_SUMMARY"
       - name: Verify published social assets
         run: python3 scripts/check_social_manifest.py --live
       - name: Verify published photos

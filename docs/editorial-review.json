@@ -802,6 +802,50 @@
         }
       ],
       "note": "Pythies est le projet solo de Lise.L, avec des musiciennes invitées. Photographie promotionnelle récente identifiée et chargée sur la page source."
+    },
+    "the-lines-london": {
+      "checkedOn": "2026-12-27",
+      "reviewed": {
+        "name": "The Lines",
+        "date": "2026-12-27",
+        "city": "Londres",
+        "country": "Royaume-Uni",
+        "genres": [
+          "Post-punk",
+          "Art punk",
+          "Post-punk expérimental"
+        ],
+        "desc": "*The Lines* 🇬🇧 — Formé à Londres en 1977, ce groupe méconnu passe d’un punk mélodique aux guitares anguleuses à des textures rythmiques et dub. La compilation Memory Span (2008) rassemble ses premiers singles, dont « White Night ». Enregistré à l’époque, l’album inédit hull down est paru en 2016.",
+        "whatsappMessage": "*The Lines* 🇬🇧 — Formé à Londres en 1977, ce groupe méconnu passe d’un punk mélodique aux guitares anguleuses à des textures rythmiques et dub. La compilation Memory Span (2008) rassemble ses premiers singles, dont « White Night ». Enregistré à l’époque, l’album inédit hull down est paru en 2016.\n\nhttps://thelineslondon.bandcamp.com/track/white-night",
+        "source": "https://thelineslondon.bandcamp.com/album/memory-span",
+        "bandcamp": "https://thelineslondon.bandcamp.com/track/white-night",
+        "youtubeId": null,
+        "albumUrl": "https://thelineslondon.bandcamp.com/album/memory-span",
+        "infoUrl": "https://thelineslondon.bandcamp.com/"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://thelineslondon.bandcamp.com/track/white-night",
+          "supports": "Morceau, identité londonienne, période 1977–1982 et photographie d’archive sur le profil du groupe."
+        },
+        {
+          "type": "primary",
+          "url": "https://thelineslondon.bandcamp.com/album/memory-span",
+          "supports": "Compilation Memory Span (2008), évolution musicale et liste des morceaux."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.carparkrecords.com/news/the-lines-release-hull-down-on-acute-records/",
+          "supports": "Sortie d’archives hull down en 2016 et contexte des enregistrements."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.allmusic.com/artist/the-lines-mn0000995391",
+          "supports": "Identité, discographie et place dans l’histoire du post-punk britannique."
+        }
+      ],
+      "note": "Découverte patrimoniale : groupe formé en 1977, inactif depuis les années 1980 ; les sorties ultérieures sont des rééditions et archives. Photo d’archive officielle du profil Bandcamp, photographe non identifié."
     }
   }
 }
