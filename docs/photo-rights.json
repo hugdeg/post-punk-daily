@@ -7,7 +7,7 @@
     "status": "authorized",
     "reviewed_on": "2026-12-26",
     "permission_evidence": "26/12/2026 : l’éditeur confirme avoir obtenu l’accord d’utilisation de la photographie d’Agatha Is Dead! (© Marvin Machler · VISIONS), à la suite de sa demande par email. Confirmation déclarative ; texte de l’accord non transmis.",
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : l’artiste présente un contact presse officiel https://www.agathaisdead.com/kontakt ; aucune licence explicite établie pour la photo VISIONS. Ne pas prétendre disposer d'une permission sans preuve. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via email. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le 26/12/2026, réponse positive rapportée par l’éditeur : autorisation éditoriale d’utilisation de cette photo enregistrée. Portée précise sur les réseaux sociaux, l’hébergement local et les adaptations non communiquée ; ne pas présumer une extension générale. Aucune nouvelle diffusion déclenchée. Le 26/12/2026, l’éditeur précise que les visuels couverts par un accord d’utilisation peuvent être téléchargés et hébergés sur Post-Punk Daily pour la fiche éditoriale ; conserver le fichier original, sa source et son crédit. Cette décision n’étend pas les droits de republication sociale ou d’adaptation.",
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : l’artiste présente un contact presse officiel https://www.agathaisdead.com/kontakt ; aucune licence explicite établie pour la photo VISIONS. Ne pas prétendre disposer d'une permission sans preuve. Le 26/12/2026, l’éditeur indique avoir adressé une demande d’autorisation d’utilisation de la photo via email. Réponse et périmètre des droits en attente ; aucune autorisation n’est déduite de l’envoi de la demande. Le 26/12/2026, réponse positive rapportée par l’éditeur : autorisation éditoriale d’utilisation de cette photo enregistrée. Portée précise sur les réseaux sociaux, l’hébergement local et les adaptations non communiquée ; ne pas présumer une extension générale. Aucune nouvelle diffusion déclenchée. Le 26/12/2026, l’éditeur précise que les visuels couverts par un accord d’utilisation peuvent être téléchargés et hébergés sur Post-Punk Daily pour la fiche éditoriale ; conserver le fichier original, sa source et son crédit. Cette décision n’étend pas les droits de republication sociale ou d’adaptation. Le 27/12/2026, remplacée sur la fiche par le nouveau visuel exact transmis par l’éditeur (Snowhite PR, Marvin Machler) ; conservée dans le registre à titre historique. Le nouvel accord rapporté porte sur le nouveau fichier, pas sur cette ancienne URL.",
     "request": {
       "channel": "email",
       "state": "granted",
@@ -298,5 +298,20 @@
     "reviewed_on": "2026-12-27",
     "permission_evidence": null,
     "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage distant uniquement, crédit et source visibles. Photographie d’archive du profil officiel The Lines sur Bandcamp, URL de l’image ouverte et vérifiée le 27/12/2026. Photographe non identifié ; aucune autorisation de copie locale ou de republication présumée."
+  },
+  {
+    "artist": "agatha-is-dead-berlin",
+    "url": "https://snowhitepr.com/promotion/agathaisdead_album_eng/lib/AiD!-Presse_MarvinMachler-22.jpg",
+    "source": "https://snowhitepr.com/promotion/agathaisdead_album_eng/lib/AiD!-Presse_MarvinMachler-22.jpg",
+    "credit": "Marvin Machler",
+    "status": "authorized",
+    "reviewed_on": "2026-12-27",
+    "permission_evidence": "27/12/2026 : l’éditeur confirme avoir obtenu l’autorisation d’utiliser la photographie à cette URL exacte, avec le crédit demandé « Marvin Machler ». Confirmation déclarative ; texte de l’accord non transmis.",
+    "note": "Nouveau visuel de presse Snowhite PR fourni par l’éditeur le 27/12/2026, en remplacement de la photographie VISIONS. Utilisation éditoriale de la fiche et hébergement local selon la décision du 26/12/2026 pour les photos autorisées ; conserver l’original, la source et le crédit exact. Aucun droit distinct pour les réseaux sociaux ou adaptations n’est présumé.",
+    "request": {
+      "state": "granted",
+      "granted_reported_on": "2026-12-27"
+    },
+    "local_hosting": true
   }
 ]
