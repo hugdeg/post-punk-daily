@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts/social"))
-from facebook_after_site import candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE, push_explicit_artist
+from facebook_after_site import candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE, push_explicit_artist, publish_link, confirm_link
 
 A={"id":"example","name":"Example","date":"2026-12-27","text":"Discovery","url":"https://post-punk-daily.deghorain.com/artistes/example/","whatsapp":"share"}
 INFO={"kind":"photo","url":"https://example.org/photo.jpg"}
@@ -85,11 +85,36 @@ class Tests(unittest.TestCase):
         self.assertIsNone(approved_photo(A,[dict(right,url="https://wrong.example/photo.jpg")],hosted))
         self.assertIsNone(approved_photo(A,[right],dict(hosted,sha256="b"*64)))
 
-    def test_block_without_photo(self):
+    @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
+    def test_link_without_photo(self):
         ledger=Ledger()
-        def forbidden(*args): raise AssertionError("Unexpected call")
-        self.assertEqual(dispatch(A,None,INFO,ledger,forbidden,forbidden),"blocked")
-        self.assertEqual(ledger.calls[-1][1]["code"],"photo_rights_unconfirmed")
+        def forbidden(*args): raise AssertionError("Unexpected photo call")
+        sent=[]
+        self.assertEqual(dispatch(A,None,INFO,ledger,forbidden,forbidden,lambda a,t: sent.append(a) or dict(state="published",code="confirmed_fb_link",remote_id="123")),"published")
+        self.assertEqual(sent,[A])
+        self.assertEqual(ledger.calls[-1][1]["code"],"confirmed_fb_link")
+
+    @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
+    def test_unavailable_asset_falls_back_to_link(self):
+        photo=approved_photo(A,[RIGHT],INFO)
+        def unavailable(*_): raise TimeoutError("synthetic")
+        def forbidden(*_): raise AssertionError("Unexpected photo upload")
+        self.assertEqual(dispatch(A,photo,INFO,Ledger(),unavailable,forbidden,lambda a,t: dict(state="published",code="confirmed_fb_link",remote_id="123")),"published")
+
+    @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
+    def test_definite_refusal_only_can_fallback(self):
+        photo=approved_photo(A,[RIGHT],INFO)
+        for state,code,wanted in [("blocked","provider_blocked",True),("uncertain","sent_not_readback_verified",False),("blocked","all_page_posts_reads_failed",False)]:
+            calls=[]
+            result=dispatch(A,photo,INFO,Ledger(),lambda *_:None,lambda *_:dict(state=state,code=code),lambda *_:calls.append("link") or dict(state="published",code="confirmed_fb_link",remote_id="123"))
+            self.assertEqual(bool(calls),wanted)
+            self.assertEqual(result,"published" if wanted else state)
+
+    @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
+    def test_feed_payload_contains_link_not_photo(self):
+        with patch("facebook_after_site.graph", return_value={"id":"123"}) as graph:
+            self.assertEqual(publish_link(A),"123")
+            self.assertEqual(graph.call_args.args,(PAGE+"/feed","test",{"message":A["text"],"link":A["url"],"published":"true"},True))
 
     def test_no_replay(self):
         for state in ("published","sending","uncertain","blocked"):

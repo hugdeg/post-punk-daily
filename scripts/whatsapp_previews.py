@@ -55,12 +55,16 @@ def local_image(root, url):
     return image_info(path.read_bytes(), mime)
 
 def select_preview(root, artist, photo, retrieve=fetch):
-    # Explicitly supplied editorial preview assets take priority over external photos.
-    # Do not silently substitute a generic card if such an asset is invalid.
+    # Explicit editorial previews retain priority. A corrupt file must not
+    # prevent publication of an otherwise valid page; log the incident and try
+    # the existing original artwork, then the original PPD preview card.
     supplied = "data/whatsapp-photos/" + artist + ".jpg"
     if (root / supplied).is_file():
         url = BASE + supplied
-        return dict(url=url, kind="photo", **local_image(root, url))
+        try:
+            return dict(url=url, kind="photo", **local_image(root, url))
+        except Exception:
+            print(f"::warning::{artist}: supplied preview unusable; trying existing preview fallback")
     # An editorial-only permission must not create a new social preview.
     if photo and photo.get("editorial_only") is True:
         url = BASE + "data/social/" + artist + ".jpg"

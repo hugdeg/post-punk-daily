@@ -25,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       fast: ${{ steps.scope.outputs.fast }}
+      verified_artist: ${{ steps.connector.outputs.artist }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -81,6 +82,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_static_fallback.py -v
           python3 -m unittest discover -s tests -p test_host_authorized_photos.py -v
           python3 -m unittest discover -s tests -p test_whatsapp_previews.py -v
+          python3 -m unittest discover -s tests -p test_check_artist_permalink.py -v
       - name: Resolve Bandcamp players before deployment
         run: python3 scripts/site_health.py resolve
       - name: Prepare site
@@ -192,13 +194,26 @@ jobs:
       - name: Verify published WhatsApp previews
         if: steps.scope.outputs.fast != 'true'
         run: python3 scripts/whatsapp_previews.py live
-      - name: Record verified new discovery permalink
+      - name: Verify the new artist page independently of the preview
         if: steps.connector.outputs.artist != ''
         env:
           PPD_ARTIST: ${{ steps.connector.outputs.artist }}
         run: |
-          python3 scripts/whatsapp_previews.py live --artist "$PPD_ARTIST"
-          printf '### Publication sans navigateur vérifiée\n\nhttps://post-punk-daily.deghorain.com/artistes/%s/\n' "$PPD_ARTIST" >> "$GITHUB_STEP_SUMMARY"
+          url="https://post-punk-daily.deghorain.com/artistes/$PPD_ARTIST/"
+          curl --fail --silent --show-error --retry 3 --max-time 25 "$url" -o "$RUNNER_TEMP/artist.html"
+          python3 scripts/check_artist_permalink.py "$PPD_ARTIST" "$RUNNER_TEMP/artist.html"
+          printf '### Fiche publiée\n\n%s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify new discovery WhatsApp preview (reported independently)
+        if: steps.connector.outputs.artist != ''
+        continue-on-error: true
+        env:
+          PPD_ARTIST: ${{ steps.connector.outputs.artist }}
+        run: |
+          if ! python3 scripts/whatsapp_previews.py live --artist "$PPD_ARTIST"; then
+            echo "::warning::Artist page is published; WhatsApp image preview not confirmed."
+            echo "Aperçu WhatsApp non confirmé : utiliser le permalien; vérifier l'image ultérieurement." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - name: Verify published social assets
         if: steps.scope.outputs.fast != 'true'
         run: python3 scripts/check_social_manifest.py --live
@@ -219,7 +234,10 @@ jobs:
 
   facebook_after_site:
     needs: publish
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.facebook_artist != ''))
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      (needs.publish.result == 'success' || (needs.publish.outputs.fast == 'true' && needs.publish.outputs.verified_artist != '')) &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.facebook_artist != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -238,7 +256,7 @@ jobs:
       - name: Test Facebook dispatch without remote writes on technical changes
         if: needs.publish.outputs.fast != 'true'
         run: python -m unittest discover -s tests -p test_social_facebook_after_site.py -v
-      - name: Publish new discovery to Facebook after site checks
+      - name: Publish independently to Facebook when the live editorial manifest is verified
         env:
           PPD_BEFORE: ${{ github.event.before }}
           PPD_ARTIST: ${{ inputs.facebook_artist }}

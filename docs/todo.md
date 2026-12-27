@@ -70,3 +70,10 @@
 - [ ] Confirmer en conditions réelles le prochain artiste accepté : site, Facebook, aperçu WhatsApp, puis playlists après partage.
 - [ ] Enrichissement indépendant des sources (normalisation URL, médias/labels, flux RSS vérifiés, synchronisation Sources) : étendre le registre existant sans bloquer la publication.
 - [ ] Graphe de connaissances privé : relations vérifiées artiste/source, y compris propositions non publiées; visualisation et filtres PPD Admin; aucune exposition des décisions/pseudonymes privés.
+
+## Séparation des diffusions — 27/12/2026
+
+- [x] Message WhatsApp fourni sans attendre Facebook, permalien vérifié prioritaire, écoute officielle en repli.
+- [x] Facebook photo autorisée sinon texte/lien, sans upload non autorisé ni nouvelle mutation si résultat incertain.
+- [x] Déploiement distinct de la vérification d'image WhatsApp et reprise bornée sur échec éditorial.
+- [ ] Recette réelle des nouveaux replis Facebook et de la reprise lors d'une publication validée ou d'un incident réel ; ne jamais publier de fixture.

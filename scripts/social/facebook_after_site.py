@@ -9,9 +9,9 @@ from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from catalog import BASE, catalog
-from publish import Ledger, request, required, meta_id, WORKER
+from publish import Ledger, request, required, meta_id, WORKER, graph, object_id
 from facebook_pythies_once import confirm_photo
-from facebook_static_caravan_once import PAGE, read_graph
+from facebook_static_caravan_once import PAGE, read_graph, run
 
 START = "2026-12-26"
 OIDC_AUDIENCE = "urn:ppd:facebook:ledger:v1"
@@ -103,7 +103,20 @@ def verify_asset(a, info):
     if any(actual[k]!=info[k] for k in ("type","width","height","sha256","bytes")):
         raise ValueError("Published photo changed")
 
-def dispatch(a, photo, info, ledger, verify=verify_asset, send=confirm_photo):
+def publish_link(a):
+    # No photo upload; Meta may render its normal link preview.
+    page=meta_id("PPD_FB_PAGE_ID")
+    token=required("PPD_FB_TOKEN")
+    result=graph(page+"/feed",token,{"message":a["text"],"link":a["url"],"published":"true"},True)
+    return object_id(result,True)
+
+def confirm_link(a, token, query=read_graph, send=publish_link):
+    outcome=run(a,token,query,send)
+    if outcome["state"]=="published" and outcome["code"]!="verified_existing":
+        outcome["code"]="confirmed_fb_link"
+    return outcome
+
+def dispatch(a, photo, info, ledger, verify=verify_asset, send=confirm_photo, send_link=confirm_link):
     common=dict(artist_id=a["id"],network="facebook")
     record=ledger.call("prepare",**common,artist_name=a["name"],discovery_date=a["date"],
                        message=(photo or a)["text"])
@@ -111,23 +124,31 @@ def dispatch(a, photo, info, ledger, verify=verify_asset, send=confirm_photo):
     claim=ledger.call("claim_site",**common,site_url=a["url"])
     if not claim.get("claim"): return claim["state"]
     remote=None
-    if photo is None:
-        state,code="blocked","photo_rights_unconfirmed"
+    try:
+        if meta_id("PPD_FB_PAGE_ID")!=PAGE: raise ValueError("Wrong Page")
+        token=required("PPD_FB_TOKEN")
+    except Exception:
+        state,code="blocked","facebook_configuration"
     else:
         try:
-            verify(a,info)
-            if meta_id("PPD_FB_PAGE_ID")!=PAGE: raise ValueError("Wrong Page")
-            token=required("PPD_FB_TOKEN")
+            # Never upload an unapproved or unverifiable asset. Use the same
+            # verified artist permalink in a normal text/link post instead.
+            use_photo=photo is not None
+            if use_photo:
+                try: verify(a,info)
+                except Exception:
+                    use_photo=False
+                    print("Facebook: photo verification unavailable; using link without photo upload.")
+            result=send(photo,token) if use_photo else send_link(a,token)
+            # A definite Graph refusal is the only post-send failure permitting a
+            # fallback; an uncertain result must never cause a second mutation.
+            if use_photo and result["state"]=="blocked" and result["code"]=="provider_blocked":
+                result=send_link(a,token)
+            state,code=result["state"],result["code"]
+            if state=="published": remote=result["remote_id"]
+            elif state=="retry": state="blocked"
         except Exception:
-            state,code="blocked","live_photo_or_configuration"
-        else:
-            try:
-                result=send(photo,token)
-                state,code=result["state"],result["code"]
-                if state=="published": remote=result["remote_id"]
-                elif state=="retry": state="blocked"
-            except Exception:
-                state,code="uncertain","unexpected_failure"
+            state,code="uncertain","unexpected_failure"
     return ledger.call("finish",**common,claim=claim["claim"],state=state,
                        code=code,remote_id=remote)["state"]
 
@@ -143,7 +164,12 @@ def main():
         return 0
     a=items[0]
     check_live(a,request(BASE+"data/social-publications.json"))
-    info=request(BASE+"data/whatsapp-previews.json")[a["id"]]
+    try:
+        info=request(BASE+"data/whatsapp-previews.json")[a["id"]]
+        if not isinstance(info,dict): raise ValueError("Invalid preview")
+    except Exception:
+        print("Facebook: preview unavailable; using link without photo upload.")
+        info={}
     rights=json.loads(Path("docs/photo-rights.json").read_text())
     photo=approved_photo(a,rights,info)
     # Prove the federated trust before any ledger mutation. A missing photo
@@ -164,10 +190,7 @@ def main():
         print("Facebook: read-only Page authentication failed; no write.",file=sys.stderr)
         return 1
     print("Facebook: Page token authenticated by read-only GET.")
-    if photo is None:
-        state="awaiting_photo_permission"
-    else:
-        state=dispatch(a,photo,info,ledger)
+    state=dispatch(a,photo,info,ledger)
     msg=f"Facebook — {a['id']}: {state}"
     print(msg)
     if os.environ.get("GITHUB_STEP_SUMMARY"):

@@ -33,8 +33,12 @@ class PreviewTest(unittest.TestCase):
         self.assertEqual(result["kind"], "photo")
         self.assertEqual((result["width"], result["height"]), (1062,980))
         target.write_bytes(b"bad")
-        with self.assertRaises(Exception):
-            wa.select_preview(self.root, "test", self.photo, fail)
+        result=wa.select_preview(self.root, "test", self.photo, lambda *_:(jpeg(),"image/jpeg"))
+        self.assertEqual(result["url"],self.photo["url"])
+        self.assertEqual(result["kind"],"photo")
+        def unavailable(*_): raise TimeoutError("synthetic")
+        result=wa.select_preview(self.root, "test", self.photo, unavailable)
+        self.assertEqual(result["kind"],"card")
     def test_editorial_only_photo_keeps_original_branded_preview(self):
         def fail(*_):
             self.fail("Editorial-only photo should not be fetched for social preview")
