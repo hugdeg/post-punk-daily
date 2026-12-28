@@ -49,7 +49,12 @@
     "status": "pending_existing",
     "reviewed_on": "2026-12-18",
     "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : Contact officiel Total Punk https://totalpunkrecords.com/pages/contact-us vérifié ; brouillon existant au label, aucune licence de pochette observée."
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : Contact officiel Total Punk https://totalpunkrecords.com/pages/contact-us vérifié ; brouillon existant au label, aucune licence de pochette observée. Le 28/12/2026, l’éditeur indique avoir envoyé une demande d’autorisation par email. Réponse en attente ; aucune autorisation n’est déduite de l’envoi.",
+    "request": {
+      "channel": "email",
+      "state": "sent",
+      "reported_on": "2026-12-28"
+    }
   },
   {
     "artist": "necklace-johannesburg",
