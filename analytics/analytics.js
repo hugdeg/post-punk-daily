@@ -7,9 +7,9 @@ async function request(path,body,access,method="POST"){const r=await fetch(base+
 async function api(body){if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-analytics-admin",body,token)}
 const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
-function logout(msg=""){clearPhotoRights();token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if(typeof window!=="undefined")window.PPDContinuity?.reset();if($("backupStatus"))$("backupStatus").textContent="";if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("projectSearch").value="";$("projectAreaFilter").replaceChildren();$("projectStatusFilter").value="active";$("projectPriorityFilter").value="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
+function logout(msg=""){clearVivier();clearPhotoRights();token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if(typeof window!=="undefined")window.PPDContinuity?.reset();if($("backupStatus"))$("backupStatus").textContent="";if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("projectSearch").value="";$("projectAreaFilter").replaceChildren();$("projectStatusFilter").value="active";$("projectPriorityFilter").value="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
-async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications();await loadDiscoveryJobs();if(round===authRound){loadRss();loadPhotoRights()}}
+async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications();await loadDiscoveryJobs();if(round===authRound){loadRss();loadPhotoRights();loadVivier();if(typeof window!=="undefined"&&window.location.hash==="#vivier")$("vivier")?.scrollIntoView?.()}}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
 async function login(){const email=$("email").value.trim(),password=$("password").value;if(!$("email").checkValidity()||!password){$("authStatus").textContent="Renseigne ton adresse et ton mot de passe.";return}const round=++authRound,buttons=$("loginForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("authStatus").textContent="Connexion…";try{const j=await request("/auth/v1/token?grant_type=password",{email,password});if(round!==authRound)return;if(!j.access_token)throw Error("Session absente");token=j.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2===true)await openDashboard(round);else showMfa(status)}catch(e){if(round===authRound)await revokeAndLogout("Connexion impossible : "+e.message)}finally{$("password").value="";buttons.forEach(b=>b.disabled=false)}}
 $("mfaEnroll").onclick=async()=>{if(!token)return;const round=authRound;const button=$("mfaEnroll");button.disabled=true;$("mfaStatus").textContent="Préparation…";try{const r=await request("/auth/v1/factors",{factor_type:"totp",friendly_name:"Post-Punk Daily "+new Date().toISOString().slice(0,19),issuer:"Post-Punk Daily"},token);if(round!==authRound)return;if(!uuid(r.id)||!r.totp||typeof r.totp.secret!=="string")throw Error("Configuration indisponible");factorId=r.id;const qr=r.totp.qr_code;if(typeof qr==="string"&&qr.startsWith("<svg")){$("mfaQr").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr);$("mfaQr").hidden=false}$("mfaSecret").value=r.totp.secret;$("mfaDetails").hidden=false;$("mfaForm").hidden=false;button.hidden=true;$("mfaStatus").textContent="Ajoute la clé à ton application, puis saisis son code.";$("mfaSecret").focus()}catch(e){if(round===authRound)$("mfaStatus").textContent="Configuration impossible : "+e.message}finally{button.disabled=false}};
@@ -475,6 +475,44 @@ if($("discoveryTest")){
  try{const r=await discoveryApi({action:"publish",confirm:true,payload});if(!token||round!==authRound)return;discoveryHasPending=true;s.textContent="Publication lancée — suivi automatique toutes les 30 secondes. ";const l=discoveryRunLink(r.run_id);if(l)s.append(l);$("discoveryJson").value="";await loadDiscoveryJobs()}
  catch(e){if(token&&round===authRound){s.textContent="Publication non confirmée : "+e.message+" Consulte l’historique avant de relancer.";await loadDiscoveryJobs()}}finally{b.disabled=false}};
 }
+
+
+let vivierData=null,vivierRound=0;
+function clearVivier(){vivierRound++;vivierData=null;for(const id of ["vivierKpis","vivierList","vivierStatus"])$(id)?.replaceChildren();if($("vivierFilter"))$("vivierFilter").value="all";if($("vivierRefresh"))$("vivierRefresh").disabled=false}
+function renderVivier(){
+ if(!vivierData)return;
+ const d=vivierData,s=d.summary,k=$("vivierKpis"),list=$("vivierList"),filter=$("vivierFilter").value;
+ k.replaceChildren();list.replaceChildren();
+ for(const [label,value] of [["Artistes actifs",s.active+" / "+s.target.active],["Patrimoine",s.heritage+" / "+s.target.heritage],["Pistes à qualifier",s.raw_ok],["En quarantaine",s.quarantined]]){
+  const card=el("div","","project-kpi");card.append(el("strong",String(value)),el("span",label));k.append(card)
+ }
+ $("vivierStatus").textContent=(s.alert?"Réserve à compléter : ":"Réserve disponible : ")+s.ready+" artiste(s) qualifié(s) · "+s.total+" pistes collectées · "+s.published+" piste(s) publiée(s).";
+ const kinds={"new-release":"Sortie","concert":"Concert","official-announcement":"Annonce officielle","disbanded":"Séparation","official-history":"Historique officiel"};
+ for(const group of ["active","inactive"]){
+  if(filter!=="all"&&filter!==group)continue;
+  const rows=d.candidates.filter(c=>c.activity_status===group);
+  list.append(el("h3",(group==="active"?"Artistes actifs":"Patrimoine")+" ("+rows.length+")"));
+  if(!rows.length)list.append(el("p","Aucun artiste qualifié dans cette catégorie.","hint"));
+  for(const row of rows){
+   const item=el("article","","comment");
+   item.append(el("h4",row.artist_name),el("p",(row.genres||[]).join(" · ")||"Genre à préciser","hint"));
+   item.append(el("p",(kinds[row.activity_kind]||"Activité documentée")+(row.activity_date?" · "+row.activity_date:"")));
+   const proof=safeResearchLink("Preuve d’activité",row.activity_evidence);if(proof)item.append(proof);
+   const source=safeResearchLink(row.source||"Source de collecte",row.url);if(source){const line=el("p");line.append(source);item.append(line)}
+   list.append(item)
+  }
+ }
+}
+async function loadVivier(){
+ if(!token||$("dash").hidden||!$("vivierStatus"))return;
+ const serial=++vivierRound,round=authRound;vivierData=null;
+ $("vivierKpis").replaceChildren();$("vivierList").replaceChildren();
+ $("vivierRefresh").disabled=true;$("vivierStatus").textContent="Chargement du vivier…";
+ try{const data=await api({action:"vivier"});if(!token||round!==authRound||serial!==vivierRound)return;vivierData=data;renderVivier()}
+ catch(e){if(token&&round===authRound&&serial===vivierRound){vivierData=null;$("vivierStatus").textContent="Vivier indisponible : "+e.message}}
+ finally{if(token&&round===authRound&&serial===vivierRound)$("vivierRefresh").disabled=false}
+}
+if($("vivierRefresh")){$("vivierRefresh").onclick=loadVivier;$("vivierFilter").onchange=renderVivier}
 
 setInterval(()=>{if(token&&!document.hidden&&discoveryHasPending)loadDiscoveryJobs()},30000);
 document.addEventListener("visibilitychange",()=>{if(token&&!document.hidden)loadDiscoveryJobs()});
