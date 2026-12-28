@@ -414,6 +414,18 @@
     "status": "pending_editor_approved",
     "reviewed_on": "2026-12-28",
     "permission_evidence": null,
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage de la pochette officielle distante créditée, sans copie locale. Aucune autorisation de réutilisation ni de téléversement Facebook attestée."
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage de la pochette officielle distante créditée, sans copie locale. Aucune autorisation de réutilisation ni de téléversement Facebook attestée. Remplacée le 28/12/2026 par le visuel du press kit fourni et autorisé par l’éditeur ; cette entrée est historique."
+  },
+  {
+    "artist": "jesaispourquoitucours-lorraine",
+    "url": "https://post-punk-daily.deghorain.com/data/artist-photos/jesaispourquoitucours-lorraine-8cf593ece34d5bde.png",
+    "source": "https://post-punk-daily.deghorain.com/data/artist-photos/jesaispourquoitucours-lorraine-8cf593ece34d5bde.png",
+    "credit": "JeSaisPourquoiTuCours — visuel du press kit (auteur non précisé)",
+    "status": "authorized",
+    "reviewed_on": "2026-12-28",
+    "permission_evidence": "28/12/2026 : l’éditeur fournit le fichier « Violence bannière alt.PNG » et confirme explicitement qu’il fait partie du press kit de JeSaisPourquoiTuCours et peut être utilisé. Autorisation déclarative confirmée par l’éditeur ; auteur du visuel non précisé.",
+    "note": "Original PNG fourni par l’éditeur, 1334 × 750 px, 250001 octets. Hébergement de l’original non modifié ; ancien visuel conservé uniquement dans le registre historique.",
+    "local_hosting": true,
+    "sha256": "8cf593ece34d5bde39c130bf45a0a408ac30509adb87765f9832a144d0f92b5f"
   }
 ]
