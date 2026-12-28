@@ -21,7 +21,20 @@ export function inventory(rows,published,today){
  for(const k of groups.active.keys())if(groups.inactive.has(k)){groups.active.delete(k);groups.inactive.delete(k)}
  const active=groups.active.size,heritage=groups.inactive.size;
  const candidates=[...groups.active.values(),...groups.inactive.values()].map(r=>({artist_key:r.artist_key,artist_name:r.artist_name,genres:Array.isArray(r.genres)?r.genres.filter(g=>typeof g==="string"):[],activity_status:r.activity_status,activity_kind:r.activity_kind,activity_date:r.activity_date,activity_evidence:r.activity_evidence,title:r.title,source:r.source,url:r.url}));
- return {summary:{ready:active+heritage,active,heritage,target:TARGET,missing:{active:Math.max(0,TARGET.active-active),heritage:Math.max(0,TARGET.heritage-heritage)},alert:active<=6||heritage<=1,total:rows.length,raw_ok:rows.filter(r=>r.editorial_status==="raw"&&r.technical_state==="ok").length,quarantined:rows.filter(r=>r.technical_state==="quarantined").length,published:rows.filter(r=>r.editorial_status==="published").length},candidates};
+ const readyUrls=new Set(candidates.map(r=>r.url));
+ const other_leads=sorted.filter(r=>!readyUrls.has(r.url)).map(r=>{
+  let category="pending",reason="unqualified";
+  if(r.technical_state==="quarantined"){category="quarantine";reason=r.technical_reason||"unknown"}
+  else if(r.editorial_status==="published"){category="archive";reason="published"}
+  else if(r.editorial_status==="excluded"||(r.artist_key&&[...excluded].some(k=>r.artist_key===k||r.artist_key.startsWith(k+"-")))){category="archive";reason="excluded"}
+  else if(r.editorial_status==="ready"){
+   if(!eligible(r,today))reason="proof_review";
+   else if(groups[r.activity_status].has(r.artist_key)){category="archive";reason="duplicate_artist"}
+   else reason="activity_conflict";
+  }else if(r.editorial_status==="qualified")reason="qualification_incomplete";
+  return {category,reason,editorial_status:r.editorial_status,artist_name:r.artist_name,title:r.title,url:r.url,source:r.source,published:r.published,first_seen:r.first_seen,genres:Array.isArray(r.genres)?r.genres.filter(g=>typeof g==="string"):[]};
+ });
+ return {summary:{ready:active+heritage,active,heritage,target:TARGET,missing:{active:Math.max(0,TARGET.active-active),heritage:Math.max(0,TARGET.heritage-heritage)},alert:active<=6||heritage<=1,total:rows.length,raw_ok:rows.filter(r=>r.editorial_status==="raw"&&r.technical_state==="ok").length,quarantined:rows.filter(r=>r.technical_state==="quarantined").length,published:rows.filter(r=>r.editorial_status==="published").length},candidates,other_leads};
 }
 async function readAll(db,table,column,select){
  const all=[];let cursor=null;
@@ -36,7 +49,7 @@ async function readAll(db,table,column,select){
 }
 export async function fetchVivier(db,today=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"})){
  const [rows,artists]=await Promise.all([
-  readAll(db,"ppd_vivier_leads","url","url,title,source,first_seen,genres,technical_state,editorial_status,artist_key,artist_name,activity_status,activity_date,activity_kind,activity_evidence,activity_checked_at"),
+  readAll(db,"ppd_vivier_leads","url","url,title,source,published,first_seen,genres,technical_state,technical_reason,editorial_status,artist_key,artist_name,activity_status,activity_date,activity_kind,activity_evidence,activity_checked_at"),
   readAll(db,"ppd_artists","id","id")
  ]);
  return inventory(rows,artists.map(a=>a.id),today);

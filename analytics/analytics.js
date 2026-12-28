@@ -483,7 +483,7 @@ function renderVivier(){
  if(!vivierData)return;
  const d=vivierData,s=d.summary,k=$("vivierKpis"),list=$("vivierList"),filter=$("vivierFilter").value;
  k.replaceChildren();list.replaceChildren();
- for(const [label,value] of [["Artistes actifs",s.active+" / "+s.target.active],["Patrimoine",s.heritage+" / "+s.target.heritage],["Pistes à qualifier",s.raw_ok],["En quarantaine",s.quarantined]]){
+ for(const [label,value] of [["Artistes actifs",s.active+" / "+s.target.active],["Patrimoine",s.heritage+" / "+s.target.heritage],["Pistes brutes exploitables",s.raw_ok],["En quarantaine",s.quarantined]]){
   const card=el("div","","project-kpi");card.append(el("strong",String(value)),el("span",label));k.append(card)
  }
  $("vivierStatus").textContent=(s.alert?"Réserve à compléter : ":"Réserve disponible : ")+s.ready+" artiste(s) qualifié(s) · "+s.total+" pistes collectées · "+s.published+" piste(s) publiée(s).";
@@ -498,8 +498,27 @@ function renderVivier(){
    item.append(el("h4",row.artist_name),el("p",(row.genres||[]).join(" · ")||"Genre à préciser","hint"));
    item.append(el("p",(kinds[row.activity_kind]||"Activité documentée")+(row.activity_date?" · "+row.activity_date:"")));
    const proof=safeResearchLink("Preuve d’activité",row.activity_evidence);if(proof)item.append(proof);
-   const source=safeResearchLink(row.source||"Source de collecte",row.url);if(source){const line=el("p");line.append(source);item.append(line)}
+   const source=safeResearchLink("Ouvrir la piste collectée",row.url);if(source){const line=el("p");line.append(source);item.append(line)}
    list.append(item)
+  }
+ }
+ const reasons={unqualified:"Identité, style et activité à vérifier",qualification_incomplete:"Qualification à compléter",proof_review:"Preuve d’activité à recontrôler",activity_conflict:"Activité contradictoire à vérifier",access_challenge:"Accès bloqué ou challenge",duplicate_product_url:"URL de produit en double",navigation_or_subscription:"Navigation ou abonnement",published:"Déjà publiée",excluded:"Artiste exclu ou déjà publié",duplicate_artist:"Autre piste du même artiste"};
+ const headings={pending:"À qualifier / à revoir",quarantine:"En quarantaine technique",archive:"Publiées, écartées ou doublons"};
+ for(const group of ["pending","quarantine","archive"]){
+  if(filter!=="all"&&filter!==group)continue;
+  const rows=(d.other_leads||[]).filter(r=>r.category===group);
+  list.append(el("h3",headings[group]+" ("+rows.length+")"));
+  if(!rows.length)list.append(el("p","Aucune piste dans cette catégorie.","hint"));
+  for(const row of rows){
+   const item=el("article","","comment");
+   item.append(el("h4",row.artist_name||row.title||"Piste sans titre"));
+   if(row.artist_name&&row.title&&row.title!==row.artist_name)item.append(el("p",row.title));
+   item.append(el("p",reasons[row.reason]||(group==="quarantine"?"Motif technique : "+row.reason:"Statut à vérifier"),"hint"));
+   const meta=[];if(row.source)meta.push(row.source);if(row.published)meta.push("Date source : "+row.published);else if(row.first_seen)meta.push("Collectée le "+String(row.first_seen).slice(0,10));
+   if(meta.length)item.append(el("p",meta.join(" · "),"hint"));
+   if(row.genres?.length)item.append(el("p","Indices de genre : "+row.genres.join(" · "),"hint"));
+   const link=safeResearchLink("Ouvrir la piste collectée",row.url);if(link)item.append(link);
+   list.append(item);
   }
  }
 }
