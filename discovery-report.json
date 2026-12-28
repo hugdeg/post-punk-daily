@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T11:10:19.882753+00:00",
+  "generated_at": "2026-12-28T13:07:57.831697+00:00",
   "window_days": 14,
   "sources": [
     {
@@ -99,19 +99,6 @@
   ],
   "candidates": [
     {
-      "title": "Track: JeSaisPourquoiTuCours- ‘Soldes! Sur la violence! Gratuite!’ – Five words, one brutal truth.",
-      "url": "https://www.backseatmafia.com/track-jesaispourquoitucours-soldes-sur-la-violence-gratuite-five-words-one-brutal-truth/",
-      "source": "Backseat Mafia",
-      "published": "2026-12-24T10:12:00+00:00",
-      "genres_signals": [
-        "post-punk",
-        "cold/dark wave",
-        "punk"
-      ],
-      "score": 7,
-      "published_catalogue_hint": []
-    },
-    {
       "title": "Margin Walkers: Margin Walkers – Album Review",
       "url": "https://louderthanwar.com/margin-walkers-margin-walkers-album-review/",
       "source": "Louder Than War",
@@ -178,6 +165,21 @@
       ],
       "score": 1,
       "published_catalogue_hint": []
+    },
+    {
+      "title": "Track: JeSaisPourquoiTuCours- ‘Soldes! Sur la violence! Gratuite!’ – Five words, one brutal truth.",
+      "url": "https://www.backseatmafia.com/track-jesaispourquoitucours-soldes-sur-la-violence-gratuite-five-words-one-brutal-truth/",
+      "source": "Backseat Mafia",
+      "published": "2026-12-24T10:12:00+00:00",
+      "genres_signals": [
+        "post-punk",
+        "cold/dark wave",
+        "punk"
+      ],
+      "score": 7,
+      "published_catalogue_hint": [
+        "JeSaisPourquoiTuCours"
+      ]
     },
     {
       "title": "Lacross Club: Vote Lacross – Album Review",
@@ -416,14 +418,6 @@
       "url": "https://musicfeeds.com.au/news/julia-jacklin-announces-2027-australian-headline-tour/",
       "source": "Music Feeds",
       "published": "2026-12-15T05:41:18+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "The Quietus Reissues Etc. of the Year 2026 (In Association with Norman Records)",
-      "url": "https://thequietus.com/tq-charts/reissues-etc-of-the-year/the-quietus-reissues-etc-of-the-year-2026-in-association-with-norman-records/",
-      "source": "The Quietus",
-      "published": "2026-12-14T07:00:00+00:00",
       "evidence": "press"
     },
     {
@@ -1807,7 +1801,7 @@
       "site": "https://musicbrainz.org/",
       "status": "unavailable",
       "checked": 0,
-      "planned": 19,
+      "planned": 20,
       "matches": 0
     }
   ],
