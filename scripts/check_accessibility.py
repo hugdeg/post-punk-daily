@@ -84,6 +84,9 @@ try:
         for width in (320,390,1280):
             p=new_page(browser,width)
             p.goto(base,wait_until="networkidle")
+            expect(p.locator("#ppd-facebook-page")).to_be_visible()
+            expect(p.locator("#ppd-facebook-page")).to_have_attribute("href","https://www.facebook.com/profile.php?id=1480505201818687")
+            expect(p.locator("#ppd-facebook-page")).to_have_attribute("rel","noopener noreferrer")
             expect(p.locator("#ppd-deezer-playlist")).to_be_visible()
             expect(p.locator("#ppd-deezer-playlist")).to_have_attribute("href","https://www.deezer.com/playlist/16120901463")
             expect(p.locator("#ppd-whatsapp-channel")).to_be_visible()
@@ -168,6 +171,9 @@ try:
         for path,name in [("artistes/"+ids[0]+"/","fiche artiste"),("sources/","sources"),("confidentialite/","confidentialité"),("analytics/","administration connexion")]:
             p=new_page(browser,390);p.goto(base+path,wait_until="networkidle")
             reflow(p,name);axe(p,name)
+            if path!="analytics/":
+                expect(p.locator("#ppd-facebook-page")).to_be_visible()
+                expect(p.locator("#ppd-facebook-page")).to_have_attribute("href","https://www.facebook.com/profile.php?id=1480505201818687")
             if path.startswith("artistes/"):
                 expect(p.locator("#ppd-whatsapp-channel")).to_be_visible()
                 expect(p.locator("#ppd-whatsapp-channel")).to_have_attribute("href","https://whatsapp.com/channel/0029Vb9dXuVFCCoLiP47dX1d")
@@ -258,6 +264,8 @@ try:
                 expect(p.locator("#cards article")).to_have_count(len(ids))
                 expect(p.locator("#cards article .ppd-discovery-summary")).to_have_count(len(ids))
                 p.evaluate("async()=>{await document.fonts.ready}")
+                expect(p.locator("#ppd-facebook-page")).to_be_visible()
+                expect(p.locator("#ppd-facebook-page")).to_have_attribute("aria-label","Follow on Facebook (new tab)" if lang=="en" else "Suivre sur Facebook (nouvel onglet)")
                 reflow(p,f"responsive journal {width} {lang}")
                 bounds=p.locator("#cards article").evaluate_all("(cards)=>cards.map(c=>{const r=c.getBoundingClientRect();return {id:c.id,left:r.left,right:r.right,width:r.width,viewport:document.documentElement.clientWidth}})")
                 assert len(bounds)==len(ids) and all(c["left"]>=-1 and c["right"]<=c["viewport"]+1 and c["width"]>0 for c in bounds), f"Clipped artist card {width} {lang}: {bounds}"
@@ -274,6 +282,7 @@ try:
                 p.goto(base+"sources/",wait_until="domcontentloaded")
                 expect(p.locator("html")).to_have_attribute("lang",lang)
                 assert p.locator("#catalog li").count()>0, "Empty source catalogue"
+                expect(p.locator("#ppd-facebook-page")).to_be_visible()
                 reflow(p,f"responsive sources {width} {lang}")
                 assert p.locator("#catalog .source-name").evaluate_all("(links)=>links.every(a=>{const r=a.getBoundingClientRect();return r.left>=-1&&r.right<=document.documentElement.clientWidth+1&&r.width>0})"), f"Clipped source link {width} {lang}"
                 print("PPD_RESPONSIVE",width,lang,"journal/menu/sources OK",flush=True)
@@ -296,7 +305,7 @@ try:
             reflow(p,"Nouvel An 2027 "+str(width))
             p.evaluate("()=>{document.documentElement.dataset.ppdTheme='christmas';delete document.documentElement.dataset.ppdNewYear}")
             expect(p.locator(".ppd-season-art")).to_have_css("background-image",__import__("re").compile(r"christmas-fanzine\.webp"))
-            alignment=p.evaluate("""()=>{const brand=document.querySelector('.ppd-brand-block').getBoundingClientRect(), title=document.querySelector('.ppd-brand-name').getBoundingClientRect(), art=document.querySelector('.ppd-season').getBoundingClientRect(), wa=document.querySelector('#ppd-whatsapp-channel').getBoundingClientRect(), dz=document.querySelector('#ppd-deezer-playlist').getBoundingClientRect();return {ok:title.right<=brand.right+1 && brand.right<=art.left+1 && Math.abs(wa.top-dz.top)<2 && wa.height>=44 && dz.height>=44,brand:brand.toJSON(),title:title.toJSON(),art:art.toJSON(),wa:wa.toJSON(),dz:dz.toJSON()}}""")
+            alignment=p.evaluate("""()=>{const brand=document.querySelector('.ppd-brand-block').getBoundingClientRect(), title=document.querySelector('.ppd-brand-name').getBoundingClientRect(), art=document.querySelector('.ppd-season').getBoundingClientRect(), wa=document.querySelector('#ppd-whatsapp-channel').getBoundingClientRect(), dz=document.querySelector('#ppd-deezer-playlist').getBoundingClientRect(),fb=document.querySelector('#ppd-facebook-page').getBoundingClientRect();return {ok:title.right<=brand.right+1 && brand.right<=art.left+1 && Math.abs(wa.top-dz.top)<2 && Math.abs(wa.top-fb.top)<2 && wa.height>=44 && dz.height>=44 && fb.height>=44,fb:fb.toJSON(),brand:brand.toJSON(),title:title.toJSON(),art:art.toJSON(),wa:wa.toJSON(),dz:dz.toJSON()}}""")
             assert alignment["ok"], "Compact masthead alignment at "+str(width)+": "+str(alignment)
             if width<=390: assert p.locator("main>header").bounding_box()["height"]<=310, "Masthead too tall"
             reflow(p,"Noël compact "+str(width))

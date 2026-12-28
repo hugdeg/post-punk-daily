@@ -42,9 +42,9 @@ html[data-ppd-theme="new-year"][data-ppd-new-year="2027"] header .ppd-season-art
 #ppd-theme-caption a:hover strong{text-decoration:underline}
 #ppd-theme-caption a span{color:#d2cec5;font-size:10px;font-weight:500}
 .ppd-header-links{display:flex;align-items:stretch;gap:8px;margin-top:12px}
-header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:44px;margin:0;padding:8px 14px;border:1px solid #858585;background:#1b1b1b;color:#fff;font-size:14px;line-height:1.2;font-weight:700;max-width:100%;min-width:0;text-align:center}
+header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist,header .ppd-header-links #ppd-facebook-page{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:44px;margin:0;padding:8px 14px;border:1px solid #858585;border-radius:4px;text-decoration:none;background:#1b1b1b;color:#fff;font-size:14px;line-height:1.2;font-weight:700;max-width:100%;min-width:0;text-align:center}
 header .ppd-header-links svg{width:21px;height:21px;flex:none}
-header #ppd-whatsapp-channel:hover,header #ppd-deezer-playlist:hover{background:#242424}
+header #ppd-whatsapp-channel:hover,header #ppd-deezer-playlist:hover,header #ppd-facebook-page:hover{background:#242424;text-decoration:underline}
 @media(min-width:761px){header .ppd-header-links>a{min-width:164px}}
 @media(max-width:760px){
  main>header{padding-bottom:12px}
@@ -58,9 +58,9 @@ header #ppd-whatsapp-channel:hover,header #ppd-deezer-playlist:hover{background:
  header .ppd-season-art{height:clamp(98px,32vw,166px)}
  #ppd-theme-caption{font-size:10px}
  .ppd-header-links{margin-top:10px}
- header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{flex:1 1 0;padding-inline:6px;gap:6px;font-size:13px}
+ header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist,header .ppd-header-links #ppd-facebook-page{flex:1 1 0;padding-inline:6px;gap:6px;font-size:13px}
 }
-@media(max-width:360px){header .ppd-masthead{font-size:21px;letter-spacing:-.06em}header .ppd-masthead .ppd-home-link{gap:6px}header .ppd-brand-logo{width:34px}html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-season{flex-basis:68px}header .ppd-brand-description{font-size:12px}header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist{font-size:12px}}
+@media(max-width:360px){header .ppd-masthead{font-size:21px;letter-spacing:-.06em}header .ppd-masthead .ppd-home-link{gap:6px}header .ppd-brand-logo{width:34px}html[data-ppd-theme]:not([data-ppd-theme="default"]) header .ppd-season{flex-basis:68px}header .ppd-brand-description{font-size:12px}header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist,header .ppd-header-links #ppd-facebook-page{font-size:12px}}
 @media(forced-colors:active){header .ppd-season-art{display:none}header .ppd-masthead .ppd-brand-name,header .ppd-masthead .ppd-brand-dot{color:LinkText}header .ppd-language button[aria-pressed="true"]{outline:2px solid Highlight}}
 
 header .ppd-header-links>a{align-self:stretch;box-sizing:border-box;min-height:44px!important;margin-block:0!important}
@@ -83,5 +83,9 @@ body.ppd-secondary #navigation-panel a{color:#f2eee5;text-decoration:none;paddin
 body.ppd-secondary #navigation-panel a[aria-current="page"]{color:#ff594d;border-color:#ff594d}
 body.ppd-secondary #ppd-whatsapp-channel svg{fill:#25d366}
 body.ppd-secondary #ppd-deezer-playlist svg{fill:#a238ff}
+header #ppd-facebook-page svg{fill:#4d9aff}
 body.ppd-secondary .ppd-header-links a{text-decoration:none;border-radius:4px}
 @media(max-width:760px){body.ppd-secondary main{padding-block:20px 60px}}
+
+/* Keep the three social links equal and on a single row on small screens. */
+@media(max-width:540px){header .ppd-header-links #ppd-whatsapp-channel,header .ppd-header-links #ppd-deezer-playlist,header .ppd-header-links #ppd-facebook-page{flex-direction:column;gap:3px;padding:5px 3px;font-size:12px;line-height:1.2}header .ppd-header-links svg{width:18px;height:18px}}

@@ -13,6 +13,7 @@ const en=lang==="en",dictionary=Object.freeze({
   "Ouvrir le menu": "Open menu",
   "Fermer le menu": "Close menu",
   "Post-Punk Daily — Accueil": "Post-Punk Daily — Home",
+  "Suivre sur Facebook (nouvel onglet)": "Follow on Facebook (new tab)",
   "Suivre sur WhatsApp (nouvel onglet)": "Follow on WhatsApp (new tab)",
   "Suivre sur WhatsApp": "Follow on WhatsApp",
   "Écouter la playlist Deezer (nouvel onglet)": "Listen to the Deezer playlist (new tab)",
