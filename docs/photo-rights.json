@@ -64,7 +64,7 @@
     "status": "authorized",
     "reviewed_on": "2026-12-28",
     "permission_evidence": "2026-12-28 : l’éditeur confirme via l’administration Post-Punk Daily l’accord d’utilisation de ce visuel exact. Déclaration de l’éditeur ; preuve originale non transmise.",
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : https://www.norulespr.com/necklace présente matériel de presse et crédit Ilze Mari Wessels ; ne pas assimiler un autre fichier presse à la photo Punkinfocus sans concordance exacte ni autorisation. Le 26/12/2026, l’éditeur indique avoir demandé l’autorisation d’utiliser la photo ; canal non précisé, réponse et périmètre des droits en attente. 2026-12-28 : suivi mis à jour par l’éditeur via l’administration (requested → authorized, canal Bandcamp).",
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : https://www.norulespr.com/necklace présente matériel de presse et crédit Ilze Mari Wessels ; ne pas assimiler un autre fichier presse à la photo Punkinfocus sans concordance exacte ni autorisation. Le 26/12/2026, l’éditeur indique avoir demandé l’autorisation d’utiliser la photo ; canal non précisé, réponse et périmètre des droits en attente. 2026-12-28 : suivi mis à jour par l’éditeur via l’administration (requested → authorized, canal Bandcamp). Le 28/12/2026, remplacée par le fichier WebP fourni et autorisé explicitement par l’éditeur ; ce lien distant reste dans l’historique.",
     "request": {
       "state": "granted",
       "reported_on": "2026-12-26",
@@ -430,5 +430,23 @@
     "note": "Original PNG fourni par l’éditeur, 1334 × 750 px, 250001 octets. Hébergement de l’original non modifié ; ancien visuel conservé uniquement dans le registre historique.",
     "local_hosting": true,
     "sha256": "8cf593ece34d5bde39c130bf45a0a408ac30509adb87765f9832a144d0f92b5f"
+  },
+  {
+    "artist": "necklace-johannesburg",
+    "url": "https://post-punk-daily.deghorain.com/data/artist-photos/necklace-johannesburg-f204e273fa21332b.webp",
+    "source": "https://post-punk-daily.deghorain.com/data/artist-photos/necklace-johannesburg-f204e273fa21332b.webp",
+    "credit": "Ilze Mari Wessels",
+    "status": "authorized",
+    "reviewed_on": "2026-12-28",
+    "permission_evidence": "28/12/2026 : l’éditeur confirme avoir reçu l’autorisation d’utilisation de la photographie fournie en pièce jointe NECKLACE-Credit-Ilze-Mari-Wessels-2.webp et précise le crédit Ilze Mari Wessels. Confirmation déclarative ; texte de l’accord non transmis.",
+    "note": "Fichier WebP fourni par l’éditeur, conservé sans modification : 1600 × 1069 px, 62676 octets, SHA-256 f204e273fa21332bd8f5fca56cefe1656d76b2108767dd63d0a55f8bc0d69fa7. Version JPEG du même visuel sans recadrage (1600 × 1069) pour l’aperçu du lien WhatsApp ; aucune autorisation de republication Facebook/Instagram présumée. Source de presse antérieure conservée dans l’historique.",
+    "request": {
+      "state": "granted",
+      "reported_on": "2026-12-26",
+      "channel": "Bandcamp",
+      "granted_reported_on": "2026-12-28"
+    },
+    "local_hosting": true,
+    "sha256": "f204e273fa21332bd8f5fca56cefe1656d76b2108767dd63d0a55f8bc0d69fa7"
   }
 ]
