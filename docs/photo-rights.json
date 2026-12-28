@@ -180,7 +180,7 @@
     "status": "pending_editor_approved",
     "reviewed_on": "2026-12-21",
     "permission_evidence": null,
-    "note": "Décision explicite de l’éditeur du 21/12/2026 : autorisation éditoriale de publier la photo distante créditée sans copie locale et sans demande de confirmation systématique. Droits de réutilisation et aperçus à confirmer auprès du titulaire ; aucune licence affirmée. Recontrôle 21/12 : https://www.blowtorchrecords.com/post/peer-pleasure-release-debut-album-unvetted-males crédite Anna Moody ; aucune licence de réutilisation explicite relevée. Recontrôle 21/12 : formulaire officiel https://www.blowtorchrecords.com/contact ; demande d'autorisation auprès du titulaire préparée, non envoyée. 2026-12-28 : suivi mis à jour par l’éditeur via l’administration (unconfirmed → requested, canal Messenger).",
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : autorisation éditoriale de publier la photo distante créditée sans copie locale et sans demande de confirmation systématique. Droits de réutilisation et aperçus à confirmer auprès du titulaire ; aucune licence affirmée. Recontrôle 21/12 : https://www.blowtorchrecords.com/post/peer-pleasure-release-debut-album-unvetted-males crédite Anna Moody ; aucune licence de réutilisation explicite relevée. Recontrôle 21/12 : formulaire officiel https://www.blowtorchrecords.com/contact ; demande d'autorisation auprès du titulaire préparée, non envoyée. 2026-12-28 : suivi mis à jour par l’éditeur via l’administration (unconfirmed → requested, canal Messenger). Le 28/12/2026, remplacée par le fichier original fourni par l’éditeur, pour lequel l’accord du groupe est confirmé ; l’ancien lien distant est conservé uniquement dans l’historique.",
     "request": {
       "channel": "Messenger",
       "state": "sent",
@@ -387,5 +387,23 @@
     },
     "local_hosting": true,
     "sha256": "0c008161dc47bfadbac82e3faccd76ab45f02b92b0d3b566f837071c8c3e0163"
+  },
+  {
+    "artist": "peer-pleasure-wexford",
+    "url": "https://post-punk-daily.deghorain.com/data/artist-photos/peer-pleasure-wexford-b4e36c947ad9e62c.jpg",
+    "source": "https://post-punk-daily.deghorain.com/data/artist-photos/peer-pleasure-wexford-b4e36c947ad9e62c.jpg",
+    "credit": "Anna Moody",
+    "status": "authorized",
+    "reviewed_on": "2026-12-28",
+    "permission_evidence": "28/12/2026 : l’éditeur confirme avoir reçu l’accord de Peer Pleasure pour cette photographie et indique le crédit exact Anna Moody. Fichier original transmis ; confirmation déclarative, texte de l’accord non transmis.",
+    "note": "Original JPEG fourni directement par l’éditeur : 3001 × 2000 px, 638999 octets, SHA-256 b4e36c947ad9e62c07ef0f02bfb6ba85eb6f1dd83bf6f85cb754c970904118e2. Hébergement éditorial de l’original sans modification ; source de l’ancien visuel conservée dans l’historique.",
+    "request": {
+      "channel": "Messenger",
+      "state": "granted",
+      "reported_on": "2026-12-28",
+      "granted_reported_on": "2026-12-28"
+    },
+    "local_hosting": true,
+    "sha256": "b4e36c947ad9e62c07ef0f02bfb6ba85eb6f1dd83bf6f85cb754c970904118e2"
   }
 ]

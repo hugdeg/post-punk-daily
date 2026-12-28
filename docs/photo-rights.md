@@ -19,7 +19,7 @@ Mise à jour : 24/12/2026. **Le crédit n'est pas une licence.** La décision de
 | plum-chicago | [© Shannon Marks · Dossier de presse officiel PLUM](https://plumtheband.com/press) | Presse autorisée ; aperçus à confirmer |
 
 | diagram-brothers-manchester | [Photo d’archive · Site d’Andy Diagram · Photographe non identifié](https://andydiagram.com/about/past/) | À confirmer — exception éditoriale du 20/12/2026 |
-| peer-pleasure-wexford | [© Anna Moody · Blowtorch Records](https://www.blowtorchrecords.com/post/peer-pleasure-release-debut-album-unvetted-males) | À confirmer — exception éditoriale du 21/12/2026 |
+| peer-pleasure-wexford | [Anna Moody](https://post-punk-daily.deghorain.com/data/artist-photos/peer-pleasure-wexford-b4e36c947ad9e62c.jpg) | Autorisation du groupe confirmée le 28/12/2026 ; original hébergé |
 
 The Diagram Brothers : [photo d’archive des quatre membres](https://4.bp.blogspot.com/-Hmmqg8Tf6eY/Tui-8vLWvCI/AAAAAAAAAD8/u6d5hskOXLw/s320/Simon+Fraser+Andy+Lawrence+with+computer.jpg) publiée par Andy Diagram. Photographe et droits de republication/aperçus non établis. Décision explicite de l’éditeur de publier comme les précédentes fiches, exclusivement via lien distant sans copie locale. Cette décision n’est pas une autorisation du titulaire des droits.
 
