@@ -39,7 +39,7 @@ test("Admin display filters by status and photo role and clears on logout",async
  const src=readFileSync("analytics/analytics.js","utf8");
  const block=src.slice(src.indexOf("const photoRightsLabels="),src.indexOf("function safeResearchLink"));
  assert(block.includes("function loadPhotoRights"));
- class E { constructor(tag,text="",cls=""){this.tag=tag;this.textContent=text;this.className=cls;this.children=[];this.value="";} append(...nodes){this.children.push(...nodes)} replaceChildren(){this.children=[]} }
+ class E { constructor(tag,text="",cls=""){this.tag=tag;this.textContent=text;this.className=cls;this.children=[];this.value="";} append(...nodes){this.children.push(...nodes)} replaceChildren(){this.children=[]} setAttribute(name,value){this[name]=value} }
  const el=(...args)=>new E(...args);
  const ids=["photoRightsStatus","photoRightsSummary","photoRightsList","photoRightsSearch","photoRightsRole","photoRightsFilter","photoRightsRefresh","dash"];
  const nodes=Object.fromEntries(ids.map(s=>[s,el("div")]));
@@ -47,9 +47,12 @@ test("Admin display filters by status and photo role and clears on logout",async
  const mock=[{artist_id:"one",name:"One",role:"primary",state:"authorized",url:"https://example.org/a",source:"https://example.org",credit:"credit",facebook:false},
  {artist_id:"two",name:"Two",role:"primary",state:"requested",url:"https://example.org/b",source:"https://example.org",credit:"credit",facebook:false},
  {artist_id:"two",name:"Two",role:"fallback",state:"unconfirmed",url:"https://example.org/c",source:"https://example.org",credit:"credit",facebook:false}];
- const ctx=vm.createContext({el,$:id=>nodes[id],token:"fixture",authRound:1,projectNorm:x=>x.toLowerCase(),projectDate:x=>x||"Non définie",safeResearchLink:(text,url)=>el("a",text),api:async()=>({photos:mock})});
+ const ctx=vm.createContext({el,$:id=>nodes[id],token:"fixture",authRound:1,projectNorm:x=>x.toLowerCase(),projectDate:x=>x||"Non définie",safeResearchLink:(text,url)=>el("a",text),api:async()=>({revision:"a".repeat(40),photos:mock})});
  vm.runInContext(block,ctx);await vm.runInContext("loadPhotoRights()",ctx);
  assert.equal(nodes.photoRightsList.children.length,2);
+ const controls=nodes.photoRightsList.children[0].children[1].children.find(e=>e.className==="project-controls");
+ assert.ok(controls);assert.deepEqual(controls.children.map(e=>e.tag),["label","label","button"]);assert.equal(controls.children[0].children[0].value,"authorized");assert.equal(controls.children[2].textContent,"Enregistrer");assert.equal(controls.children[2].disabled,true);
+ controls.children[0].children[0].value="requested";controls.children[0].children[0].onchange();assert.equal(controls.children[2].disabled,false);
  nodes.photoRightsFilter.value="requested";vm.runInContext("renderPhotoRights()",ctx);assert.equal(nodes.photoRightsList.children.length,1);
  nodes.photoRightsFilter.value="";nodes.photoRightsRole.value="active";vm.runInContext("renderPhotoRights()",ctx);assert.equal(nodes.photoRightsList.children.length,3);
  vm.runInContext("clearPhotoRights()",ctx);assert.equal(nodes.photoRightsList.children.length,0);assert.equal(nodes.photoRightsSummary.children.length,0);
