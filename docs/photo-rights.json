@@ -61,14 +61,17 @@
     "url": "https://punkinfocus.com/wp-content/uploads/2026/11/NECKLACE-Credit-Ilze-Mari-Wessels-2.jpg",
     "source": "https://punkinfocus.com/necklace-manual-breather-debut-album-brazil-tour/",
     "credit": "© Ilze Mari Wessels · Punkinfocus",
-    "status": "pending_existing",
-    "reviewed_on": "2026-12-18",
-    "permission_evidence": null,
-    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : https://www.norulespr.com/necklace présente matériel de presse et crédit Ilze Mari Wessels ; ne pas assimiler un autre fichier presse à la photo Punkinfocus sans concordance exacte ni autorisation. Le 26/12/2026, l’éditeur indique avoir demandé l’autorisation d’utiliser la photo ; canal non précisé, réponse et périmètre des droits en attente.",
+    "status": "authorized",
+    "reviewed_on": "2026-12-28",
+    "permission_evidence": "2026-12-28 : l’éditeur confirme via l’administration Post-Punk Daily l’accord d’utilisation de ce visuel exact. Déclaration de l’éditeur ; preuve originale non transmise.",
+    "note": "Crédit/source disponibles, mais autorisation de republication non établie. Recontrôle 21/12 : https://www.norulespr.com/necklace présente matériel de presse et crédit Ilze Mari Wessels ; ne pas assimiler un autre fichier presse à la photo Punkinfocus sans concordance exacte ni autorisation. Le 26/12/2026, l’éditeur indique avoir demandé l’autorisation d’utiliser la photo ; canal non précisé, réponse et périmètre des droits en attente. 2026-12-28 : suivi mis à jour par l’éditeur via l’administration (requested → authorized, canal Bandcamp).",
     "request": {
-      "state": "sent",
-      "reported_on": "2026-12-26"
-    }
+      "state": "granted",
+      "reported_on": "2026-12-26",
+      "channel": "Bandcamp",
+      "granted_reported_on": "2026-12-28"
+    },
+    "local_hosting": true
   },
   {
     "artist": "position-nuit",
