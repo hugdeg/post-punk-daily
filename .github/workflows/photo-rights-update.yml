@@ -1,0 +1,60 @@
+name: Mise à jour des droits photographiques
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        required: true
+        type: string
+      artist:
+        required: true
+        type: string
+      url:
+        required: true
+        type: string
+      state:
+        required: true
+        type: choice
+        options: [unconfirmed, requested, authorized]
+      channel:
+        required: false
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: ppd-mobile-publication
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require owner and main
+        env:
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test "$ACTOR" = "$OWNER" && test "$TRIGGERING_ACTOR" = "$OWNER"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: node --test tests/update_photo_rights.test.mjs tests/photo_rights_admin_edit.test.mjs
+      - name: Update exact record and verify
+        env:
+          RIGHTS_REVISION: ${{ inputs.revision }}
+          RIGHTS_ARTIST: ${{ inputs.artist }}
+          RIGHTS_URL: ${{ inputs.url }}
+          RIGHTS_STATE: ${{ inputs.state }}
+          RIGHTS_CHANNEL: ${{ inputs.channel }}
+        run: |
+          node scripts/update_photo_rights.mjs
+          node scripts/check_photo_rights.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/photo-rights.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update photo rights status: $RIGHTS_ARTIST"
+            git push origin HEAD:main
+          fi

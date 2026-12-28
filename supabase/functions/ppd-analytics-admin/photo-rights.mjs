@@ -1,4 +1,4 @@
-// Read-only, authenticated admin view of the canonical GitHub registry.
+// Authenticated admin view of the canonical GitHub registry.
 const REPO="https://api.github.com/repos/hugdeg/post-punk-daily";
 const idOK=x=>typeof x==="string"&&x.length<=100&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(x);
 const safeURL=x=>{try{const u=new URL(x);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null}catch{return null}};
@@ -22,7 +22,7 @@ export function summarizeRights(html,rights){
   const state=authorized?"authorized":request.state==="sent"?"requested":"unconfirmed";
   return {artist_id:x.artist,name:a?.name||x.artist,url:safeURL(x.url),source:safeURL(x.source),credit:str(x.credit,300),
     role:a?.main===x.url?"primary":a?.fallback===x.url?"fallback":"historical",
-    state, channel:str(request.channel,40),request_date:day(request.reported_on),granted_date:day(request.granted_reported_on),reviewed_on:day(x.reviewed_on),
+    state, local_hosted:x.url.startsWith("https://post-punk-daily.deghorain.com/data/artist-photos/"), channel:str(request.channel,40),request_date:day(request.reported_on),granted_date:day(request.granted_reported_on),reviewed_on:day(x.reviewed_on),
     facebook:Boolean(authorized&&x.facebook?.url===x.url&&typeof x.facebook.permission_evidence==="string"&&x.facebook.permission_evidence.trim()),
     qualification:str(x.note,4000)};
  });
@@ -42,4 +42,26 @@ export async function fetchPhotoRights(github,fetcher=fetch){
  if(!/^[a-f0-9]{40}$/.test(sha||""))throw Error("Invalid revision");
  const [html,rights]=await Promise.all([get("/contents/index.html?ref="+sha,true),get("/contents/docs/photo-rights.json?ref="+sha,true)]);
  return {revision:sha,photos:summarizeRights(html,JSON.parse(rights))};
+}
+
+export const editStates=["unconfirmed","requested","authorized"];
+export const editChannels=["","email","Messenger","Bandcamp","Instagram","Facebook","Autre"];
+// Only the fixed workflow on main is callable, never arbitrary repository operations.
+export async function dispatchPhotoRights(github,b,fetcher=fetch){
+ if(!github) return {status:503,body:{error:"Connexion GitHub indisponible."}};
+ if(!idOK(b.artist_id)||typeof b.url!=="string"||b.url.length>2500||!safeURL(b.url)||!editStates.includes(b.state)||!editChannels.includes(b.channel)||!(/^[a-f0-9]{40}$/).test(b.revision||""))
+  return {status:400,body:{error:"Modification invalide."}};
+ const snapshot=await fetchPhotoRights(github,fetcher);
+ if(snapshot.revision!==b.revision)return {status:409,body:{error:"Le registre a changé. Actualise avant de modifier."}};
+ const row=snapshot.photos.find(p=>p.artist_id===b.artist_id&&p.url===b.url);
+ if(!row)return {status:404,body:{error:"Visuel introuvable."}};
+ if(row.state==="authorized"&&row.local_hosted&&b.state!=="authorized")
+  return {status:409,body:{error:"La photo autorisée est hébergée sur le site. Son retrait ou remplacement doit précéder une révocation."}};
+ if(row.state===b.state&&(row.channel||"")===b.channel)return {status:200,body:{ok:true,unchanged:true}};
+ try{
+  const r=await fetcher(REPO+"/actions/workflows/photo-rights-update.yml/dispatches",{method:"POST",headers:{Authorization:"Bearer "+github,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2026-03-10","Content-Type":"application/json","User-Agent":"Post-Punk-Daily-Admin"},body:JSON.stringify({ref:"main",inputs:{revision:b.revision,artist:b.artist_id,url:b.url,state:b.state,channel:b.channel}}),redirect:"error",signal:AbortSignal.timeout(15000)});
+  if(r.status===204)return {status:202,body:{queued:true}};
+  if(r.status===200){const result=await r.json();return {status:202,body:{queued:true,run_id:Number.isSafeInteger(result.workflow_run_id)?result.workflow_run_id:null}}}
+  return {status:502,body:{error:"GitHub n’a pas confirmé le lancement. Actualise le registre avant toute nouvelle tentative."}};
+ }catch{return {status:502,body:{error:"Résultat incertain. Actualise le registre avant toute nouvelle tentative."}}}
 }

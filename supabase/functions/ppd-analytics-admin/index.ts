@@ -1,5 +1,5 @@
 import {ensurePushKey,permittedEndpoint,notifyPush} from './push.mjs';
-import {fetchPhotoRights} from './photo-rights.mjs';
+import {fetchPhotoRights,dispatchPhotoRights} from './photo-rights.mjs';
 // Private Post-Punk Daily analytics. Auth is verified server-side for every request.
 const base=Deno.env.get("SUPABASE_URL")||"";
 function envKey(name,fallback){try{return JSON.parse(Deno.env.get(name)||"{}").default||Deno.env.get(fallback)||""}catch{return Deno.env.get(fallback)||""}}
@@ -39,6 +39,7 @@ Deno.serve(async req=>{
   if(b.action==="auth-status")return reply(identity);
   if(!identity.aal2)return reply({error:"Double authentification requise.",code:"mfa_required"},403);
   if(b.action==="photo-rights")return reply(await fetchPhotoRights(Deno.env.get("PPD_GITHUB_TOKEN")||""));
+  if(b.action==="photo-rights-update"){const result=await dispatchPhotoRights(Deno.env.get("PPD_GITHUB_TOKEN")||"",b);return reply(result.body,result.status)}
   if(b.action==="push-key")return reply({public_key:await ensurePushKey(db)});
   if(b.action==="push-subscribe"){
    const endpoint=permittedEndpoint(b.endpoint);if(!endpoint)return reply({error:"Adresse de notification invalide."},400);

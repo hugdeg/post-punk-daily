@@ -107,9 +107,9 @@ $("refreshPublications").onclick=loadPublications;
 
 const photoRightsLabels={authorized:"Accord obtenu",requested:"Demande envoyée · en attente",unconfirmed:"À vérifier / demande non tracée"};
 const photoRightsRoles={primary:"Photo principale",fallback:"Photo de secours",historical:"Ancien visuel"};
-let photoRightsRows=[],photoRightsRound=0;
+let photoRightsRows=[],photoRightsRound=0,photoRightsRevision='',photoRightsSaving=false;
 function clearPhotoRights(){
- photoRightsRows=[];photoRightsRound++;
+ photoRightsRows=[];photoRightsRound++;photoRightsRevision='';photoRightsSaving=false;
  if(!$("photoRightsStatus"))return;
  $("photoRightsStatus").textContent="";$("photoRightsSummary").replaceChildren();$("photoRightsList").replaceChildren();
  $("photoRightsSearch").value="";$("photoRightsRole").value="primary";$("photoRightsFilter").value="";
@@ -134,6 +134,40 @@ function renderPhotoRights(){
   body.append(el("p","Facebook : "+(p.facebook?"autorisation explicite enregistrée":"portée non confirmée"),"hint"));
   for(const [label,url] of [["Voir le visuel",p.url],["Source",p.source]]){const a=safeResearchLink(label,url);if(a)body.append(a,el("span","  "))}
   if(p.qualification)body.append(el("p",p.qualification,"hint"));
+
+  const controls=el("div","","project-controls");
+  const statusLabel=el("label","Statut");const stateChoice=el("select");
+  for(const [value,label] of Object.entries(photoRightsLabels)){const option=el("option",label);option.value=value;option.disabled=p.local_hosted&&p.state==="authorized"&&value!=="authorized";stateChoice.append(option)}
+  stateChoice.value=p.state;statusLabel.append(stateChoice);
+  const channelLabel=el("label","Canal");const channelChoice=el("select");
+  const channels=[["","Non précisé"],["email","E-mail"],["Messenger","Messenger"],["Bandcamp","Bandcamp"],["Instagram","Instagram"],["Facebook","Facebook"],["Autre","Autre"]];
+  for(const [value,label] of channels){const option=el("option",label);option.value=value;channelChoice.append(option)}
+  const normalizeChannel=value=>channels.find(([v])=>v.toLowerCase()===String(value||"").toLowerCase())?.[0]??"Autre";
+  channelChoice.value=normalizeChannel(p.channel);
+  channelLabel.append(channelChoice);
+  const save=el("button","Enregistrer","primary");save.type="button";
+  const updated=el("p","","hint");updated.setAttribute("role","status");
+  const syncSave=()=>{save.disabled=photoRightsSaving||(stateChoice.value===p.state&&channelChoice.value===normalizeChannel(p.channel))};
+  stateChoice.onchange=syncSave;channelChoice.onchange=syncSave;syncSave();
+  save.onclick=async()=>{if(photoRightsSaving||!token)return;const state=stateChoice.value,channel=channelChoice.value,round=authRound;photoRightsSaving=true;stateChoice.disabled=true;channelChoice.disabled=true;save.disabled=true;updated.textContent="Enregistrement dans GitHub…";
+   try{
+    const res=await api({action:"photo-rights-update",revision:photoRightsRevision,artist_id:p.artist_id,url:p.url,state,channel});
+    if(!token||round!==authRound)return;
+    if(res.unchanged){await loadPhotoRights();return}
+    if(!res.queued)throw Error("Enregistrement non confirmé.");
+    updated.textContent="Demande transmise à GitHub. Vérification du registre…";
+    for(let i=0;i<18;i++){
+     await new Promise(resolve=>setTimeout(resolve,3000));if(!token||round!==authRound)return;
+     const snapshot=await api({action:"photo-rights"});
+     const row=snapshot.photos?.find(x=>x.artist_id===p.artist_id&&x.url===p.url);
+     if(row&&row.state===state&&normalizeChannel(row.channel)===channel){photoRightsRows=snapshot.photos;photoRightsRevision=snapshot.revision;photoRightsSaving=false;renderPhotoRights();$("photoRightsStatus").textContent="Statut enregistré pour "+p.name+".";return}
+    }
+    updated.textContent="Modification lancée mais pas encore confirmée. Actualise avant de réessayer.";
+    if(Number.isSafeInteger(res.run_id)){const link=safeResearchLink("Suivre l’enregistrement", "https://github.com/hugdeg/post-punk-daily/actions/runs/"+res.run_id);if(link)updated.append(el("span"," "),link)}
+   }catch(e){if(token&&round===authRound)updated.textContent="Enregistrement non confirmé : "+e.message}
+   finally{if(token&&round===authRound){photoRightsSaving=false;stateChoice.disabled=false;channelChoice.disabled=false;syncSave()}}
+  };
+  controls.append(statusLabel,channelLabel,save);body.append(controls,updated);
   card.append(body);out.append(card);
  }
  $("photoRightsStatus").textContent=rows.length+" visuel(s) affiché(s) sur "+scoped.length+".";
@@ -146,7 +180,7 @@ async function loadPhotoRights(){
   const result=await api({action:"photo-rights"});
   if(!token||round!==authRound||serial!==photoRightsRound)return;
   if(!Array.isArray(result.photos))throw Error("Registre invalide");
-  photoRightsRows=result.photos;renderPhotoRights();
+  photoRightsRows=result.photos;photoRightsRevision=result.revision;renderPhotoRights();
  }catch(e){if(token&&round===authRound&&serial===photoRightsRound){photoRightsRows=[];$("photoRightsList").replaceChildren();$("photoRightsSummary").replaceChildren();status.textContent="Registre indisponible. Réessayer avec Actualiser."}}
 }
 if($("photoRightsRefresh")){
