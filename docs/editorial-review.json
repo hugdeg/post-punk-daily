@@ -846,6 +846,61 @@
         }
       ],
       "note": "Découverte patrimoniale : groupe formé en 1977, inactif depuis les années 1980 ; les sorties ultérieures sont des rééditions et archives. Photo d’archive officielle du profil Bandcamp, photographe non identifié."
+    },
+    "jesaispourquoitucours-lorraine": {
+      "checkedOn": "2026-12-28",
+      "reviewed": {
+        "name": "JeSaisPourquoiTuCours",
+        "date": "2026-12-28",
+        "city": "Lorraine (ville non précisée)",
+        "country": "France",
+        "genres": [
+          "Post-punk",
+          "Rock industriel",
+          "Noise rock",
+          "Coldwave"
+        ],
+        "desc": "*JeSaisPourquoiTuCours* 🇫🇷 — Un projet solo lorrain abrasif et hypnotique, porté par des rythmiques industrielles et un chant scandé. Son premier single « Soldes ! Sur la violence ! Gratuite ! », sorti le 26 novembre 2026, dénonce la banalisation de la violence dans les médias. L’EP Les Soleils de Lorraine est annoncé pour juin 2027.",
+        "whatsappMessage": "*JeSaisPourquoiTuCours* 🇫🇷 — Un projet solo lorrain abrasif et hypnotique, porté par des rythmiques industrielles et un chant scandé. Son premier single « Soldes ! Sur la violence ! Gratuite ! », sorti le 26 novembre 2026, dénonce la banalisation de la violence dans les médias. L’EP Les Soleils de Lorraine est annoncé pour juin 2027.\n\nhttps://jesaispourquoitucours.bandcamp.com/track/soldes-sur-la-violence-gratuite",
+        "source": "https://jesaispourquoitucours.bandcamp.com/album/soldes-sur-la-violence-gratuite",
+        "bandcamp": "https://jesaispourquoitucours.bandcamp.com/track/soldes-sur-la-violence-gratuite",
+        "youtubeId": "y6oEgWGSJ7U",
+        "albumUrl": null,
+        "infoUrl": "https://ffm.bio/jesaispourquoitucours"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://jesaispourquoitucours.bandcamp.com/album/soldes-sur-la-violence-gratuite",
+          "supports": "Date du single, identité, tags musicaux, autoproduction, EP annoncé en juin 2027."
+        },
+        {
+          "type": "primary",
+          "url": "https://jesaispourquoitucours.bandcamp.com/track/soldes-sur-la-violence-gratuite",
+          "supports": "Lien direct du morceau sur le Bandcamp officiel."
+        },
+        {
+          "type": "primary",
+          "url": "https://ffm.bio/jesaispourquoitucours",
+          "supports": "Liens officiels, vidéo et plateformes."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.backseatmafia.com/track-jesaispourquoitucours-soldes-sur-la-violence-gratuite-five-words-one-brutal-truth/",
+          "supports": "Origine lorraine, projet solo, influences post-punk et coldwave, premier single et propos."
+        },
+        {
+          "type": "secondary",
+          "url": "https://www.side-line.com/jesaispourquoitucours-soldes-violence/",
+          "supports": "Identité, projet, premier single et EP annoncé, lien vidéo officiel."
+        },
+        {
+          "type": "secondary",
+          "url": "https://internationalundergroundscene.com/features/jesaispourquoitucours-soldes-france.html",
+          "supports": "Projet solo, origine, pochette officielle et liens."
+        }
+      ],
+      "note": "Ville et date de formation non confirmées. EP annoncé, non paru. Lien Bandcamp direct accessible ; lecteur intégré Bandcamp indéterminé depuis l’outil de vérification, vidéo officielle référencée en repli sans vérification de lecture. Visuel officiel distant ; droits de reproduction non confirmés."
     }
   }
 }
