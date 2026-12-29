@@ -18,6 +18,10 @@ for(const band of bands){
  }
  for(const candidate of candidates){
   const p=candidate;
+  for(const credit of [p.credit,p.creditEn]) {
+   const normalized=String(credit||'').normalize('NFD').replace(/\p{Diacritic}/gu,'');
+   if(/(?:fourni\w*|transmi\w*|envoy\w*|remis\w*|provided|supplied|submitted|sent|given|delivered)\b[^.\n]{0,80}\bpost[\s\-‐‑–—]*punk[\s\-‐‑–—]*daily\b/i.test(normalized))throw Error('Photo credit must not mention delivery to Post-Punk Daily: '+band.id);
+  }
   const rows=rights.filter(x=>x.artist===band.id&&x.url===p.url&&x.source===p.source&&x.credit===p.credit);
   if(rows.length!==1)throw Error('Rights register missing or mismatched: '+band.id);
   const entry=rows[0];

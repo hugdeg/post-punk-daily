@@ -33,6 +33,8 @@ The City Gates : [photo autorisée – Dino Chauvette](https://f4.bcbits.com/img
 
 ## Règles des publications futures
 
+- Crédit public FR/EN : indiquer uniquement le crédit photographique exact, la source vérifiée et, si nécessaire, « photographe non identifié ». Ne jamais mentionner qu’une photo a été fournie, envoyée ou transmise à Post-Punk Daily. Les modalités de réception et preuves d’autorisation restent dans le registre de suivi.
+
 - Identifier le visuel exact, son titulaire, sa licence/autorisation et la portée (journal, aperçu WhatsApp/réseaux, hébergement, adaptations éventuelles). Conserver une preuve datée et le crédit demandé.
 - Les images actuellement présentes sont une exception transitoire demandée par Hugues. Pas de copie locale sans autorisation. Toute nouvelle image doit avoir une preuve vérifiable avant publication. Depuis le 21/12/2026, l’éditeur a explicitement décidé que les découvertes validées peuvent utiliser, sans nouvelle confirmation au cas par cas, une image authentique et créditée (ou crédit non identifié) liée à distance uniquement si les droits restent à confirmer. Enregistrer `pending_editor_approved`, la source, la date et la référence de cette décision ; aucune licence ni autorisation juridique du titulaire n’est présumée. Respecter les restrictions explicites et toute demande de retrait. Le contrôle automatique exige un enregistrement cohérent, ne prouve pas une autorisation juridique.
 - Ne pas exposer les correspondances privées dans ce dépôt public : noter la référence de preuve, sans publier courriels ni données personnelles.
