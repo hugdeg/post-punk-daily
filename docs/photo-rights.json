@@ -448,5 +448,15 @@
     },
     "local_hosting": true,
     "sha256": "f204e273fa21332bd8f5fca56cefe1656d76b2108767dd63d0a55f8bc0d69fa7"
+  },
+  {
+    "artist": "barrio-dinamita-alicante",
+    "url": "https://f4.bcbits.com/img/0032290470_10.jpg",
+    "source": "https://barriodinamita.bandcamp.com/",
+    "credit": "Barrio Dinamita — source Bandcamp (photographe non identifié)",
+    "status": "pending_editor_approved",
+    "reviewed_on": "2026-12-29",
+    "permission_evidence": null,
+    "note": "Décision explicite de l’éditeur du 21/12/2026 — lien distant uniquement, crédit du photographe non confirmé. Aucune autorisation de copie ni Facebook établie."
   }
 ]

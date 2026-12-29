@@ -901,6 +901,50 @@
         }
       ],
       "note": "Ville et date de formation non confirmées. EP annoncé, non paru. Lien Bandcamp direct accessible ; lecteur intégré Bandcamp indéterminé depuis l’outil de vérification, vidéo officielle référencée en repli sans vérification de lecture. Visuel du press kit fourni par l’éditeur le 28/12/2026, usage confirmé par celui-ci ; auteur non précisé. La pochette précédemment affichée est conservée uniquement dans l’historique des droits."
+    },
+    "barrio-dinamita-alicante": {
+      "checkedOn": "2026-12-29",
+      "reviewed": {
+        "name": "Barrio Dinamita",
+        "date": "2026-12-29",
+        "city": "Vega Baja del Segura (Alicante)",
+        "country": "Espagne",
+        "genres": [
+          "Post-punk",
+          "Punk rock",
+          "Post-punk mélodique"
+        ],
+        "desc": "*Barrio Dinamita* 🇪🇸 — Formé en 2020 dans la région d’Alicante, ce quatuor mêle l’urgence du punk à des mélodies mélancoliques et des textures électroniques. Son premier album Nueva Era, sorti le 18 décembre 2026, marque le retour du groupe après quatre ans consacrés à l’écriture et à l’enregistrement.",
+        "whatsappMessage": "*Barrio Dinamita* 🇪🇸 — Formé en 2020 dans la région d’Alicante, ce quatuor mêle l’urgence du punk à des mélodies mélancoliques et des textures électroniques. Son premier album Nueva Era, sorti le 18 décembre 2026, marque le retour du groupe après quatre ans consacrés à l’écriture et à l’enregistrement.\n\nhttps://flexidiscos.bandcamp.com/track/nueva-era",
+        "source": "https://alacarterecords.com/collections/barrio-dinamita",
+        "bandcamp": "https://flexidiscos.bandcamp.com/track/nueva-era",
+        "youtubeId": null,
+        "albumUrl": "https://andaluciauberalles.bandcamp.com/album/nueva-era",
+        "infoUrl": "https://barriodinamita.bandcamp.com/"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://alacarterecords.com/collections/barrio-dinamita",
+          "supports": "Identité, origine, formation, style, premier album."
+        },
+        {
+          "type": "primary",
+          "url": "https://andaluciauberalles.bandcamp.com/album/nueva-era",
+          "supports": "Album, date de sortie, crédits et labels."
+        },
+        {
+          "type": "primary",
+          "url": "https://flexidiscos.bandcamp.com/track/nueva-era",
+          "supports": "Lien direct du titre."
+        },
+        {
+          "type": "primary",
+          "url": "https://barriodinamita.bandcamp.com/",
+          "supports": "Bandcamp officiel, discographie antérieure et liens sociaux."
+        }
+      ],
+      "note": "Identité et date de sortie recoupées; crédit photographique non identifié."
     }
   }
 }
