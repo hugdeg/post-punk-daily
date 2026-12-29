@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T13:07:57.831697+00:00",
+  "generated_at": "2026-12-29T12:33:59.572843+00:00",
   "window_days": 14,
   "sources": [
     {
@@ -198,6 +198,14 @@
   "watch": [
     {
       "kind": "album",
+      "title": "OWA: Heavenbloc – Album Review",
+      "url": "https://louderthanwar.com/owa-heavenbloc-album-review/",
+      "source": "Louder Than War",
+      "published": "2026-12-29T11:47:06+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
       "title": "2026 in brief summary",
       "url": "https://auralaggravation.com/2026/12/26/2026-in-brief-summary/",
       "source": "Aural Aggravation",
@@ -350,14 +358,6 @@
     },
     {
       "kind": "album",
-      "title": "Leon Clowes / Mat Smith – Absent Fathers (Mortality Tables Edit)",
-      "url": "https://auralaggravation.com/2026/12/19/leon-clowes-mat-smith-absent-fathers-mortality-tables-edit/",
-      "source": "Aural Aggravation",
-      "published": "2026-12-19T22:41:32+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
       "title": "Live Gallery: Pond Turn Up the Psychedelic Heat at Sydney’s Metro Theatre 19.12.2026",
       "url": "https://www.backseatmafia.com/live-gallery-pond-turn-up-the-psychedelic-heat-at-sydneys-metro-theatre-19-12-2026/",
       "source": "Backseat Mafia",
@@ -410,14 +410,6 @@
       "url": "https://thequietus.com/quietus-reviews/test-dept-brith-gof-gododdin-review/",
       "source": "The Quietus",
       "published": "2026-12-16T06:00:00+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Julia Jacklin Announces 2027 Australian Headline Tour",
-      "url": "https://musicfeeds.com.au/news/julia-jacklin-announces-2027-australian-headline-tour/",
-      "source": "Music Feeds",
-      "published": "2026-12-15T05:41:18+00:00",
       "evidence": "press"
     },
     {
@@ -1799,9 +1791,9 @@
     {
       "source": "MusicBrainz · catalogue public",
       "site": "https://musicbrainz.org/",
-      "status": "unavailable",
-      "checked": 0,
-      "planned": 20,
+      "status": "partial",
+      "checked": 1,
+      "planned": 21,
       "matches": 0
     }
   ],
