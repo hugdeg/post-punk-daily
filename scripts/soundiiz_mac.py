@@ -11,7 +11,7 @@ from sync_playlists import catalogue, track_title, norm, START
 HOME = "https://soundiiz.com/webapp/home"
 PLAYLISTS = {
     "deezer": "https://soundiiz.com/webapp/playlist/deezer/16120901463",
-    "youtube": "https://soundiiz.com/webapp/playlist/youtube/PLIH7fFAL27l8",
+    "youtube": "https://soundiiz.com/webapp/playlist/youtube/PLZNxJOLMOIko",
 }
 STATE = Path.home() / "Library/Application Support/Post-Punk-Daily/Playlists"
 SITE = "https://post-punk-daily.deghorain.com/"
