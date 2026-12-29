@@ -70,6 +70,8 @@ def meta_id(name):
     return v
 
 def publish_facebook(a):
+    if a["image"].startswith(BASE+"data/social/"):
+        raise Outcome("blocked","replacement_image_forbidden")
     page=meta_id("PPD_FB_PAGE_ID");token=required("PPD_FB_TOKEN")
     result=graph(page+"/photos",token,{"url":a["image"],"caption":a["text"],"published":"true"},True)
     # Facebook photo response may carry a separate post_id; prefer it when available.

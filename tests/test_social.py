@@ -109,8 +109,11 @@ class SocialTests(unittest.TestCase):
     @patch.dict(os.environ,{"PPD_META_VERSION":"v24.0","PPD_FB_PAGE_ID":"1","PPD_FB_TOKEN":"mock"})
     def test_fb_photo_post_id(self):
         with patch.object(publish,"graph",return_value={"id":"12","post_id":"1_12"}) as g:
-            self.assertEqual(publish.publish_facebook(self.a),"1_12")
-            self.assertEqual(g.call_args.args[2]["url"],self.a["image"])
+            with self.assertRaises(publish.Outcome): publish.publish_facebook(self.a)
+            g.assert_not_called()
+            photo=dict(self.a,image="https://example.org/verified-photo.jpg")
+            self.assertEqual(publish.publish_facebook(photo),"1_12")
+            self.assertEqual(g.call_args.args[2]["url"],photo["image"])
             self.assertTrue(g.call_args.args[3])
     def test_no_remote_identifier_ambiguous(self):
         with self.assertRaises(publish.Outcome) as err:publish.object_id({},True)

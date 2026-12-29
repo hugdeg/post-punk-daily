@@ -5,13 +5,16 @@ import os
 import re
 import subprocess
 import sys
-from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit
+from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit, urljoin
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from catalog import BASE, catalog
-from publish import Ledger, request, required, meta_id, WORKER, graph, object_id
+from publish import request, required, meta_id, WORKER
 from facebook_pythies_once import confirm_photo
 from facebook_static_caravan_once import PAGE, read_graph, run
+from publish import publish_facebook, OPENER, GRAPH
+from urllib.request import Request
+import time
 
 START = "2026-12-26"
 OIDC_AUDIENCE = "urn:ppd:facebook:ledger:v1"
@@ -103,24 +106,14 @@ def verify_asset(a, info):
     if any(actual[k]!=info[k] for k in ("type","width","height","sha256","bytes")):
         raise ValueError("Published photo changed")
 
-def publish_link(a):
-    # No photo upload; Meta may render its normal link preview.
-    page=meta_id("PPD_FB_PAGE_ID")
-    token=required("PPD_FB_TOKEN")
-    result=graph(page+"/feed",token,{"message":a["text"],"link":a["url"],"published":"true"},True)
-    return object_id(result,True)
-
-def confirm_link(a, token, query=read_graph, send=publish_link):
-    outcome=run(a,token,query,send)
-    if outcome["state"]=="published" and outcome["code"]!="verified_existing":
-        outcome["code"]="confirmed_fb_link"
-    return outcome
-
-def dispatch(a, photo, info, ledger, verify=verify_asset, send=confirm_photo, send_link=confirm_link):
+def dispatch(a, photo, info, ledger, verify=verify_asset, send=confirm_photo, send_link=None):
     common=dict(artist_id=a["id"],network="facebook")
     record=ledger.call("prepare",**common,artist_name=a["name"],discovery_date=a["date"],
                        message=(photo or a)["text"])
     if record["state"]!="pending": return record["state"]
+    if photo is None:
+        print("Facebook: pending — no approved website photograph; no Meta write.")
+        return "pending"
     claim=ledger.call("claim_site",**common,site_url=a["url"])
     if not claim.get("claim"): return claim["state"]
     remote=None
@@ -131,33 +124,81 @@ def dispatch(a, photo, info, ledger, verify=verify_asset, send=confirm_photo, se
         state,code="blocked","facebook_configuration"
     else:
         try:
-            # Never upload an unapproved or unverifiable asset. Use the same
-            # verified artist permalink in a normal text/link post instead.
-            use_photo=photo is not None
-            if use_photo:
-                try: verify(a,info)
-                except Exception:
-                    use_photo=False
-                    print("Facebook: photo verification unavailable; using link without photo upload.")
-            result=send(photo,token) if use_photo else send_link(a,token)
-            # A definite Graph refusal is the only post-send failure permitting a
-            # fallback; an uncertain result must never cause a second mutation.
-            if use_photo and result["state"]=="blocked" and result["code"]=="provider_blocked":
-                result=send_link(a,token)
-            state,code=result["state"],result["code"]
-            if state=="published": remote=result["remote_id"]
-            elif state=="retry": state="blocked"
+            verify(a,info)
         except Exception:
-            state,code="uncertain","unexpected_failure"
+            state,code="blocked","website_photo_unverified"
+        else:
+            try:
+                result=send(photo,token)
+                state,code=result["state"],result["code"]
+                if state=="published": remote=result["remote_id"]
+                elif state=="retry": state="blocked"
+            except Exception:
+                state,code="uncertain","unexpected_failure"
     return ledger.call("finish",**common,claim=claim["claim"],state=state,
                        code=code,remote_id=remote)["state"]
+
+def website_photo_url(artist):
+    html=Path("index.html").read_text(encoding="utf-8")
+    bands=json.loads(re.search(r"const bands=(\[[\s\S]*?\]);",html)[1])
+    photos=json.loads(re.search(r"const photos=(\{[\s\S]*?\});const photo=",html)[1])
+    band=next(b for b in bands if b["id"]==artist)
+    photo=band.get("photo") or photos.get(artist) or {}
+    return urljoin(BASE,photo.get("url") or "")
+
+# One explicitly authorized replacement, scoped to this exact previous post and photo.
+REPLACE_ARTIST="barrio-dinamita-alicante"
+REPLACE_OLD="1480505201818687_122107664523590822"
+REPLACE_SHA="2206f3d22e452f3bc86060e4fb620108c29247230be43d1f26afe0ef7ac119b2"
+REPLACE_MARKER="PPD-Facebook-Replace: "+REPLACE_OLD
+def replace_barrio(a,photo,info,token):
+    if (a["id"]!=REPLACE_ARTIST or a["date"]!="2026-12-29" or
+        os.environ.get("GITHUB_EVENT_NAME")!="push" or os.environ.get("GITHUB_RUN_ATTEMPT")!="1" or
+        not photo or info.get("sha256")!=REPLACE_SHA or photo["image"]!=website_photo_url(a["id"])):
+        raise ValueError("Replacement guard")
+    verify_asset(a,info)
+    old=read_graph(REPLACE_OLD+"?fields=id,message,attachments{type,media}",token)
+    if str(old.get("id"))!=REPLACE_OLD or a["url"] not in (old.get("message") or ""):
+        raise ValueError("Old post mismatch")
+    feed=read_graph(PAGE+"/posts?fields=id,message,permalink_url&limit=50",token)
+    matches=[p for p in feed["data"] if a["url"] in (p.get("message") or "")]
+    if len(matches)!=1 or str(matches[0]["id"])!=REPLACE_OLD:
+        raise ValueError("Possible duplicate; manual review required")
+    # Upload once. No substitute image and no retry on uncertain POST.
+    remote=publish_facebook(photo)
+    if remote==REPLACE_OLD: raise ValueError("Unexpected post ID")
+    print("PPD_REPLACEMENT_SENT "+remote)
+    confirmed=False
+    for _ in range(6):
+        try:
+            details=read_graph(remote+"?fields=id,message,permalink_url,attachments{type,media}",token)
+            confirmed=(str(details.get("id"))==remote and a["url"] in (details.get("message") or "") and
+                any(x.get("type")=="photo" and x.get("media",{}).get("image",{}).get("src") for x in details.get("attachments",{}).get("data",[])))
+            if confirmed: break
+        except Exception: pass
+        time.sleep(5)
+    if not confirmed: raise ValueError("New photo not confirmed; old post retained")
+    print("PPD_REPLACEMENT_PHOTO_CONFIRMED "+remote)
+    # Remove the old link-only post only after the new image post is confirmed.
+    version=required("PPD_META_VERSION")
+    if not re.fullmatch(r"v\d{1,2}\.\d",version): raise ValueError("Graph version")
+    req=Request(GRAPH+version+"/"+REPLACE_OLD,method="DELETE",
+                headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+    with OPENER.open(req,timeout=25) as response:
+        if json.loads(response.read(100000)).get("success") is not True: raise ValueError("Old deletion unconfirmed")
+    remaining=read_graph(PAGE+"/posts?fields=id,message,permalink_url&limit=50",token)
+    matches=[p for p in remaining["data"] if a["url"] in (p.get("message") or "")]
+    if len(matches)!=1 or str(matches[0]["id"])!=remote: raise ValueError("Replacement feed unconfirmed")
+    print("PPD_REPLACEMENT_CONFIRMED "+remote)
+    return 0
 
 def main():
     if os.environ.get("GITHUB_REPOSITORY")!="hugdeg/post-punk-daily" or os.environ.get("GITHUB_REF")!="refs/heads/main":
         raise ValueError("Repository guard")
     event=os.environ.get("GITHUB_EVENT_NAME")
     previous=previous_ids(os.environ.get("PPD_BEFORE")) if event=="push" else set()
-    explicit=push_explicit_artist(subprocess.check_output(["git","log","-1","--format=%B"],text=True)) if event=="push" else os.environ.get("PPD_ARTIST")
+    message=subprocess.check_output(["git","log","-1","--format=%B"],text=True) if event=="push" else ""
+    explicit=push_explicit_artist(message) if event=="push" else os.environ.get("PPD_ARTIST")
     items=candidates(catalog(),event,previous,explicit,dt.datetime.now(ZoneInfo("Europe/Paris")).date().isoformat())
     if not items:
         print("Facebook: no new discovery; no external write.")
@@ -168,10 +209,10 @@ def main():
         info=request(BASE+"data/whatsapp-previews.json")[a["id"]]
         if not isinstance(info,dict): raise ValueError("Invalid preview")
     except Exception:
-        print("Facebook: preview unavailable; using link without photo upload.")
+        print("Facebook: preview unavailable; no photo publication.")
         info={}
     rights=json.loads(Path("docs/photo-rights.json").read_text())
-    photo=approved_photo(a,rights,info)
+    photo=approved_photo(a,rights,info) if info.get("url")==website_photo_url(a["id"]) else None
     # Prove the federated trust before any ledger mutation. A missing photo
     # right is not a terminal attempt; permission may arrive after today.
     ledger=GitHubLedger()
@@ -190,6 +231,8 @@ def main():
         print("Facebook: read-only Page authentication failed; no write.",file=sys.stderr)
         return 1
     print("Facebook: Page token authenticated by read-only GET.")
+    if REPLACE_MARKER in message.splitlines():
+        return replace_barrio(a,photo,info,required("PPD_FB_TOKEN"))
     state=dispatch(a,photo,info,ledger)
     msg=f"Facebook — {a['id']}: {state}"
     print(msg)

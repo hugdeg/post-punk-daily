@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts/social"))
-from facebook_after_site import candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE, push_explicit_artist, publish_link, confirm_link
+from facebook_after_site import candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE, push_explicit_artist, replace_barrio, REPLACE_OLD, REPLACE_ARTIST, REPLACE_SHA
 
 A={"id":"example","name":"Example","date":"2026-12-27","text":"Discovery","url":"https://post-punk-daily.deghorain.com/artistes/example/","whatsapp":"share"}
 INFO={"kind":"photo","url":"https://example.org/photo.jpg"}
@@ -90,31 +90,25 @@ class Tests(unittest.TestCase):
         ledger=Ledger()
         def forbidden(*args): raise AssertionError("Unexpected photo call")
         sent=[]
-        self.assertEqual(dispatch(A,None,INFO,ledger,forbidden,forbidden,lambda a,t: sent.append(a) or dict(state="published",code="confirmed_fb_link",remote_id="123")),"published")
-        self.assertEqual(sent,[A])
-        self.assertEqual(ledger.calls[-1][1]["code"],"confirmed_fb_link")
+        self.assertEqual(dispatch(A,None,INFO,ledger,forbidden,forbidden,lambda a,t: sent.append(a) or dict(state="published",code="confirmed_fb_link",remote_id="123")),"pending")
+        self.assertEqual(sent,[])
+        self.assertEqual([x[0] for x in ledger.calls],["prepare"])
 
     @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
-    def test_unavailable_asset_falls_back_to_link(self):
+    def test_unavailable_asset_never_falls_back_to_link(self):
         photo=approved_photo(A,[RIGHT],INFO)
         def unavailable(*_): raise TimeoutError("synthetic")
         def forbidden(*_): raise AssertionError("Unexpected photo upload")
-        self.assertEqual(dispatch(A,photo,INFO,Ledger(),unavailable,forbidden,lambda a,t: dict(state="published",code="confirmed_fb_link",remote_id="123")),"published")
+        self.assertEqual(dispatch(A,photo,INFO,Ledger(),unavailable,forbidden,forbidden),"blocked")
 
     @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
-    def test_definite_refusal_only_can_fallback(self):
+    def test_no_refusal_can_fallback(self):
         photo=approved_photo(A,[RIGHT],INFO)
-        for state,code,wanted in [("blocked","provider_blocked",True),("uncertain","sent_not_readback_verified",False),("blocked","all_page_posts_reads_failed",False)]:
+        for state,code,wanted in [("blocked","provider_blocked",False),("uncertain","sent_not_readback_verified",False),("blocked","all_page_posts_reads_failed",False)]:
             calls=[]
             result=dispatch(A,photo,INFO,Ledger(),lambda *_:None,lambda *_:dict(state=state,code=code),lambda *_:calls.append("link") or dict(state="published",code="confirmed_fb_link",remote_id="123"))
             self.assertEqual(bool(calls),wanted)
             self.assertEqual(result,"published" if wanted else state)
-
-    @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
-    def test_feed_payload_contains_link_not_photo(self):
-        with patch("facebook_after_site.graph", return_value={"id":"123"}) as graph:
-            self.assertEqual(publish_link(A),"123")
-            self.assertEqual(graph.call_args.args,(PAGE+"/feed","test",{"message":A["text"],"link":A["url"],"published":"true"},True))
 
     def test_no_replay(self):
         for state in ("published","sending","uncertain","blocked"):
@@ -131,5 +125,31 @@ class Tests(unittest.TestCase):
             self.assertEqual(sent,[photo])
             self.assertEqual([x[0] for x in ledger.calls],["prepare","claim_site","finish"])
             self.assertEqual(ledger.calls[-1][1]["remote_id"],"123" if outcome["state"]=="published" else None)
+
+
+    @patch.dict(os.environ,{"GITHUB_EVENT_NAME":"push","GITHUB_RUN_ATTEMPT":"1","PPD_META_VERSION":"v24.0"})
+    def test_replace_verifies_new_before_delete(self):
+        a=dict(A,id=REPLACE_ARTIST,date="2026-12-29")
+        photo=dict(a,image=INFO["url"])
+        old={"id":REPLACE_OLD,"message":a["url"]}
+        new={"id":"123_456","message":a["url"],"attachments":{"data":[{"type":"photo","media":{"image":{"src":"https://example.org/photo.jpg"}}}]}}
+        sequence=[]
+        def read(path,token):
+            if path.startswith(REPLACE_OLD):return old
+            if path.startswith("123_456"):
+                sequence.append("verified")
+                return new
+            return {"data":[new] if "deleted" in sequence else [old]}
+        from unittest.mock import MagicMock
+        response=MagicMock()
+        response.__enter__.return_value.read.return_value=b'{"success":true}'
+        def delete(*args,**kwargs):
+            self.assertIn("verified",sequence)
+            sequence.append("deleted")
+            return response
+        with patch("facebook_after_site.website_photo_url",return_value=INFO["url"]),patch("facebook_after_site.verify_asset"),patch("facebook_after_site.read_graph",side_effect=read),patch("facebook_after_site.publish_facebook",return_value="123_456") as send,patch("facebook_after_site.OPENER.open",side_effect=delete):
+            self.assertEqual(replace_barrio(a,photo,dict(INFO,sha256=REPLACE_SHA),"test"),0)
+            send.assert_called_once_with(photo)
+        self.assertEqual(sequence,["verified","deleted"])
 
 if __name__=="__main__": unittest.main()

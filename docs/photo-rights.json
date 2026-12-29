@@ -451,13 +451,17 @@
   },
   {
     "artist": "barrio-dinamita-alicante",
-    "url": "https://post-punk-daily.deghorain.com/data/artist-photos/barrio-dinamita-alicante-a7a7af85addb0dd7.png",
-    "source": "https://post-punk-daily.deghorain.com/data/artist-photos/barrio-dinamita-alicante-a7a7af85addb0dd7.png",
+    "url": "https://post-punk-daily.deghorain.com/data/artist-photos/barrio-dinamita-alicante-2206f3d22e452f3b.jpg",
+    "source": "https://post-punk-daily.deghorain.com/data/artist-photos/barrio-dinamita-alicante-2206f3d22e452f3b.jpg",
     "credit": "Barrio Dinamita — photographe non identifié",
     "status": "authorized",
     "reviewed_on": "2026-12-29",
-    "permission_evidence": "29/12/2026 : l’éditeur confirme l’autorisation d’utilisation du fichier photographique exact sur le site et dans les aperçus WhatsApp, y compris hébergement local. Déclaration de l’éditeur ; preuve originale non transmise.",
-    "note": "Photo fournie par l’éditeur ; photographe non identifié. Autorisation de republication Facebook non confirmée. Original conservé sans retouche.",
-    "local_hosting": true
+    "permission_evidence": "29/12/2026 : autorisation d’utilisation confirmée par l’éditeur pour le fichier photographique transmis, incluant la publication Facebook.",
+    "note": "Photographe non identifié. Autorisation Facebook confirmée le 29/12/2026. Image JPEG optimisée sans recadrage.",
+    "local_hosting": true,
+    "facebook": {
+      "url": "https://post-punk-daily.deghorain.com/data/artist-photos/barrio-dinamita-alicante-2206f3d22e452f3b.jpg",
+      "permission_evidence": "29/12/2026 : accord d’utilisation confirmé par l’éditeur pour cette photo et demande explicite de republi­cation Facebook."
+    }
   }
 ]
