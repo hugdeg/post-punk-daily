@@ -189,6 +189,7 @@ const urls=[base,...sorted.map(b=>urlFor(b)),base+'en/',...sorted.filter(english
 // Do not invent modification dates.
 writeFileSync(join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+esc(u)+'</loc></url>').join('\n')+'\n</urlset>\n');
 writeFileSync(join(root,'data','artists.json'),JSON.stringify([...seen],null,2)+'\n');
-writeFileSync(join(root,'data','artists-meta.json'),JSON.stringify(bands.map(b=>({id:b.id,name:b.name,genres:genres(b),country:b.country||''})),null,2)+'\n');
+writeFileSync(join(root,'data','artists-meta.json'),JSON.stringify(bands.map(b=>({id:b.id,name:b.name,date:b.date,genres:genres(b),country:b.country||''})),null,2)+'\n');
 console.log('Generated '+seen.size+' French and '+sorted.filter(english).length+' English artist pages, static content, sitemap and CSP.');
+
 

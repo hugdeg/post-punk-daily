@@ -112,6 +112,7 @@ jobs:
           node scripts/check_themes.mjs
           node scripts/check_community.mjs
           node scripts/check_analytics.mjs
+          node --test tests/vivier-admin.test.mjs tests/vivier-editorial.test.mjs
           node --test tests/photo-rights-admin.test.mjs
           node scripts/check_project_dashboard.mjs
           node scripts/check_social_live.mjs
@@ -264,3 +265,4 @@ jobs:
           PPD_META_VERSION: ${{ vars.PPD_META_VERSION }}
           PPD_FB_PAGE_ID: ${{ vars.PPD_FB_PAGE_ID }}
         run: python scripts/social/facebook_after_site.py
+

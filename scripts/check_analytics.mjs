@@ -6,7 +6,7 @@ const meta=JSON.parse(readFileSync("public/data/artists-meta.json","utf8"));
 if(!meta.length||meta.some(x=>!x.id||!x.name||!Array.isArray(x.genres)))throw Error("Artist filter metadata missing");
 const endpoint="https://gyyhspebogiqwberxnid.supabase.co/functions/v1/ppd-analytics-admin";
 const key="sb_publishable_Zza517tGyNv0vLfckKew8A_oDjgFvum";
-for(const body of [{action:"report",from:"2026-12-01",to:"2026-12-18",artists:null},{action:"photo-rights"},{action:"vivier"},{action:"vivier-run-status"},{action:"vivier-run-start"},{action:"comments",status:"all"},{action:"suggestions"},{action:"suggestion-decision",id:"00000000-0000-4000-8000-000000000001",decision:"refused",checked_at:null},{action:"moderate",id:"00000000-0000-0000-0000-000000000000",updated_at:"2026-12-18T00:00:00Z",status:"approved"}]){
+for(const body of [{action:"report",from:"2026-12-01",to:"2026-12-18",artists:null},{action:"photo-rights"},{action:"vivier"},{action:"vivier-run-status"},{action:"vivier-run-start"},{action:"vivier-qualification-batch"},{action:"vivier-qualification-import"},{action:"vivier-next"},{action:"comments",status:"all"},{action:"suggestions"},{action:"suggestion-decision",id:"00000000-0000-4000-8000-000000000001",decision:"refused",checked_at:null},{action:"moderate",id:"00000000-0000-0000-0000-000000000000",updated_at:"2026-12-18T00:00:00Z",status:"approved"}]){
 const r=await fetch(endpoint,{method:"POST",headers:{apikey:key,"Content-Type":"application/json",Origin:"https://post-punk-daily.deghorain.com"},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
 if(r.headers.get("access-control-allow-origin")!=="https://post-punk-daily.deghorain.com")throw Error("Incorrect analytics CORS origin");
 if(r.status!==401&&r.status!==403)throw Error("Admin API failed closed test: "+r.status+" action "+body.action);
@@ -17,7 +17,7 @@ console.log("Analytics HTML, metadata and private API access checks passed.");
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import {ensurePushKey,permittedEndpoint,notifyPush,signVapid} from "../supabase/functions/ppd-analytics-admin/push.mjs";
-const edge=readFileSync("supabase/functions/ppd-analytics-admin/index.ts","utf8").replace(/^import[^\n]+push\.mjs[^\n]*\n/,"").replace(/^import[^\n]+photo-rights\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier-run\.mjs[^\n]*\n/,"");
+const edge=readFileSync("supabase/functions/ppd-analytics-admin/index.ts","utf8").replace(/^import[^\n]+push\.mjs[^\n]*\n/,"").replace(/^import[^\n]+photo-rights\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier-run\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier-editorial\.mjs[^\n]*\n/,"");
 const uid="00000000-0000-4000-8000-000000000001",fixtureEmail="admin@example.invalid";
 const makeToken=claims=>["e30",Buffer.from(JSON.stringify(claims)).toString("base64url"),"fixture-signature"].join(".");
 const claimBase={sub:uid,role:"authenticated",is_anonymous:false};
@@ -41,7 +41,7 @@ const mockFetch=async (url,options)=>{
  if(url.includes("/rest/v1/rpc/ppd_decide_suggestion")){privateReads++;return Response.json(true)}
  throw new Error("Unexpected request");
 };
-vm.runInNewContext(edge,{vivierRunStatus:async()=>{runReads++;return {status:200,body:{active:false,run:null}}},dispatchVivier:async()=>{runStarts++;return {status:202,body:{accepted:true}}},ensurePushKey,permittedEndpoint,notifyPush,fetchVivier:async()=>{vivierReads++;return {summary:{ready:1},candidates:[{artist_name:"Fixture"}]}},fetchPhotoRights:async()=>{photoReads++;return {photos:[{artist_id:'synthetic',state:'requested'}]}},Deno,fetch:mockFetch,Response,URLSearchParams,TextDecoder,Uint8Array,atob,console,Date});
+vm.runInNewContext(edge,{qualificationBatch:async()=>({leads:[]}),importQualifications:async()=>({status:400,body:{error:"fixture"}}),nextDiscovery:async()=>({source:"none"}),vivierRunStatus:async()=>{runReads++;return {status:200,body:{active:false,run:null}}},dispatchVivier:async()=>{runStarts++;return {status:202,body:{accepted:true}}},ensurePushKey,permittedEndpoint,notifyPush,fetchVivier:async()=>{vivierReads++;return {summary:{ready:1},candidates:[{artist_name:"Fixture"}]}},fetchPhotoRights:async()=>{photoReads++;return {photos:[{artist_id:'synthetic',state:'requested'}]}},Deno,fetch:mockFetch,Response,URLSearchParams,TextDecoder,Uint8Array,atob,console,Date});
 const mockCall=(jwt,action)=>handler(new Request("https://mock.invalid",{method:"POST",headers:{authorization:"Bearer "+jwt,"content-type":"application/json"},body:JSON.stringify({action,from:"2026-12-01",to:"2026-12-18",artists:null})}));
 assert.equal((await mockCall(one,"report")).status,403);
 assert.equal((await mockCall(one,"photo-rights")).status,403);
@@ -53,6 +53,7 @@ assert.equal(vivierReads,0);
 assert.equal((await mockCall(one,"vivier-run-status")).status,403);
 assert.equal((await mockCall(one,"vivier-run-start")).status,403);
 assert.equal((await mockCall(bad,"vivier-run-start")).status,401);
+for(const action of ["vivier-qualification-batch","vivier-qualification-import","vivier-next"]){assert.equal((await mockCall(one,action)).status,403);assert.equal((await mockCall(bad,action)).status,401)}
 assert.equal(runReads,0);assert.equal(runStarts,0);
 assert.equal((await mockCall(two,"vivier-run-status")).status,200);assert.equal(runReads,1);
 assert.equal((await mockCall(two,"vivier-run-start")).status,202);assert.equal(runStarts,1);
@@ -116,3 +117,4 @@ assert.equal(lastWrite.last_result,"accepted");
 assert.equal(await notifyPush(fakeDB,async()=>({ok:false,status:410})),"expired");
 assert.equal(pushRow.endpoint,null);
 console.log("Web Push: VAPID signature, destination validation, delivery and expired subscription verified synthetically.");
+

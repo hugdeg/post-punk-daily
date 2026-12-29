@@ -1,3 +1,4 @@
+import re
 """WCAG A/AA automated and keyboard regression checks on local deployment.
 All third-party HTTP requests are intercepted; no actual logins, votes or analytics.
 """
@@ -44,6 +45,15 @@ def mock(route):
             elif action=="vivier":
                 assert req.method=="POST" and req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
                 data={"summary":{"ready":1,"active":1,"heritage":0,"target":{"active":12,"heritage":2},"alert":True,"total":3,"raw_ok":1,"quarantined":1,"published":0},"candidates":[{"artist_key":"synthetic-vivier","artist_name":"Artiste vivier fictif","activity_status":"active","activity_kind":"new-release","activity_date":"2026-12-19","activity_evidence":"https://example.invalid/proof","genres":["post-punk"],"source":"Label fictif","url":"https://example.invalid/release"}],"other_leads":[{"category":"pending","reason":"unqualified","title":"Piste brute fictive","source":"Label fictif","url":"https://example.invalid/raw"},{"category":"quarantine","reason":"access_challenge","title":"Piste en quarantaine fictive","url":"https://example.invalid/quarantine"}]}
+            elif action=="vivier-qualification-batch":
+                assert req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
+                data={"date":"2026-12-29","excluded":[],"leads":[{"url":"https://example.invalid/raw","title":"Piste brute fictive","activity_checked_at":None}]}
+            elif action=="vivier-next":
+                assert req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
+                data={"source":"community","date":"2030-01-01","suggestion":{"artist_name":"Proposition prioritaire fictive","artist_url":"https://example.invalid/artist"}}
+            elif action=="vivier-qualification-import":
+                assert req.headers.get("authorization")=="Bearer synthetic-mfa-fixture" and body["confirm"] is True
+                data={"saved":1,"outcomes":[{"url":"https://example.invalid/raw","decision":"defer","saved":True,"reason":"Preuves insuffisantes"}]}
             elif action=="vivier-run-status":
                 assert req.method=="POST" and req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
                 data={"active":False,"run":None}
@@ -201,6 +211,16 @@ try:
                 expect(p.locator("#suggestionList article").nth(1)).to_contain_text("Position 2")
                 expect(p.locator("#photoRightsList")).to_contain_text("Photo fictive")
                 expect(p.locator("#vivierList")).to_contain_text("Artiste vivier fictif")
+                p.locator("#vivierQualify").click()
+                expect(p.locator("#vivierBatchPrompt")).to_have_value(re.compile(".*Piste brute fictive", re.S))
+                p.locator("#vivierBatchResult").fill('[{"url":"https://example.invalid/raw","decision":"defer","reason":"Preuves insuffisantes"}]')
+                p.locator("#vivierBatchPreview").click()
+                expect(p.locator("#vivierBatchReview")).to_contain_text("Preuves insuffisantes")
+                p.locator("#vivierBatchConfirm").check()
+                p.locator("#vivierBatchSave").click()
+                expect(p.locator("#vivierEditorialStatus")).to_contain_text("1 / 1")
+                p.locator("#vivierNext").click()
+                expect(p.locator("#vivierProposalResult")).to_contain_text("Proposition prioritaire fictive")
                 expect(p.locator("#vivierLaunch")).to_be_enabled()
                 p.locator("#vivierLaunch").click()
                 expect(p.locator("#vivierRunStatus")).to_contain_text("Lancement accepté")
@@ -333,3 +353,4 @@ finally:
             out.write("\n## Contrôles d'accessibilité automatisés\n| Vue | Règles réussies | Violations | À vérifier manuellement |\n|---|---:|---:|---:|\n")
             for r in results: out.write(f"| {r['view']} | {r['passes']} | {len(r['violations'])} | {len(r['manual_review'])} |\n")
 if any(r["violations"] for r in results):sys.exit(1)
+

@@ -1,5 +1,6 @@
 import {ensurePushKey,permittedEndpoint,notifyPush} from './push.mjs';
 import {fetchPhotoRights,dispatchPhotoRights} from './photo-rights.mjs';
+import {qualificationBatch,importQualifications,nextDiscovery} from './vivier-editorial.mjs';
 import {fetchVivier} from './vivier.mjs';
 import {vivierRunStatus,dispatchVivier} from './vivier-run.mjs';
 // Private Post-Punk Daily analytics. Auth is verified server-side for every request.
@@ -40,6 +41,9 @@ Deno.serve(async req=>{
   if(!b||typeof b!=="object")return reply({error:"invalid"},400);
   if(b.action==="auth-status")return reply(identity);
   if(!identity.aal2)return reply({error:"Double authentification requise.",code:"mfa_required"},403);
+  if(b.action==="vivier-qualification-batch")return reply(await qualificationBatch(db));
+  if(b.action==="vivier-qualification-import"){const r=await importQualifications(db,b);return reply(r.body,r.status)}
+  if(b.action==="vivier-next")return reply(await nextDiscovery(db));
   if(b.action==="vivier")return reply(await fetchVivier(db));
   if(b.action==="vivier-run-status"||b.action==="vivier-run-start"){const github=Deno.env.get("PPD_GITHUB_TOKEN")||"";const r=b.action==="vivier-run-start"?await dispatchVivier(github):await vivierRunStatus(github);return reply(r.body,r.status)}
   if(b.action==="photo-rights")return reply(await fetchPhotoRights(Deno.env.get("PPD_GITHUB_TOKEN")||""));
@@ -107,3 +111,4 @@ Deno.serve(async req=>{
   return reply({error:"invalid"},400)
  }catch(e){console.error("PPD admin error",e instanceof Error?e.message:"unknown");return reply({error:"Service momentanément indisponible."},503)}
 });
+
