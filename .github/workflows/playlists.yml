@@ -45,7 +45,6 @@ jobs:
           PPD_YOUTUBE_CLIENT_ID: ${{ secrets.PPD_YOUTUBE_CLIENT_ID }}
           PPD_YOUTUBE_CLIENT_SECRET: ${{ secrets.PPD_YOUTUBE_CLIENT_SECRET }}
           PPD_YOUTUBE_REFRESH_TOKEN: ${{ secrets.PPD_YOUTUBE_REFRESH_TOKEN }}
-          PPD_YOUTUBE_PLAYLIST_ID: ${{ vars.PPD_YOUTUBE_PLAYLIST_ID }}
         run: |
           case "$PPD_MODE" in
             apply) python3 scripts/sync_playlists.py --artist "$PPD_ARTIST" --apply ;;
