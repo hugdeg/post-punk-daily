@@ -44,6 +44,12 @@ def mock(route):
             elif action=="vivier":
                 assert req.method=="POST" and req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
                 data={"summary":{"ready":1,"active":1,"heritage":0,"target":{"active":12,"heritage":2},"alert":True,"total":3,"raw_ok":1,"quarantined":1,"published":0},"candidates":[{"artist_key":"synthetic-vivier","artist_name":"Artiste vivier fictif","activity_status":"active","activity_kind":"new-release","activity_date":"2026-12-19","activity_evidence":"https://example.invalid/proof","genres":["post-punk"],"source":"Label fictif","url":"https://example.invalid/release"}],"other_leads":[{"category":"pending","reason":"unqualified","title":"Piste brute fictive","source":"Label fictif","url":"https://example.invalid/raw"},{"category":"quarantine","reason":"access_challenge","title":"Piste en quarantaine fictive","url":"https://example.invalid/quarantine"}]}
+            elif action=="vivier-run-status":
+                assert req.method=="POST" and req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
+                data={"active":False,"run":None}
+            elif action=="vivier-run-start":
+                assert req.method=="POST" and req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
+                data={"accepted":True,"previous_id":None}
             elif action=="comments": data={"comments":[]}
             elif action=="publications": data={"publications":[{"artist_id":"synthetic-artist","artist_name":"Publication fictive","discovery_date":"2026-12-19","network":"whatsapp","message":"Message de test","state":"manual","attempts":0,"updated_at":"2026-12-19T10:00:00Z"}],"more":False}
             elif action=="suggestions": data={"suggestions":[{"id":"first","artist_name":"Premier validé","nickname":"PunkFan1","state":"accepted","created_at":"2026-12-19T10:00:00Z","decision_at":"2026-12-19T11:00:00Z"},{"id":"second","artist_name":"Second validé","nickname":"PunkFan2","state":"accepted","created_at":"2026-12-18T10:00:00Z","decision_at":"2026-12-19T12:00:00Z"},{"id":fixture_id,"artist_name":"Fixture group","nickname":"PunkFan","state":"awaiting_validation","checked_at":"2026-12-19T10:00:00Z","review":{"artist":"Fixture group","origin":"Rennes","style":"Post-punk","description":"Fiche de test","listen_url":"https://example.invalid/listen","sources":["https://example.invalid/source"]}}]}
@@ -195,6 +201,10 @@ try:
                 expect(p.locator("#suggestionList article").nth(1)).to_contain_text("Position 2")
                 expect(p.locator("#photoRightsList")).to_contain_text("Photo fictive")
                 expect(p.locator("#vivierList")).to_contain_text("Artiste vivier fictif")
+                expect(p.locator("#vivierLaunch")).to_be_enabled()
+                p.locator("#vivierLaunch").click()
+                expect(p.locator("#vivierRunStatus")).to_contain_text("Lancement accepté")
+                expect(p.locator("#vivierLaunch")).to_be_disabled()
                 expect(p.locator("#vivierList").get_by_role("link",name="Preuve d’activité")).to_have_attribute("href","https://example.invalid/proof")
                 p.locator("#vivierFilter").select_option("inactive")
                 expect(p.locator("#vivierList")).not_to_contain_text("Artiste vivier fictif")
