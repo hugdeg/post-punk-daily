@@ -12,6 +12,14 @@ B = {"name":"Static Caravan", "id":"static-caravan-leeds", "date":"2026-12-24",
 TRACK = {"id":123,"title":"British Rail Class 170 Turbostar","artist":{"name":"Static Caravan","id":45}}
 
 class Playlists(unittest.TestCase):
+    def test_official_youtube_destination(self):
+        from pathlib import Path
+        from soundiiz_mac import PLAYLISTS
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual(s.YOUTUBE_PLAYLIST, "PLZNxJOLMOIko")
+        self.assertTrue(PLAYLISTS["youtube"].endswith("/" + s.YOUTUBE_PLAYLIST))
+        self.assertIn('id="ppd-youtube-playlist" href="https://www.youtube.com/playlist?list=' + s.YOUTUBE_PLAYLIST + '"', (root / "index.html").read_text(encoding="utf-8"))
+        self.assertNotIn("PPD_YOUTUBE_PLAYLIST_ID", (root / ".github/workflows/playlists.yml").read_text(encoding="utf-8"))
     def test_title(self):
         self.assertEqual(s.track_title(B), TRACK["title"])
         self.assertIsNone(s.track_title({**B,"bandcamp":"https://test.bandcamp.com/album/album"}))
