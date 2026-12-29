@@ -85,7 +85,7 @@ try:
             p=new_page(browser,width)
             p.goto(base,wait_until="networkidle")
             expect(p.locator("#ppd-facebook-page")).to_be_visible()
-            expect(p.locator("#ppd-facebook-page")).to_have_attribute("href","https://www.facebook.com/profile.php?id=1480505201818687")
+            expect(p.locator("#ppd-facebook-page")).to_have_attribute("href","https://www.facebook.com/1480505201818687")
             expect(p.locator("#ppd-facebook-page")).to_have_attribute("rel","noopener noreferrer")
             expect(p.locator("#ppd-deezer-playlist")).to_be_visible()
             expect(p.locator("#ppd-deezer-playlist")).to_have_attribute("href","https://www.deezer.com/playlist/16120901463")
@@ -173,7 +173,7 @@ try:
             reflow(p,name);axe(p,name)
             if path!="analytics/":
                 expect(p.locator("#ppd-facebook-page")).to_be_visible()
-                expect(p.locator("#ppd-facebook-page")).to_have_attribute("href","https://www.facebook.com/profile.php?id=1480505201818687")
+                expect(p.locator("#ppd-facebook-page")).to_have_attribute("href","https://www.facebook.com/1480505201818687")
             if path.startswith("artistes/"):
                 expect(p.locator("#ppd-whatsapp-channel")).to_be_visible()
                 expect(p.locator("#ppd-whatsapp-channel")).to_have_attribute("href","https://whatsapp.com/channel/0029Vb9dXuVFCCoLiP47dX1d")
