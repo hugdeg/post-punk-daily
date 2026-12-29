@@ -536,7 +536,7 @@ function clearVivierRun(){clearTimeout(vivierRunTimer);vivierRunRound++;vivierRu
 function vivierRunLabel(run){
  if(!run)return "Aucune collecte GitHub enregistrée.";
  if(run.status!=="completed")return "Collecte GitHub : "+(run.status==="in_progress"?"en cours":"en attente");
- return "Dernière collecte : "+({success:"terminée",failure:"échec",cancelled:"annulée",timed_out:"délai dépassé",skipped:"ignorée"}[run.conclusion]||"terminée ("+String(run.conclusion||"résultat inconnu")+")");
+ return "Dernière exécution : "+({success:"terminée",failure:"échec",cancelled:"annulée",timed_out:"délai dépassé",skipped:"ignorée"}[run.conclusion]||"terminée ("+String(run.conclusion||"résultat inconnu")+")");
 }
 async function refreshVivierRun(){
  if(!token||$("dash").hidden||!$("vivierLaunch")||vivierRunBusy)return;
