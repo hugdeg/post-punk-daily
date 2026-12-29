@@ -1,13 +1,16 @@
 # Playlists PPD sans IA
 
-Après confirmation explicite « Partagé » par l'éditeur (WhatsApp), l'agent écrit dans
-`ops/playlist-request.json` sur main un JSON public précis : `{"version":1,"artist":"<id>","shared_on":"AAAA-MM-JJ"}`.
-Ce commit ne déclenche pas Pages; il déclenche le workflow indépendant `PPD - Playlists sans IA`.
-Ne jamais écrire ce fichier avant partage confirmé. Le workflow vérifie le permalien
-public et réconcilie uniquement l'ID demandé via `--artist`. Une relance ne doit
-pas dupliquer les pistes. Le mode workflow_dispatch exige aussi l'identifiant explicitement partagé.
-L'échec d'une playlist n'annule jamais la publication du site. Rapport et CSV de métadonnées
-Soundiiz dans les artefacts ; aucune autre découverte n'est ajoutée par ce déclencheur.
+Dès qu'une nouvelle découverte approuvée est réellement publiée sur le site, le workflow
+Pages vérifie son permalien et son titre public. Le job indépendant `playlists_after_site`
+déclenche ensuite `PPD - Playlists sans IA` (mode apply) pour cet ID, sans attendre
+le partage ni la confirmation WhatsApp, ni Facebook. Le workflow de playlists vérifie
+à nouveau le permalien et réconcilie uniquement cet artiste via `--artist`.
+Une relance ne doit pas dupliquer les pistes. Les builds programmés et modifications
+techniques sans nouvelle découverte ne déclenchent pas cette opération.
+La publication mobile transmet l'ID approuvé via son entrée Pages existante.
+L'ancien fichier `ops/playlist-request.json` n'est plus un déclencheur et ne doit plus
+être écrit après « Partagé ». L'échec d'une playlist n'annule ni ne bloque jamais
+la publication du site. Rapport et CSV de métadonnées Soundiiz dans les artefacts.
 Aucune piste audio n'est téléchargée ni diffusée.
 
 - Deezer maître : https://www.deezer.com/playlist/16120901463. Lecture via API officielle ;
@@ -32,8 +35,8 @@ Aucune piste audio n'est téléchargée ni diffusée.
   Sans ID vidéo, laisser en attente. L'identifiant de la playlist YouTube a été confirmé : PLIH7fFAL27l8. Le rapport ne prétend jamais confirmer une exécution Soundiiz.
 
 Les lecteurs existants, les textes et les choix de suivi ne sont pas modifiés.
-Le workflow peut être lancé manuellement depuis Actions seulement après partage confirmé,
-avec l'identifiant de l'artiste; ne pas lancer sur une branche tierce. Les secrets ne sont ni stockés dans le dépôt ni écrits dans le rapport.
+Le workflow peut être relancé manuellement depuis Actions pour un artiste déjà publié sur le site,
+avec son identifiant ; mode check en lecture seule, mode apply pour réconcilier. Ne pas lancer sur une branche tierce. Les secrets ne sont ni stockés dans le dépôt ni écrits dans le rapport.
 
 ## Vérification du 24 décembre 2026
 
@@ -66,3 +69,4 @@ bash scripts/install_playlists_mac.sh
 Si le dépôt est déjà cloné, faire `git pull --ff-only` à la place du clone.
 Le Mac doit rester éveillé et la session ouverte ; un iPhone seul n'offre pas cette
 exécution locale permanente. Ne pas configurer l'ajout API en parallèle de ce worker.
+

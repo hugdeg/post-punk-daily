@@ -65,8 +65,8 @@ class LocalWorker(unittest.TestCase):
         self.assertFalse(exact_option("Select : British Rail Class 170 Turbostar (live), Static Caravan", "Static Caravan", "British Rail Class 170 Turbostar"))
         self.assertFalse(exact_option("Select : British Rail Class 170 Turbostar, Other Artist", "Static Caravan", "British Rail Class 170 Turbostar"))
 
-class TargetedShare(unittest.TestCase):
-    def test_only_shared_artist(self):
+class TargetedPublication(unittest.TestCase):
+    def test_only_published_artist(self):
         other = {**B, "id": "other"}
         with tempfile.TemporaryDirectory() as out, patch.object(sys, "argv", ["sync_playlists", "--apply", "--artist", B["id"], "--output", out]), patch.object(s, "catalogue", return_value=[B, other]), patch.object(s, "run", return_value=[]) as run:
             self.assertEqual(s.main(), 0)
@@ -84,3 +84,4 @@ class TargetedShare(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
