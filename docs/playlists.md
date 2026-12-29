@@ -21,18 +21,18 @@ Aucune piste audio n'est téléchargée ni diffusée.
   le rapport signale le blocage ; l'ouverture de nouvelles applications Deezer est
   actuellement incertaine ; ne pas créer d'intégration officieuse.
 - Soundiiz : connecter Deezer et YouTube, utiliser l'unique synchronisation gratuite
-  Deezer vers la playlist YouTube PPD en mode quotidien. Vérifier la configuration et
+  Deezer vers la playlist YouTube PPD en mode quotidien. Après le changement de compte, vérifier la destination PLZNxJOLMOIko et la dernière exécution ; ne pas supposer que l'ancienne connexion autorise la nouvelle playlist. Vérifier la configuration et
   la dernière exécution dans Soundiiz. L'API Soundiiz nécessite Creator (payant) :
   aucune souscription. Le CSV est un export de métadonnées pour import manuel si
   nécessaire, pas un remplacement de la playlist maître.
 - YouTube : pour contrôle et ajout direct indépendant, facultativement configurer
-  variable GitHub PPD_YOUTUBE_PLAYLIST_ID et secrets PPD_YOUTUBE_CLIENT_ID,
+  les secrets GitHub PPD_YOUTUBE_CLIENT_ID,
   PPD_YOUTUBE_CLIENT_SECRET, PPD_YOUTUBE_REFRESH_TOKEN (OAuth autorisé par le
   propriétaire, scope youtube.force-ssl). Utiliser un projet Google Cloud gratuit ;
   aucune facturation. Si Soundiiz est activé, privilégier la synchronisation native
   pour éviter des processus concurrents ; ne pas configurer l'ajout direct en parallèle.
   Seul l'identifiant vidéo publié est utilisable, jamais un résultat approximatif.
-  Sans ID vidéo, laisser en attente. L'identifiant de la playlist YouTube a été confirmé : PLIH7fFAL27l8. Le rapport ne prétend jamais confirmer une exécution Soundiiz.
+  Sans ID vidéo, laisser en attente. La destination YouTube officielle est https://www.youtube.com/playlist?list=PLZNxJOLMOIko (compte Post-Punk Daily, lien fourni le 30 décembre 2026). Le script utilise cet identifiant fixe ; une ancienne variable GitHub ne peut plus rediriger le workflow. L'autorisation OAuth doit appartenir au compte habilité à modifier cette playlist. Le rapport ne prétend jamais confirmer une exécution Soundiiz.
 
 Les lecteurs existants, les textes et les choix de suivi ne sont pas modifiés.
 Le workflow peut être relancé manuellement depuis Actions pour un artiste déjà publié sur le site,
@@ -46,7 +46,7 @@ Dernière exécution observée : 23 décembre, 13/14. Relance immédiate Premium
 Le titre studio Static Caravan – British Rail Class 170 Turbostar a été ajouté via
 l'interface Soundiiz aux deux playlists et vérifié après rechargement :
 Deezer 15 titres (track 2124514547), YouTube 14 (vidéo uZOQCi-Oduc).
-Playlist YouTube : https://www.youtube.com/playlist?list=PLIH7fFAL27l8.
+Ancienne playlist YouTube (historique, remplacée le 30 décembre 2026).
 
 ## Alternative locale sans API ni abonnement (Mac)
 
