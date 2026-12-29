@@ -18,6 +18,8 @@ const en=lang==="en",dictionary=Object.freeze({
   "Suivre sur WhatsApp": "Follow on WhatsApp",
   "Écouter la playlist Deezer (nouvel onglet)": "Listen to the Deezer playlist (new tab)",
   "Playlist Deezer": "Deezer playlist",
+  "Écouter la playlist YouTube (nouvel onglet)": "Listen to the YouTube playlist (new tab)",
+  "Playlist YouTube": "YouTube playlist",
   "Proposer un artiste": "Suggest an artist",
   "Une découverte à nous faire écouter ? Les propositions sont vérifiées avant publication. Le pseudonyme sera crédité sur le site et dans le message WhatsApp si ta proposition est retenue.": "Have a discovery for us? Suggestions are checked before publication. Your nickname will be credited on the site and in the WhatsApp message if your suggestion is selected.",
   "Nom de l’artiste *": "Artist name *",
