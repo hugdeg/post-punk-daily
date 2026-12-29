@@ -451,12 +451,13 @@
   },
   {
     "artist": "barrio-dinamita-alicante",
-    "url": "https://f4.bcbits.com/img/0032290470_10.jpg",
-    "source": "https://barriodinamita.bandcamp.com/",
-    "credit": "Barrio Dinamita — source Bandcamp (photographe non identifié)",
-    "status": "pending_editor_approved",
+    "url": "https://post-punk-daily.deghorain.com/data/artist-photos/barrio-dinamita-alicante-a7a7af85addb0dd7.png",
+    "source": "https://post-punk-daily.deghorain.com/data/artist-photos/barrio-dinamita-alicante-a7a7af85addb0dd7.png",
+    "credit": "Barrio Dinamita — photographe non identifié (photo fournie à Post-Punk Daily)",
+    "status": "authorized",
     "reviewed_on": "2026-12-29",
-    "permission_evidence": null,
-    "note": "Décision explicite de l’éditeur du 21/12/2026 — lien distant uniquement, crédit du photographe non confirmé. Aucune autorisation de copie ni Facebook établie."
+    "permission_evidence": "29/12/2026 : l’éditeur confirme l’autorisation d’utilisation du fichier photographique exact sur le site et dans les aperçus WhatsApp, y compris hébergement local. Déclaration de l’éditeur ; preuve originale non transmise.",
+    "note": "Photo fournie par l’éditeur ; photographe non identifié. Autorisation de republication Facebook non confirmée. Original conservé sans retouche.",
+    "local_hosting": true
   }
 ]
