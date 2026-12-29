@@ -9,7 +9,7 @@ const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
 function logout(msg=""){clearVivier();clearPhotoRights();token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if(typeof window!=="undefined")window.PPDContinuity?.reset();if($("backupStatus"))$("backupStatus").textContent="";if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("projectSearch").value="";$("projectAreaFilter").replaceChildren();$("projectStatusFilter").value="active";$("projectPriorityFilter").value="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
-async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications();await loadDiscoveryJobs();if(round===authRound){loadRss();loadPhotoRights();loadVivier();if(typeof window!=="undefined"&&window.location.hash==="#vivier")$("vivier")?.scrollIntoView?.()}}
+async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications();await loadDiscoveryJobs();if(round===authRound){loadRss();loadPhotoRights();loadVivier();refreshVivierRun();if(typeof window!=="undefined"&&window.location.hash==="#vivier")$("vivier")?.scrollIntoView?.()}}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
 async function login(){const email=$("email").value.trim(),password=$("password").value;if(!$("email").checkValidity()||!password){$("authStatus").textContent="Renseigne ton adresse et ton mot de passe.";return}const round=++authRound,buttons=$("loginForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("authStatus").textContent="Connexion…";try{const j=await request("/auth/v1/token?grant_type=password",{email,password});if(round!==authRound)return;if(!j.access_token)throw Error("Session absente");token=j.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2===true)await openDashboard(round);else showMfa(status)}catch(e){if(round===authRound)await revokeAndLogout("Connexion impossible : "+e.message)}finally{$("password").value="";buttons.forEach(b=>b.disabled=false)}}
 $("mfaEnroll").onclick=async()=>{if(!token)return;const round=authRound;const button=$("mfaEnroll");button.disabled=true;$("mfaStatus").textContent="Préparation…";try{const r=await request("/auth/v1/factors",{factor_type:"totp",friendly_name:"Post-Punk Daily "+new Date().toISOString().slice(0,19),issuer:"Post-Punk Daily"},token);if(round!==authRound)return;if(!uuid(r.id)||!r.totp||typeof r.totp.secret!=="string")throw Error("Configuration indisponible");factorId=r.id;const qr=r.totp.qr_code;if(typeof qr==="string"&&qr.startsWith("<svg")){$("mfaQr").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr);$("mfaQr").hidden=false}$("mfaSecret").value=r.totp.secret;$("mfaDetails").hidden=false;$("mfaForm").hidden=false;button.hidden=true;$("mfaStatus").textContent="Ajoute la clé à ton application, puis saisis son code.";$("mfaSecret").focus()}catch(e){if(round===authRound)$("mfaStatus").textContent="Configuration impossible : "+e.message}finally{button.disabled=false}};
@@ -478,7 +478,7 @@ if($("discoveryTest")){
 
 
 let vivierData=null,vivierRound=0;
-function clearVivier(){vivierRound++;vivierData=null;for(const id of ["vivierKpis","vivierList","vivierStatus"])$(id)?.replaceChildren();if($("vivierFilter"))$("vivierFilter").value="all";if($("vivierRefresh"))$("vivierRefresh").disabled=false}
+function clearVivier(){clearVivierRun();vivierRound++;vivierData=null;for(const id of ["vivierKpis","vivierList","vivierStatus"])$(id)?.replaceChildren();if($("vivierFilter"))$("vivierFilter").value="all";if($("vivierRefresh"))$("vivierRefresh").disabled=false}
 function renderVivier(){
  if(!vivierData)return;
  const d=vivierData,s=d.summary,k=$("vivierKpis"),list=$("vivierList"),filter=$("vivierFilter").value;
@@ -531,7 +531,40 @@ async function loadVivier(){
  catch(e){if(token&&round===authRound&&serial===vivierRound){vivierData=null;$("vivierStatus").textContent="Vivier indisponible : "+e.message}}
  finally{if(token&&round===authRound&&serial===vivierRound)$("vivierRefresh").disabled=false}
 }
-if($("vivierRefresh")){$("vivierRefresh").onclick=loadVivier;$("vivierFilter").onchange=renderVivier}
+let vivierRunTimer=null,vivierRunRound=0,vivierRunPending=null,vivierRunBusy=false,vivierRunWasActive=false;
+function clearVivierRun(){clearTimeout(vivierRunTimer);vivierRunRound++;vivierRunBusy=false;vivierRunPending=null;vivierRunWasActive=false;$("vivierRunStatus")?.replaceChildren();if($("vivierLaunch"))$("vivierLaunch").disabled=true}
+function vivierRunLabel(run){
+ if(!run)return "Aucune collecte GitHub enregistrée.";
+ if(run.status!=="completed")return "Collecte GitHub : "+(run.status==="in_progress"?"en cours":"en attente");
+ return "Dernière collecte : "+({success:"terminée",failure:"échec",cancelled:"annulée",timed_out:"délai dépassé",skipped:"ignorée"}[run.conclusion]||"terminée ("+String(run.conclusion||"résultat inconnu")+")");
+}
+async function refreshVivierRun(){
+ if(!token||$("dash").hidden||!$("vivierLaunch")||vivierRunBusy)return;
+ clearTimeout(vivierRunTimer);
+ const serial=++vivierRunRound,round=authRound,status=$("vivierRunStatus"),button=$("vivierLaunch");
+ try{
+  const data=await api({action:"vivier-run-status"});
+  if(!token||round!==authRound||serial!==vivierRunRound)return;
+  const r=data.run,waiting=vivierRunPending&&Date.now()<vivierRunPending.until&&(!r||r.id===vivierRunPending.previousId);
+  if(!waiting)vivierRunPending=null;
+  status.textContent=waiting?"Lancement accepté — attente du démarrage GitHub…":vivierRunLabel(r);
+  if(r&&!waiting&&Number.isSafeInteger(r.id)){const link=safeResearchLink("Suivre cette exécution","https://github.com/hugdeg/post-punk-daily/actions/runs/"+r.id);if(link)status.append(el("span"," · "),link)}
+  button.disabled=!!(data.active||waiting);
+  if(data.active||waiting){vivierRunWasActive=true;vivierRunTimer=setTimeout(refreshVivierRun,10000)}
+  else if(vivierRunWasActive){vivierRunWasActive=false;loadVivier()}
+ }catch(e){if(token&&round===authRound&&serial===vivierRunRound){status.textContent="Statut GitHub indisponible : "+e.message;button.disabled=true}}
+}
+async function launchVivier(){
+ if(!token||vivierRunBusy||$("vivierLaunch").disabled)return;
+ clearTimeout(vivierRunTimer);vivierRunRound++;
+ const round=authRound,button=$("vivierLaunch"),status=$("vivierRunStatus");vivierRunBusy=true;button.disabled=true;status.textContent="Transmission de la demande à GitHub…";
+ try{
+  const r=await api({action:"vivier-run-start"});if(!token||round!==authRound)return;
+  vivierRunPending={previousId:r.previous_id,until:Date.now()+90000};vivierRunWasActive=true;status.textContent="Lancement accepté — attente du démarrage GitHub…";
+ }catch(e){if(token&&round===authRound)status.textContent="Lancement non confirmé : "+e.message+" Consulte l’historique avant de relancer."}
+ finally{if(token&&round===authRound){vivierRunBusy=false;vivierRunTimer=setTimeout(refreshVivierRun,5000)}}
+}
+if($("vivierRefresh")){$("vivierRefresh").onclick=()=>{loadVivier();refreshVivierRun()};$("vivierFilter").onchange=renderVivier;if($("vivierLaunch"))$("vivierLaunch").onclick=launchVivier}
 
 setInterval(()=>{if(token&&!document.hidden&&discoveryHasPending)loadDiscoveryJobs()},30000);
 document.addEventListener("visibilitychange",()=>{if(token&&!document.hidden)loadDiscoveryJobs()});

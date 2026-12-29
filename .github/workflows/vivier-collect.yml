@@ -1,0 +1,35 @@
+name: Vivier — collecte manuelle
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Collecte réelle ou contrôle de connexion sans écriture"
+        type: choice
+        options:
+          - collect
+          - check
+        default: collect
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: ppd-vivier-collect-main
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.repository == 'hugdeg/post-punk-daily' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tests hors ligne
+        run: python3 -m unittest discover -s scripts/vivier -q
+      - name: Exécuter le vivier
+        env:
+          MODE: ${{ inputs.mode }}
+        run: python3 scripts/vivier/github_runner.py --mode "$MODE"
