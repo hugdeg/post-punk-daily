@@ -612,7 +612,7 @@ async function saveQualifications(){
   const r=await api({action:"vivier-qualification-import",confirm:true,results:editorialReviewed});if(!token||round!==authRound||serial!==editorialRound)return;
   $("vivierEditorialStatus").textContent=r.saved+" / "+r.outcomes.length+" qualifications enregistrées."+ (r.saved!==r.outcomes.length?" Certaines pistes ont changé ou n’ont pas été enregistrées ; consulte le détail.":"");
   $("vivierBatchReview").replaceChildren();for(const x of r.outcomes)$("vivierBatchReview").append(el("p",(x.saved?"Enregistrée":"Non enregistrée")+" — "+x.url+" : "+x.reason));
-  editorialReviewed=null;$("vivierBatchConfirm").checked=false;editorialBatch=null;$("vivierBatchPrompt").value="";$("vivierBatchResult").value="";loadVivier();
+  editorialReviewed=null;$("vivierBatchConfirm").checked=false;editorialBatch=null;$("vivierBatchPrompt").value="";$("vivierBatchResult").value="";if(r.saved===r.outcomes.length)$("vivierQualification").hidden=true;loadVivier();
  }catch(e){if(token&&round===authRound)$("vivierEditorialStatus").textContent="Enregistrement non confirmé : "+e.message}
  finally{if(token&&round===authRound&&serial===editorialRound){editorialBusy=false;$("vivierQualify").disabled=false;$("vivierBatchSave").disabled=!editorialReviewed||!$("vivierBatchConfirm").checked}}
 }
