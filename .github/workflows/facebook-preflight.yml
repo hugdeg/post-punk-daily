@@ -39,11 +39,19 @@ jobs:
               account = meta_id("PPD_FB_PAGE_ID")
               token = required("PPD_FB_TOKEN")
               # /me identifies the current principal, not just a readable page.
-              result = graph("me?fields=id", token)
+              result = graph("me?fields=id,name,link", token)
               ok = str(result.get("id", "")) == account
           except Exception:
               ok = False
           print("Facebook Page token identity: " + ("verified" if ok else "unverified"))
+          if ok:
+              from urllib.parse import urlsplit
+              link = result.get("link", "")
+              u = urlsplit(link)
+              if u.scheme == "https" and u.hostname in ("www.facebook.com", "facebook.com", "m.facebook.com") and not u.username and not u.password and not u.fragment and not any(c in link for c in ("\r", "\n")):
+                  print("Facebook canonical public Page URL: " + link)
+              else:
+                  print("Facebook canonical public Page URL unavailable.")
           print("No publication attempted. Publishing permission not tested by mutation.")
           raise SystemExit(0 if ok else 1)
           PY
