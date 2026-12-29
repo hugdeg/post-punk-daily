@@ -56,7 +56,7 @@ class Metadata(HTMLParser):
             for k in ("src","href","content"):
                 if a.get(k):self.embed_urls.append(a[k])
         if a.get("data-embed"):self.embed_urls.append(a["data-embed"])
-def embed_id(page,kind):
+def embed_id(page,kind,primary_only=False):
     p=Metadata();p.feed(page)
     def from_url(raw):
         try:
@@ -77,6 +77,7 @@ def embed_id(page,kind):
             if current.get("id") and current.get("type") in (kind,kind[0]) and str(current["id"]).isdigit():ids.add(str(current["id"]))
         except (ValueError,TypeError,AttributeError):pass
     if ids:return next(iter(ids)) if len(ids)==1 else None
+    if primary_only:return None
     for raw in p.embed_urls:
         ident=from_url(raw)
         if ident:ids.add(ident)
@@ -95,17 +96,27 @@ def same_embed(left,right):
     # A track-specific player can also include its parent album ID.
     return bool(a and b and (a==b or (a<=b and any(k=="track" for k,v in a)) or (b<=a and any(k=="track" for k,v in b))))
 def resolve_one(b, public_request=request):
-    url=b.get("bandcamp","")
-    if not re.fullmatch(r"https://[a-z0-9-]+\.bandcamp\.com/(track|album)/[^/?#]+",url):
-        return "unknown",None,"no direct Bandcamp URL"
-    kind=urlsplit(url).path.split("/")[1]
-    status,raw,why=public_request(url,True)
-    if status!="ok":return status,None,why
-    ident=embed_id(raw.decode("utf-8","replace"),kind)
-    if not ident:return "unknown",None,"official embed ID absent"
-    candidate=f"https://bandcamp.com/EmbeddedPlayer/{kind}={ident}/size=small/bgcol=333333/linkcol=6bc5d6/transparent=true/"
-    status,_,why=public_request(candidate)
-    return status,candidate if status=="ok" else None,why
+    # Prefer the declared official release, then the discovery track. On a
+    # track page use a parent album only when explicitly identified by Bandcamp.
+    candidates=list(dict.fromkeys(u for u in (b.get("albumUrl"),b.get("bandcamp")) if isinstance(u,str) and re.fullmatch(r"https://[a-z0-9-]+\.bandcamp\.com/(track|album)/[^/?#]+",u)))
+    candidates.sort(key=lambda u: "/album/" not in u)
+    last=("unknown",None,"no direct Bandcamp URL")
+    for url in candidates:
+        kind=urlsplit(url).path.split("/")[1]
+        status,raw,why=public_request(url,True)
+        if status!="ok":
+            last=(status,None,why);continue
+        page=raw.decode("utf-8","replace")
+        kinds=("album","track") if kind=="track" else ("album",)
+        for preferred in kinds:
+            ident=embed_id(page,preferred,primary_only=(kind=="track" and preferred=="album"))
+            if not ident:
+                last=("unknown",None,"official "+preferred+" ID absent");continue
+            candidate=f"https://bandcamp.com/EmbeddedPlayer/{preferred}={ident}/size=small/bgcol=333333/linkcol=6bc5d6/transparent=true/"
+            status,_,why=public_request(candidate)
+            if status=="ok":return status,candidate,preferred+": "+why
+            last=(status,None,why)
+    return last
 
 def parallel(items,func):
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:return list(pool.map(func,items))
@@ -119,16 +130,18 @@ def resolve_local():
     pstatus,pmap,_=request(ROOT+"data/players.json",True)
     if status==pstatus=="ok":
         try:
-            previous_bands={b["id"]:b.get("bandcamp") for b in literal(previous.decode("utf-8","replace"),"bands")}
+            previous_bands={b["id"]:(b.get("bandcamp"),b.get("albumUrl")) for b in literal(previous.decode("utf-8","replace"),"bands")}
             previous_map=json.loads(pmap)
             if isinstance(previous_map,dict):
                 for b in bands:
                     aid=b["id"]
-                    if previous_bands.get(aid)==b.get("bandcamp") and embed_key(previous_map.get(aid)):old[aid]=previous_map[aid]
+                    if previous_bands.get(aid)==(b.get("bandcamp"),b.get("albumUrl")) and embed_key(previous_map.get(aid)):old[aid]=previous_map[aid]
         except (ValueError,TypeError,KeyError):pass
     output={b["id"]:old[b["id"]] for b in bands if embed_key(old.get(b["id"]))}
     for b,(status,candidate,why) in zip(bands,parallel(bands,resolve_one)):
-        if candidate:output[b["id"]]=candidate
+        if candidate:
+            existing=output.get(b["id"],"")
+            if "/album=" in candidate or "/album=" not in existing:output[b["id"]]=candidate
         print("PPD_PLAYER",b["id"],status,why)
     target.write_text(json.dumps(output,indent=2,sort_keys=True)+"\n")
     print("PPD_PLAYER_SUMMARY",len(output),"/",len(bands))
@@ -287,6 +300,15 @@ def self_test():
     assert photo_checks({"id":"a"},{"a":{"url":"https://example.com/a","externalFallback":{"url":"https://example.net/a"}}})==[("photo","https://example.com/a"),("photo-fallback","https://example.net/a")]
     assert photo_checks({"id":"a","photo":{"url":"https://example.com/direct"}},{"a":{"url":"https://example.com/legacy"}})==[("photo","https://example.com/direct")]
     assert photo_checks({"id":"missing"},{})==[]
+    # Album release is preferred even when the discovery links to one track.
+    def release_mock(url,body=False):
+        if "/album/example" in url:return "ok",b'<meta property="og:video" content="https://bandcamp.com/EmbeddedPlayer/album=42/">',"200"
+        if "/track/example" in url:return "ok",b'<meta property="og:video" content="https://bandcamp.com/EmbeddedPlayer/album=42/track=7/">',"200"
+        return "ok",b"","200"
+    release={"albumUrl":"https://artist.bandcamp.com/album/example","bandcamp":"https://artist.bandcamp.com/track/example"}
+    assert "/album=42/" in resolve_one(release,release_mock)[1]
+    assert "/album=42/" in resolve_one({"bandcamp":release["bandcamp"]},release_mock)[1]
+    assert embed_id('<iframe src="https://bandcamp.com/EmbeddedPlayer/album=5/"></iframe>',"album",primary_only=True) is None
     calls=[]
     def mock(url,body=False):
         calls.append(url)

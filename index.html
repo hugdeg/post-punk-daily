@@ -173,7 +173,9 @@ window.addEventListener("blur",()=>{detectPlayerFocus();setTimeout(detectPlayerF
  // Poll only the parent focus, never read cross-origin frame contents.
 setInterval(()=>{if(mediaPreference===true&&!document.hidden)detectPlayerFocus()},50);
 function player(b,bc){
- const embed=embeds[b.id]||b.embed||verifiedEmbeds[b.id],video=b.youtubeId||({"the-sick-man-of-europe":"MFmZM7AMEUE","bureau-de-change":"lMYkeghqoXI","zipper-melbourne":"BOLGc1qLnIY"}[b.id]||"");
+ const options=[embeds[b.id],b.embed,verifiedEmbeds[b.id]].filter(u=>typeof u==="string"&&/^https:\/\/bandcamp\.com\/EmbeddedPlayer\//.test(u));
+ const album=options.find(u=>/\/album=\d+(?:\/|$)/.test(u));
+ const embed=album?album.replace(/\/track=\d+(?=\/|$)/g,""):options[0],video=b.youtubeId||({"the-sick-man-of-europe":"MFmZM7AMEUE","bureau-de-change":"lMYkeghqoXI","zipper-melbourne":"BOLGc1qLnIY"}[b.id]||"");
  const audio=typeof embed==="string"&&/^https:\/\/bandcamp\.com\/EmbeddedPlayer\//.test(embed),hasVideo=/^[\w-]{11}$/.test(video);
  if(mediaPreference===false||(!audio&&!hasVideo))return null;
  const {wrap,heading,row}=toolRow(tr("Écoutez"));heading.prepend((()=>{const span=el("span");span.innerHTML=iconMarkup("phones");return span})());
