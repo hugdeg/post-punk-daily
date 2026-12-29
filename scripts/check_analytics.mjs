@@ -17,7 +17,7 @@ console.log("Analytics HTML, metadata and private API access checks passed.");
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import {ensurePushKey,permittedEndpoint,notifyPush,signVapid} from "../supabase/functions/ppd-analytics-admin/push.mjs";
-const edge=readFileSync("supabase/functions/ppd-analytics-admin/index.ts","utf8").replace(/^import[^\n]+push\.mjs[^\n]*\n/,"").replace(/^import[^\n]+photo-rights\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier-run\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier-editorial\.mjs[^\n]*\n/,"");
+const edge=readFileSync("supabase/functions/ppd-analytics-admin/index.ts","utf8").replace(/^import[^\n]+push\.mjs[^\n]*\n/,"").replace(/^import[^\n]+photo-rights\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier-editorial\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier\.mjs[^\n]*\n/,"").replace(/^import[^\n]+vivier-run\.mjs[^\n]*\n/,"");
 const uid="00000000-0000-4000-8000-000000000001",fixtureEmail="admin@example.invalid";
 const makeToken=claims=>["e30",Buffer.from(JSON.stringify(claims)).toString("base64url"),"fixture-signature"].join(".");
 const claimBase={sub:uid,role:"authenticated",is_anonymous:false};
