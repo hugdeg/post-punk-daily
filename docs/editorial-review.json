@@ -945,6 +945,64 @@
         }
       ],
       "note": "Identité et date de sortie recoupées; crédit photographique non identifié."
+    },
+    "eddy-current-suppression-ring-melbourne": {
+      "checkedOn": "2026-12-30",
+      "reviewed": {
+        "name": "Eddy Current Suppression Ring",
+        "date": "2026-12-30",
+        "city": "Melbourne",
+        "country": "Australie",
+        "genres": [
+          "Garage punk",
+          "Post-punk"
+        ],
+        "desc": "*Eddy Current Suppression Ring* 🇦🇺 — Figure incontournable de la scène underground de Melbourne depuis 2003, ce quatuor mêle garage punk et post-punk dans un son rugueux, nerveux et sans artifice. Après l’album culte Primary Colours (2008), il est revenu avec In Light Of Recent Events, paru le 26 mai 2026. À écouter : Which Way To Go.",
+        "whatsappMessage": "*Eddy Current Suppression Ring* 🇦🇺 — Figure incontournable de la scène underground de Melbourne depuis 2003, ce quatuor mêle garage punk et post-punk dans un son rugueux, nerveux et sans artifice. Après l’album culte Primary Colours (2008), il est revenu avec In Light Of Recent Events, paru le 26 mai 2026. À écouter : Which Way To Go.\n\nhttps://eddycurrentsuppressionring.bandcamp.com/track/which-way-to-go",
+        "source": "https://eddycurrentsuppressionring.bandcamp.com/album/in-light-of-recent-events",
+        "bandcamp": "https://eddycurrentsuppressionring.bandcamp.com/track/which-way-to-go",
+        "youtubeId": "qWWD6n5G3PM",
+        "albumUrl": "https://eddycurrentsuppressionring.bandcamp.com/album/in-light-of-recent-events",
+        "infoUrl": "https://eddycurrentsuppressionring.bandcamp.com/"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://eddycurrentsuppressionring.bandcamp.com/album/in-light-of-recent-events",
+          "supports": "Dernier album autoproduit, sorti le 26 mai 2026, identité et origine."
+        },
+        {
+          "type": "primary",
+          "url": "https://eddycurrentsuppressionring.bandcamp.com/track/which-way-to-go",
+          "supports": "Morceau Which Way To Go, extrait de Primary Colours."
+        },
+        {
+          "type": "primary",
+          "url": "https://eddycurrentsuppressionring.bandcamp.com/album/primary-colours-2",
+          "supports": "Album Primary Colours et liste des titres ; date Bandcamp de la réédition numérique."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.youtube.com/watch?v=qWWD6n5G3PM",
+          "supports": "Clip officiel du morceau Which Way To Go, filmé en 2008."
+        },
+        {
+          "type": "secondary",
+          "url": "https://au.rollingstone.com/music/music-news/eddy-current-suppression-ring-announce-special-free-show-80301",
+          "supports": "Formation en 2003 à Melbourne, Primary Colours paru en 2008, retour sur scène."
+        },
+        {
+          "type": "secondary",
+          "url": "https://themusic.com.au/news/eddy-current-suppression-ring-release-surprise-new-album-in-light-of-recent-events/I1mZNzY5ODs/27-05-26",
+          "supports": "Retour discographique en mai 2026, photographie du groupe créditée à Chris Middlebrook."
+        },
+        {
+          "type": "secondary",
+          "url": "https://daily.bandcamp.com/essential-releases/essential-releases-june-5-2026?all-nav=",
+          "supports": "Style post-punk angulaire et punk mélodique, réception du nouvel album."
+        }
+      ],
+      "note": "Découverte proposée par Mathieu et validée par l’éditeur le 30/12/2026. Activité confirmée par le nouvel album et les annonces de concerts en 2026. Le titre recommandé est Which Way To Go, issu de Primary Colours (2008 ; réédition Bandcamp 2015)."
     }
   }
 }
