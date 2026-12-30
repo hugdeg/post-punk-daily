@@ -76,6 +76,27 @@ class Tests(unittest.TestCase):
         self.assertIsNone(approved_photo(A,[dict(RIGHT,status="pending_editor_approved")],INFO))
         self.assertEqual(approved_photo(A,[RIGHT],INFO)["image"],INFO["url"])
 
+    @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
+    def test_pending_photo_publishes_actual_credited_image(self):
+        pending={"artist":"example","status":"pending_editor_approved","url":INFO["url"],
+                 "source":"https://example.org/press","credit":"Original photographer","permission_evidence":None}
+        photo=approved_photo(A,[pending],INFO)
+        self.assertEqual(photo["image"],INFO["url"])
+        self.assertTrue(photo["text"].endswith("Photo : Original photographer"))
+        ledger=Ledger(); sent=[]
+        self.assertEqual(dispatch(A,photo,INFO,ledger,lambda *_:None,lambda a,t:sent.append(a) or dict(state="published",code="confirmed_fb_photo",remote_id="123")),"published")
+        self.assertEqual(sent,[photo])
+        self.assertEqual([x[0] for x in ledger.calls],["prepare","claim_site","finish"])
+        self.assertIsNone(pending["permission_evidence"])
+        self.assertIsNotNone(approved_photo(A,[dict(pending,status="authorized",permission_evidence="Site permission")],INFO))
+        self.assertIsNone(approved_photo(A,[dict(pending,facebook={"status":"refused"})],INFO))
+        for bad in [dict(pending,status="refused"),dict(pending,credit=""),dict(pending,source=""),dict(pending,url="https://elsewhere.org/other.jpg"),dict(pending,url="https://post-punk-daily.deghorain.com/data/social/example.jpg")]:
+            self.assertIsNone(approved_photo(A,[bad],INFO))
+        self.assertIsNone(approved_photo(A,[pending],dict(INFO,kind="card")))
+        local=dict(pending,url="https://post-punk-daily.deghorain.com/data/artist-photos/example.jpg")
+        self.assertIsNone(approved_photo(A,[local],dict(INFO,url=local["url"])))
+        self.assertIsNone(approved_photo(A,[pending,pending],INFO))
+
     def test_hosted_copy_requires_same_explicit_social_permission(self):
         digest="a"*64
         hosted=dict(INFO,url="https://post-punk-daily.deghorain.com/data/artist-photos/example-"+digest[:16]+".jpg",source_url=INFO["url"],sha256=digest)

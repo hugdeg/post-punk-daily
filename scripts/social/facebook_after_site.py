@@ -84,17 +84,32 @@ def check_live(a, live):
         raise ValueError("Live artist mismatch")
 
 def approved_photo(a, rights, info):
+    """Eligible authentic site photo; rights status is tracked but pending is not a Facebook gate.
+    Editorial instruction 30/12/2026: publish the verified credited photo without
+    waiting for the photographer's response. Never treat pending as a licence,
+    copy it into the site repository, or use a generated substitute.
+    """
     if info.get("kind") != "photo":
         return None
     source = info.get("source_url")
     digest = info.get("sha256","")
     hosted = isinstance(source,str) and re.fullmatch(r"[a-f0-9]{64}",digest or "") and any(info.get("url")==BASE+"data/artist-photos/"+a["id"]+"-"+digest[:16]+"."+ext for ext in ("jpg","png","webp"))
-    rows = [r for r in rights if r.get("artist")==a["id"] and
-            r.get("status")=="authorized" and isinstance(r.get("facebook"),dict) and
-            (r["facebook"].get("url")==info.get("url") or (hosted and r.get("url")==source and r["facebook"].get("url")==source)) and
-            isinstance(r["facebook"].get("permission_evidence"),str) and
-            r["facebook"]["permission_evidence"].strip() and
-            isinstance(r.get("credit"),str) and r["credit"].strip()]
+    def usable(row):
+        if row.get("artist")!=a["id"] or not isinstance(row.get("credit"),str) or not row["credit"].strip():
+            return False
+        social=row.get("facebook")
+        if row.get("status")=="authorized" and isinstance(social,dict) and isinstance(social.get("permission_evidence"),str) and social["permission_evidence"].strip() and (social.get("url")==info.get("url") or (hosted and row.get("url")==source and social.get("url")==source)):
+            return True
+        # The public URL must exactly match the actual site photo; no pending
+        # local replica, missing provenance, or rejected/withdrawn permission.
+        parsed=urlsplit(str(row.get("source") or ""))
+        photo_url=urlsplit(str(row.get("url") or ""))
+        return ((row.get("status")=="pending_editor_approved" and row.get("permission_evidence") is None or row.get("status")=="authorized")
+                and not (isinstance(social,dict) and social.get("status") in ("refused","withdrawn"))
+                and row.get("url")==info.get("url") and not str(row.get("url","")).startswith(BASE)
+                and parsed.scheme=="https" and bool(parsed.hostname) and not parsed.username and not parsed.password
+                and photo_url.scheme=="https" and bool(photo_url.hostname) and not photo_url.username and not photo_url.password)
+    rows = [r for r in rights if usable(r)]
     if len(rows)!=1: return None
     return dict(a, image=info["url"], text=a["text"]+"\n\nPhoto : "+rows[0]["credit"])
 
@@ -112,7 +127,7 @@ def dispatch(a, photo, info, ledger, verify=verify_asset, send=confirm_photo, se
                        message=(photo or a)["text"])
     if record["state"]!="pending": return record["state"]
     if photo is None:
-        print("Facebook: pending — no approved website photograph; no Meta write.")
+        print("Facebook: pending — no verified authentic website photograph; no Meta write.")
         return "pending"
     claim=ledger.call("claim_site",**common,site_url=a["url"])
     if not claim.get("claim"): return claim["state"]
@@ -213,8 +228,8 @@ def main():
         info={}
     rights=json.loads(Path("docs/photo-rights.json").read_text())
     photo=approved_photo(a,rights,info) if info.get("url")==website_photo_url(a["id"]) else None
-    # Prove the federated trust before any ledger mutation. A missing photo
-    # right is not a terminal attempt; permission may arrive after today.
+    # Prove the federated trust before any ledger mutation. A pending rights
+    # decision does not delay a verified authentic site photograph.
     ledger=GitHubLedger()
     try:
         if ledger.call("probe")!={"ok":True,"credential":"github-oidc"}:
@@ -223,7 +238,7 @@ def main():
         print("Facebook: GitHub OIDC authentication probe failed; no ledger or Meta write.",file=sys.stderr)
         return 1
     print("Facebook: GitHub OIDC ledger authenticated.")
-    # Read-only verification even while photographic permission is pending.
+    # Read-only verification before any attempt, regardless of permission status.
     try:
         if meta_id("PPD_FB_PAGE_ID")!=PAGE or str(read_graph("me?fields=id",required("PPD_FB_TOKEN")).get("id",""))!=PAGE:
             raise ValueError("Wrong Page")
