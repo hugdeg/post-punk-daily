@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T12:33:59.572843+00:00",
+  "generated_at": "2026-12-30T11:53:26.922812+00:00",
   "window_days": 14,
   "sources": [
     {
@@ -18,7 +18,7 @@
       "status": "ok",
       "entries": 32,
       "undated": 0,
-      "matches": 3
+      "matches": 1
     },
     {
       "source": "Backseat Mafia",
@@ -111,18 +111,6 @@
       "published_catalogue_hint": []
     },
     {
-      "title": "Test Dept | Brith Gof – Gododdin",
-      "url": "https://thequietus.com/quietus-reviews/test-dept-brith-gof-gododdin-review/",
-      "source": "The Quietus",
-      "published": "2026-12-16T06:00:00+00:00",
-      "genres_signals": [
-        "post-punk",
-        "punk"
-      ],
-      "score": 4,
-      "published_catalogue_hint": []
-    },
-    {
       "title": "Radical Traditional: Folk Music for Winter, by Patrick Clarke",
       "url": "https://thequietus.com/quietus-reviews/folk-music-reviews/new-experimental-folk-music-review-tanz-mein-herz-tresque-milkweed/",
       "source": "The Quietus",
@@ -149,17 +137,6 @@
       "url": "https://www.backseatmafia.com/millie-manders-the-shutup-announce-reworked-album-say-it-again/",
       "source": "Backseat Mafia",
       "published": "2026-12-20T13:00:25+00:00",
-      "genres_signals": [
-        "punk"
-      ],
-      "score": 1,
-      "published_catalogue_hint": []
-    },
-    {
-      "title": "What’s ‘Mellow’? Gerry Roslie, Singer of The Sonics, Remembered",
-      "url": "https://thequietus.com/news/remember-them/gerry-roslie-sonics-obituary/",
-      "source": "The Quietus",
-      "published": "2026-12-16T09:00:00+00:00",
       "genres_signals": [
         "punk"
       ],
@@ -196,6 +173,22 @@
     }
   ],
   "watch": [
+    {
+      "kind": "album",
+      "title": "Jonas Kocher – Black Bile",
+      "url": "https://auralaggravation.com/2026/12/29/jonas-kocher-black-bile/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-29T23:57:37+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Listen: ‘Anchors’ by New Skies",
+      "url": "https://auralaggravation.com/2026/12/29/listen-anchors-by-new-skies/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-29T21:25:40+00:00",
+      "evidence": "press"
+    },
     {
       "kind": "album",
       "title": "OWA: Heavenbloc – Album Review",
@@ -326,26 +319,10 @@
     },
     {
       "kind": "album",
-      "title": "Hieska & Various Artists – Anxiety Sucks",
-      "url": "https://auralaggravation.com/2026/12/20/hieska-various-artists-anxiety-sucks/",
-      "source": "Aural Aggravation",
-      "published": "2026-12-20T23:41:27+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
       "title": "News: British Folk Star Katherine Priddy Heads Back to Australia",
       "url": "https://www.backseatmafia.com/news-british-folk-star-katherine-priddy-heads-back-to-australia/",
       "source": "Backseat Mafia",
       "published": "2026-12-20T22:22:29+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Watch: ‘Mehmet’ by Nerisah",
-      "url": "https://auralaggravation.com/2026/12/20/watch-mehmet-by-nerisah/",
-      "source": "Aural Aggravation",
-      "published": "2026-12-20T15:25:46+00:00",
       "evidence": "press"
     },
     {
@@ -394,22 +371,6 @@
       "url": "https://thequietus.com/quietus-reviews/mayo-thompson-quiet-days-in-cliche-review/",
       "source": "The Quietus",
       "published": "2026-12-17T06:00:00+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Feedbacker: The Best Rock Music of 2026",
-      "url": "https://thequietus.com/tq-charts/columns-of-the-year/feedbacker-the-best-rock-music-of-2026/",
-      "source": "The Quietus",
-      "published": "2026-12-16T08:00:00+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Test Dept | Brith Gof – Gododdin",
-      "url": "https://thequietus.com/quietus-reviews/test-dept-brith-gof-gododdin-review/",
-      "source": "The Quietus",
-      "published": "2026-12-16T06:00:00+00:00",
       "evidence": "press"
     },
     {
@@ -1064,6 +1025,150 @@
       "kind": "concert",
       "title": "Ressources",
       "url": "https://www.lestrans.com/dossiers-thematiques/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Accessibilité des personnes en situation de handicap",
+      "url": "https://www.lestrans.com/saison-ubu/accessibilite/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "La Carte Curieuse et Curieuse VIP",
+      "url": "https://www.lestrans.com/saison-ubu/la-carte-curieuse/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Voir la page",
+      "url": "https://www.lestrans.com/le-festival/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Galeries photos",
+      "url": "https://www.lestrans.com/retour-en-images-2026/sam-05-dec/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Cashless",
+      "url": "https://www.lestrans.com/le-festival/infos-pratiques/cashless/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Devenir partenaire",
+      "url": "https://www.lestrans.com/engagez-vous-a-nos-cotes/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Qui sommes-nous ?",
+      "url": "https://www.lestrans.com/qui-sommes-nous-2/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "L’association",
+      "url": "https://www.lestrans.com/lassociation/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Éducation artistique",
+      "url": "https://www.lestrans.com/education-artistique/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Les Trans adhèrent à…",
+      "url": "https://www.lestrans.com/les-trans-adherent-a/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Voir la page",
+      "url": "https://www.lestrans.com/transition-ecologique-et-sociale/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Contribution Environnementale",
+      "url": "https://www.lestrans.com/transition-ecologique-et-sociale/contribution-environnementale/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Accessibilité",
+      "url": "https://www.lestrans.com/transition-ecologique-et-sociale/accessibilite/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Prévention des violences sexistes et sexuelles",
+      "url": "https://www.lestrans.com/transition-ecologique-et-sociale/prevention-des-violences-sexistes-et-sexuelles/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Consommation des ressources",
+      "url": "https://www.lestrans.com/transition-ecologique-et-sociale/consommation-des-ressources/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Réduction, collecte et valorisation des déchets",
+      "url": "https://www.lestrans.com/transition-ecologique-et-sociale/dechets/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Restauration écoresponsable",
+      "url": "https://www.lestrans.com/transition-ecologique-et-sociale/restauration-ecoresponsable/",
+      "source": "Les Trans / Ubu – Rennes",
+      "published": null,
+      "evidence": "venue"
+    },
+    {
+      "kind": "concert",
+      "title": "Transports",
+      "url": "https://www.lestrans.com/transition-ecologique-et-sociale/transports/",
       "source": "Les Trans / Ubu – Rennes",
       "published": null,
       "evidence": "venue"
@@ -1766,7 +1871,7 @@
       "source": "Les Trans / Ubu – Rennes",
       "site": "https://www.lestrans.com/saison-ubu/",
       "status": "ok",
-      "matches": 18
+      "matches": 36
     },
     {
       "source": "Bonjour Minuit – Saint-Brieuc",
@@ -1791,9 +1896,9 @@
     {
       "source": "MusicBrainz · catalogue public",
       "site": "https://musicbrainz.org/",
-      "status": "partial",
-      "checked": 1,
-      "planned": 21,
+      "status": "unavailable",
+      "checked": 0,
+      "planned": 22,
       "matches": 0
     }
   ],
