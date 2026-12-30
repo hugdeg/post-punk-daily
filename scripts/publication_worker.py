@@ -71,7 +71,7 @@ def run_job(job, *, finish, git=cmd, check=live, get_catalogue=lambda:catalogue(
         # Never use a stale checkout or overwrite a concurrent main update.
         git("git","fetch","origin","main")
         git("git","reset","--hard","origin/main")
-        if git("git","status","--porcelain"): return done("dirty_checkout","blocked")
+        if git("git","status","--porcelain","--untracked-files=no"): return done("dirty_checkout","blocked")
         bands=get_catalogue()
         found=[x for x in bands if x.get("id")==aid]
         if len(found)>1: return done("duplicate_identity","blocked")
@@ -130,8 +130,8 @@ def main():
         if not rows:return 0
         if call("playlist",rows=rows).get("count")!=len(rows): raise ValueError("Playlist ledger not confirmed")
         return 0
-    if os.environ.get("GITHUB_EVENT_NAME") not in ("schedule","workflow_dispatch"):
-        raise ValueError("Queue execution requires authorized scheduled/manual run")
+    if os.environ.get("GITHUB_EVENT_NAME") not in ("push","schedule","workflow_dispatch"):
+        raise ValueError("Queue execution requires authorized main run")
     job=call("claim")
     if job["state"] in ("empty","waiting"):
         print("Publication queue:",job["state"]);return 0

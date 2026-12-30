@@ -122,3 +122,9 @@ Ne jamais déposer les données de secours dans le dépôt GitHub public ou ses
 artefacts. Le schéma de secours est volontairement exclu des copies externes
 pour éviter les sauvegardes récursives. Ne jamais restaurer directement en
 production sans réconciliation des effacements, états et jobs.
+
+
+## Extension du point interne — fiabilité (30/12/2026)
+
+Le checkpoint interne v2 inclut également `ppd_publication_queue` et `ppd_playlist_status` (14 tables). Même cron 03:45 UTC, hachage, limites et rétention ; aucune copie exportée dans GitHub. Le laboratoire restaure les deux nouvelles tables, vérifie les ACL de la file et le bail exclusif. Les anciennes copies v2–v8 restent lisibles ; le laboratoire accepte une future copie indépendante v9 à 14 tables, sans prétendre qu'une telle copie externe a déjà été créée. Lors d'une restauration réelle, garder les workers désactivés et réconcilier la file avec le site et les réseaux avant réactivation.
+

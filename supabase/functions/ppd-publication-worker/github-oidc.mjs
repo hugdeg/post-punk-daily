@@ -18,7 +18,7 @@ function obj(s){const o=JSON.parse(dec.decode(bytes(s)));if(!o||typeof o!=="obje
 export function expectedClaims(c,now,scope){
   const monitor=c.workflow_ref===workflow("monitor.yml");
   const playlists=c.workflow_ref===workflow("playlists.yml");
-  const allowed=scope==="queue"?monitor&&["schedule","workflow_dispatch"].includes(c.event_name):scope==="playlist"?(monitor&&["schedule","workflow_dispatch"].includes(c.event_name)||playlists&&c.event_name==="workflow_dispatch"):scope==="probe"?monitor&&["push","schedule","workflow_dispatch"].includes(c.event_name):false;
+  const allowed=scope==="queue"?monitor&&["push","schedule","workflow_dispatch"].includes(c.event_name):scope==="playlist"?(monitor&&["push","schedule","workflow_dispatch"].includes(c.event_name)||playlists&&c.event_name==="workflow_dispatch"):scope==="probe"?monitor&&["push","schedule","workflow_dispatch"].includes(c.event_name):false;
   // The issuer signs each claim; immutable IDs protect against name reuse.
   return c.iss===ISSUER&&c.aud===AUDIENCE&&SUBJECTS.has(c.sub)&&
     c.repository===REPO&&c.repository_id===RID&&c.repository_owner_id===OWNER&&

@@ -136,14 +136,13 @@ jobs:
       - name: Read-only OIDC deployment probe
         run: python3 scripts/publication_worker.py --probe
       - name: Claim one durable approved payload and reconcile
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/publication_worker.py
 
   playlist-recovery:
     name: Rattrapage indépendant des playlists
-    if: github.repository == 'hugdeg/post-punk-daily' && github.ref == 'refs/heads/main' && github.event_name != 'push'
+    if: github.repository == 'hugdeg/post-punk-daily' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -159,13 +158,18 @@ jobs:
           persist-credentials: false
       - name: Validate exact selection and duplicate guards
         run: python3 -m unittest discover -s tests -p test_sync_playlists.py -v
-      - name: Reconcile only the last seven days of verified published discoveries
+      - name: Check recent discoveries on push; reconcile on schedule or manual run
         env:
           PPD_DEEZER_ACCESS_TOKEN: ${{ secrets.PPD_DEEZER_ACCESS_TOKEN }}
           PPD_YOUTUBE_CLIENT_ID: ${{ secrets.PPD_YOUTUBE_CLIENT_ID }}
           PPD_YOUTUBE_CLIENT_SECRET: ${{ secrets.PPD_YOUTUBE_CLIENT_SECRET }}
           PPD_YOUTUBE_REFRESH_TOKEN: ${{ secrets.PPD_YOUTUBE_REFRESH_TOKEN }}
-        run: python3 scripts/sync_playlists.py --recent 7 --apply
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python3 scripts/sync_playlists.py --recent 7
+          else
+            python3 scripts/sync_playlists.py --recent 7 --apply
+          fi
       - name: Record actual platform outcomes independently
         if: always() && !cancelled()
         run: |

@@ -120,6 +120,7 @@ jobs:
           node scripts/check_project_dashboard.mjs
           node scripts/check_social_live.mjs
           node scripts/check_publication_admin.mjs
+          node --test tests/reliability_admin.test.mjs
           node --test tests/discovery_edge.test.mjs
           node tests/discovery_refresh.test.mjs
           node --test tests/continuity.test.mjs
@@ -290,3 +291,4 @@ jobs:
           if ! [[ "$PPD_ARTIST" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || [ "${#PPD_ARTIST}" -gt 100 ]; then exit 2; fi
           gh workflow run playlists.yml --repo "$GITHUB_REPOSITORY" --ref main -f artist="$PPD_ARTIST" -f mode=apply
           printf 'Playlist reconciliation dispatched for %s. See PPD - Playlists sans IA.\n' "$PPD_ARTIST" >> "$GITHUB_STEP_SUMMARY"
+

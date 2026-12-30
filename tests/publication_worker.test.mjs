@@ -4,10 +4,11 @@ import {createHandler} from '../supabase/functions/ppd-publication-worker/handle
 import {expectedClaims,AUDIENCE,verifyGithubOIDC} from '../supabase/functions/ppd-publication-worker/github-oidc.mjs';
 const now=Math.floor(Date.now()/1000);
 const claims={iss:'https://token.actions.githubusercontent.com',aud:AUDIENCE,sub:'repo:hugdeg/post-punk-daily:ref:refs/heads/main',repository:'hugdeg/post-punk-daily',repository_id:'1491994008',repository_owner_id:'85058849',ref:'refs/heads/main',ref_type:'branch',workflow_ref:'hugdeg/post-punk-daily/.github/workflows/monitor.yml@refs/heads/main',event_name:'schedule',runner_environment:'github-hosted',iat:now,nbf:now,exp:now+300};
-test('specific workflow and event scopes, no push mutation',()=>{
+test('specific workflow and event scopes, no pull-request mutation',()=>{
  assert(expectedClaims(claims,now,'queue'));
- assert(!expectedClaims({...claims,event_name:'push'},now,'queue'));
+ assert(expectedClaims({...claims,event_name:'push'},now,'queue'));
  assert(expectedClaims({...claims,event_name:'push'},now,'probe'));
+ assert(expectedClaims({...claims,event_name:'push'},now,'playlist'));
  assert(!expectedClaims({...claims,repository_id:'other'},now,'queue'));
  assert(!expectedClaims({...claims,event_name:'pull_request'},now,'queue'));
  assert(!expectedClaims({...claims,aud:'wrong'},now,'queue'));

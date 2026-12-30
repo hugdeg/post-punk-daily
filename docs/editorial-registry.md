@@ -66,8 +66,7 @@ ON CONFLICT (artist_id) DO NOTHING;
 
 Une fois la ligne confirmée, tenter immédiatement le circuit d'import existant si possible.
 L'agent peut s'interrompre sans perdre la charge utile. Le job `publication-queue` du
-workflow de surveillance existant (cron horaire à :17 UTC et 05:45 UTC, ou déclenchement
-manuel) prend la première fiche, sous bail SQL expirant, contrôle la décision à nouveau et
+workflow de surveillance existant (cron horaire à :17 UTC, 05:45 UTC, déclenchement manuel ou push technique authentifié main) prend la première fiche, sous bail SQL expirant, contrôle la décision à nouveau et
 rejoue l'import déterministe ou vérifie le commit déjà présent. Un push du GITHUB_TOKEN ne
 déclenche pas Pages : le worker attend les déploiements actifs et déclenche explicitement
 Pages si nécessaire. Une fois la page canonique et le titre vérifiés, le worker enregistre

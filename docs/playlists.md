@@ -81,7 +81,7 @@ exécution locale permanente. Ne pas configurer l'ajout API en parallèle de ce 
   aucune vidéo YouTube exacte confirmée : ne jamais substituer le lecteur de la fiche.
   The Rats : Boxing Day (pas « boxing day 4 ») ; Eddy Current Suppression Ring :
   Which Way To Go. Ne pas inventer d'identifiant.
-- Le job immédiat après Pages et le rattrapage du workflow Monitor vérifient les permaliens
+- Le job immédiat après Pages et le rattrapage du workflow Monitor vérifient les permaliens (un push technique Monitor contrôle seulement, sans ajout)
   et la présence réelle avant tout ajout. Le rattrapage est borné aux sept derniers jours,
   jamais de reprise historique illimitée. Les deux utilisent la même concurrence logique
   pour ne pas muter simultanément. Un morceau absent/ambigu/autorisation manquante reste

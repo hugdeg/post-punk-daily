@@ -24,19 +24,20 @@ try {
     // Python matches the canonical checksum produced by the backup job.
     const verified = execFileSync('python3',['-c',`import json, hashlib, sys
 p=json.load(open(sys.argv[1]))
-assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8')
+assert p['format'] in ('ppd-data-backup-v2','ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8','ppd-data-backup-v9')
 assert p['project_ref']=='gyyhspebogiqwberxnid'
 assert hashlib.sha256(json.dumps(p['tables'], sort_keys=True, ensure_ascii=False, separators=(',',':')).encode()).hexdigest()==p['sha256']
 expected={'ppd_artists','ppd_votes','ppd_events','ppd_retention_aggregates','ppd_audience_counts'}
-if p['format'] in ('ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8'): expected.add('ppd_registry_events')
-if p['format'] in ('ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8'): expected.add('ppd_suggestions')
-if p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8'): expected.update(('ppd_project_tasks','ppd_project_task_history'))
-if p['format'] in ('ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8'): expected.add('ppd_social_publications')
-if p['format'] in ('ppd-data-backup-v7','ppd-data-backup-v8'): expected.add('ppd_suggestion_identities')
-if p['format']=='ppd-data-backup-v8': expected.add('ppd_discovery_jobs')
+if p['format'] in ('ppd-data-backup-v3','ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8','ppd-data-backup-v9'): expected.add('ppd_registry_events')
+if p['format'] in ('ppd-data-backup-v4','ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8','ppd-data-backup-v9'): expected.add('ppd_suggestions')
+if p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8','ppd-data-backup-v9'): expected.update(('ppd_project_tasks','ppd_project_task_history'))
+if p['format'] in ('ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8','ppd-data-backup-v9'): expected.add('ppd_social_publications')
+if p['format'] in ('ppd-data-backup-v7','ppd-data-backup-v8','ppd-data-backup-v9'): expected.add('ppd_suggestion_identities')
+if p['format'] in ('ppd-data-backup-v8','ppd-data-backup-v9'): expected.add('ppd_discovery_jobs')
+if p['format']=='ppd-data-backup-v9': expected.update(('ppd_publication_queue','ppd_playlist_status'))
 assert set(p['tables'])==set(p['counts'])==expected
 if 'task_code_counters' in p:
-    assert p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8')
+    assert p['format'] in ('ppd-data-backup-v5','ppd-data-backup-v6','ppd-data-backup-v7','ppd-data-backup-v8','ppd-data-backup-v9')
     raw=p['task_code_counters']
     assert isinstance(raw,list) and len({r['prefix'] for r in raw})==len(raw)
     assert hashlib.sha256(json.dumps(raw,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()==p['task_code_counters_sha256']
@@ -84,6 +85,9 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   if(hasRetention) tables.push('ppd_suggestion_identities');
   const hasDiscovery=(await db.query("SELECT to_regclass('public.ppd_discovery_jobs') IS NOT NULL AS present")).rows[0].present;
   if(hasDiscovery) tables.push('ppd_discovery_jobs');
+  const hasReliability=(await db.query("SELECT to_regclass('public.ppd_publication_queue') IS NOT NULL AS present")).rows[0].present;
+  const includesReliability=hasReliability&&(fixture||Object.hasOwn(JSON.parse(payload).tables,'ppd_publication_queue'));
+  if(includesReliability)tables.push('ppd_publication_queue','ppd_playlist_status');
   if(!fixture) assert.deepEqual(Object.keys(JSON.parse(payload).tables).sort(),[...tables].sort());
   phase='prepare snapshot';
   if(fixture){
@@ -104,6 +108,9 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
       ('restore-fixture','Synthetic','2026-12-19','facebook','Synthetic message','published',now(),'123'),
       ('restore-fixture','Synthetic','2026-12-19','instagram','Synthetic message','uncertain',NULL,NULL);`);
     if(hasDiscovery) await db.query("INSERT INTO public.ppd_discovery_jobs(artist_id,artist_name,owner_uid,payload,state,run_id) VALUES('restore-fixture','Synthetic',$1,'{}'::jsonb,'published',42)",[labOwner]);
+    if(includesReliability) await db.exec(`INSERT INTO public.ppd_registry_events(entity_kind,entity_id,name,field,value,effective_on,origin) VALUES ('artist','restore-queue-fixture','Synthetic queue','discovery','accepted','2026-12-19','explicit');
+      INSERT INTO public.ppd_publication_queue(artist_id,payload) VALUES ('restore-queue-fixture','{"version":1,"artist":{"id":"restore-queue-fixture","name":"Synthetic queue"}}');
+      INSERT INTO public.ppd_playlist_status(artist_id,discovery_date,track,deezer,youtube,soundiiz) VALUES ('restore-queue-fixture','2026-12-19','Synthetic track','present_verifie','configuration_requise','sync_non_verifiee');`);
     const {rows}=await db.query('SELECT jsonb_build_object('+tables.map(t=>"'"+t+"', (SELECT coalesce(jsonb_agg(to_jsonb(t)),'[]'::jsonb) FROM public."+t+" t)").join(',')+') AS data');
     const syntheticCounters=hasPlan?[{prefix:'PI',last_number:3}]:undefined;
     payload=JSON.stringify({task_code_counters:syntheticCounters,tables:rows[0].data,counts:Object.fromEntries(tables.map(t=>[t,rows[0].data[t].length])),totals:{audience_events:3}});
@@ -127,7 +134,11 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   }
   if(hasDiscovery){for(const row of snapshot.tables.ppd_discovery_jobs) row.owner_uid=labOwner;payload=JSON.stringify(snapshot);}
   await db.exec('BEGIN;');
-  await db.exec('TRUNCATE '+tables.map(t=>'public.'+t).join(',')+';');
+  const truncateTables=hasReliability&&!includesReliability?[...tables,'ppd_publication_queue','ppd_playlist_status']:tables;
+  await db.exec('TRUNCATE '+truncateTables.map(t=>'public.'+t).join(',')+';');
+  // Local isolated restore only: preserve the historical states and lease, then
+  // re-enable the production insertion guard. Restore never runs against Supabase.
+  if(includesReliability)await db.exec('ALTER TABLE public.ppd_publication_queue DISABLE TRIGGER publication_enqueue_guard;');
   if(hasPlan) await db.exec('ALTER TABLE public.ppd_project_tasks DISABLE TRIGGER ppd_project_task_code; TRUNCATE ppd_task_internal.code_counters;');
   for(const t of tables){
     phase='restore '+t;
@@ -143,6 +154,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
     const mismatch=await db.query(`WITH expected AS (SELECT * FROM jsonb_populate_recordset(NULL::public.${t},$1::jsonb->'tables'->'${t}')) SELECT count(*)::text AS n FROM ((SELECT * FROM public.${t} EXCEPT ALL SELECT * FROM expected) UNION ALL (SELECT * FROM expected EXCEPT ALL SELECT * FROM public.${t})) AS differences`,[payload]);
     assert.equal(mismatch.rows[0].n,'0');
   }
+  if(includesReliability)await db.exec('ALTER TABLE public.ppd_publication_queue ENABLE TRIGGER publication_enqueue_guard;');
   if(hasPlan){
     phase='restore plan sequences and counters';
     await db.exec(`ALTER TABLE public.ppd_project_tasks ENABLE TRIGGER ppd_project_task_code;
@@ -193,7 +205,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   phase='verify access restrictions and excluded data';
   for(const t of [...tables,'ppd_admins','ppd_daily_quota']){
     const checks=await db.query("SELECT has_table_privilege('anon',$1,'SELECT') AS anon_read, has_table_privilege('authenticated',$1,'SELECT') AS auth_read, relrowsecurity AS rls FROM pg_class WHERE oid=$1::regclass",['public.'+t]);
-    assert.deepEqual(checks.rows[0],{anon_read:false,auth_read:planTables.includes(t),rls:true});
+    assert.deepEqual(checks.rows[0],{anon_read:false,auth_read:planTables.includes(t)||t==='ppd_playlist_status',rls:true});
   }
   if(hasPlan){
     phase='verify plan MFA and ownership';
@@ -214,6 +226,18 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
     assert.deepEqual(acl,{read:true,upd:true,write:false});
     assert.equal((await db.query("SELECT count(*)::text AS n FROM public.ppd_discovery_jobs")).rows[0].n,String(counts.ppd_discovery_jobs));
   }
+  if(hasReliability){
+    phase='verify reliability ACL and lease';
+    const acl=(await db.query("SELECT has_column_privilege('authenticated','public.ppd_publication_queue','payload','SELECT') AS payload, has_column_privilege('authenticated','public.ppd_publication_queue','state','SELECT') AS status, has_function_privilege('authenticated','public.ppd_claim_publication()','EXECUTE') AS claim, has_function_privilege('service_role','public.ppd_claim_publication()','EXECUTE') AS service")).rows[0];
+    assert.deepEqual(acl,{payload:false,status:true,claim:false,service:true});
+    if(fixture){
+      await db.exec('SAVEPOINT reliability_test;');
+      const q=(await db.query('SELECT public.ppd_claim_publication() AS q')).rows[0].q;
+      assert.equal(q.artist_id,'restore-queue-fixture');
+      assert.equal((await db.query('SELECT public.ppd_claim_publication() AS q')).rows[0].q.state,'waiting');
+      await db.exec('ROLLBACK TO SAVEPOINT reliability_test; RELEASE SAVEPOINT reliability_test;');
+    }
+  }
   const priv=await db.query("SELECT has_function_privilege('anon','public.ppd_admin_report(date,date,text[])','EXECUTE') AS anon,has_function_privilege('authenticated','public.ppd_admin_report(date,date,text[])','EXECUTE') AS auth");
   assert.deepEqual(priv.rows[0],{anon:false,auth:false});
   assert.equal((await db.query('SELECT count(*)::text AS n FROM public.ppd_admins')).rows[0].n,'0');
@@ -228,7 +252,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
     if(fixture){
       await db.exec('SAVEPOINT checkpoint_test;');
       const captured=(await db.query("SELECT ppd_backup_internal.capture() AS r")).rows[0].r;
-      assert.equal(captured.status,'captured');assert.equal(captured.tables,12);
+      assert.equal(captured.status,'captured');assert.equal(captured.tables,hasReliability?14:12);
       const again=(await db.query("SELECT ppd_backup_internal.capture() AS r")).rows[0].r;assert.equal(again.status,'already_present');
       const verified=(await db.query("SELECT sha256=encode(sha256(convert_to(payload::text,'UTF8')),'hex') AS ok FROM ppd_backup_internal.snapshots")).rows[0].ok;assert.equal(verified,true);
       await db.exec('ROLLBACK TO SAVEPOINT checkpoint_test; RELEASE SAVEPOINT checkpoint_test;');
@@ -241,3 +265,4 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   console.error(JSON.stringify({status:'failed',phase,errorType:e?.name||'Error'}));
   process.exitCode=1;
 }finally{if(db)await db.close();}
+
