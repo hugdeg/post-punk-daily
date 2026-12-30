@@ -42,6 +42,11 @@ class Worker(unittest.TestCase):
     def test_committed_missing_blocks_no_reimport(self):
         r,c,f=self.run_fixture(job={**BASE,"state":"committed","commit_sha":SHA},bands=[])
         self.assertEqual(r["code"],"committed_artist_missing")
+    def test_second_discovery_same_day_never_push(self):
+        job={**BASE,"payload":{"artist":{**B,"date":"2026-12-30"}}}
+        r,c,f=self.run_fixture(job=job,bands=[{"id":"other","date":"2026-12-30"}])
+        self.assertEqual(r["code"],"date_conflict")
+        self.assertFalse(any(x[0]=="node" or x[:2]==("git","push") for x in c))
     def test_invalid_identity_never_finish(self):
         f=Mock()
         with self.assertRaises(ValueError):w.run_job({**BASE,"artist_id":"../bad"},finish=f)

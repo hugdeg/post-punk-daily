@@ -84,6 +84,8 @@ def run_job(job, *, finish, git=cmd, check=live, get_catalogue=lambda:catalogue(
                 return done("payload_conflict","blocked")
         else:
             if state=="committed": return done("committed_artist_missing","blocked")
+            date=payload["artist"].get("date")
+            if date and any(x.get("date")==date for x in bands): return done("date_conflict","blocked")
             with tempfile.TemporaryDirectory() as tmp:
                 p=Path(tmp)/"approved.json"
                 p.write_text(json.dumps(payload,ensure_ascii=False),encoding="utf-8")
@@ -118,12 +120,18 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--probe",action="store_true")
     parser.add_argument("--playlist-report",type=Path)
+    parser.add_argument("--playlist-pending",type=Path)
     args=parser.parse_args()
     if os.environ.get("GITHUB_REPOSITORY")!=REPO or os.environ.get("GITHUB_REF")!="refs/heads/main":
         raise ValueError("Repository guard")
     if args.probe:
         if call("probe")!={"ok":True}: raise ValueError("OIDC probe failed")
         print("Publication worker OIDC verified")
+        return 0
+    if args.playlist_pending:
+        ids=call("playlist_pending").get("ids")
+        if not isinstance(ids,list) or len(ids)>10 or any(not isinstance(x,str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",x) or len(x)>100 for x in ids): raise ValueError("Invalid pending IDs")
+        args.playlist_pending.write_text(json.dumps(ids))
         return 0
     if args.playlist_report:
         rows=json.loads(args.playlist_report.read_text())["rows"]

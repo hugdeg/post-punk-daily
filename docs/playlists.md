@@ -91,3 +91,40 @@ exécution locale permanente. Ne pas configurer l'ajout API en parallèle de ce 
   Les résultats ne prouvent pas le mécanisme de transfert Soundiiz.
 - Sans OAuth autorisé, la réconciliation indique l'autorisation manquante et ne contourne
   pas les limitations. Soundiiz gratuit reste quotidien, pas une API instantanée.
+
+## Maintien des preuves et rattrapage des anciennes anomalies
+
+Le workflow Monitor consulte maintenant son registre privé des statuts non confirmés
+et reprend au plus dix titres plus anciens, en plus de la fenêtre récente de sept
+jours. Ils sont traités par ancienneté du dernier contrôle (rotation), avec vérification
+du permalien et correspondance exacte ; maximum vingt résultats. Aucune réconciliation
+automatique avant le 24/12/2026. Si le registre est momentanément inaccessible, le
+contrôle récent reste indépendant. La lecture du registre utilise uniquement OIDC et
+renvoie les identifiants nécessaires, jamais le contenu des suggestions ni les secrets.
+
+Le tableau de contrôle distingue « dernier contrôle » de « dernière présence confirmée »
+par plateforme. Une perte d'autorisation ne fait donc plus disparaître la preuve
+précédente ; inversement celle-ci ne prouve pas une présence actuelle. Un changement
+du titre supprime les anciennes preuves rattachées à ce titre.
+
+Soundiiz (vérification réelle le 30/12) : synchronisation 2844378,
+Deezer 16120901463 vers YouTube PLZNxJOLMOIko, active, fréquence affichée Each Week,
+mode Replace, dernière exécution 18/20. La playlist YouTube contrôlée ensuite
+contenait 19 titres (dont Eddy Current), Barrio Dinamita absent. Le libellé de
+fréquence est celui observé dans l'interface, pas une promesse de mise à jour quotidienne.
+Aucun abonnement ajouté. Ne pas déclencher de remplacement automatique du contenu
+en parallèle de la réconciliation directe. La vidéo exacte « Una Cruz con su sangre »
+est à identifier ; le titre Bandcamp Flexidiscos et Deezer sont confirmés.
+
+### Autorisation directe YouTube (à faire une fois par le propriétaire)
+
+La lecture/écriture automatique GitHub nécessite les trois secrets déjà prévus.
+Dans Google Cloud, créer ou sélectionner un projet gratuit, activer YouTube Data API v3,
+configurer l'écran de consentement et un client OAuth (type Application de bureau).
+Le propriétaire doit autoriser l'accès avec le compte qui contrôle PLZNxJOLMOIko.
+Un refresh token d'une application externe en mode Testing peut expirer rapidement :
+utiliser une configuration OAuth pérenne conforme à la documentation Google.
+Ne jamais envoyer les secrets dans ChatGPT, ni les copier dans les fichiers du dépôt.
+Les enregistrer uniquement dans les secrets Actions du dépôt, puis lancer un contrôle
+en lecture seule du workflow playlist avant toute écriture. Si le compte n'a pas
+accès à la playlist, arrêter et corriger l'identité, ne pas utiliser une autre playlist.

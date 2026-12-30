@@ -139,6 +139,8 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   // Local isolated restore only: preserve the historical states and lease, then
   // re-enable the production insertion guard. Restore never runs against Supabase.
   if(includesReliability)await db.exec('ALTER TABLE public.ppd_publication_queue DISABLE TRIGGER publication_enqueue_guard;');
+  const hasProofTrigger=(await db.query("SELECT EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='playlist_proof_history') AS present")).rows[0].present;
+  if(hasProofTrigger)await db.exec('ALTER TABLE public.ppd_playlist_status DISABLE TRIGGER playlist_proof_history;');
   if(hasPlan) await db.exec('ALTER TABLE public.ppd_project_tasks DISABLE TRIGGER ppd_project_task_code; TRUNCATE ppd_task_internal.code_counters;');
   for(const t of tables){
     phase='restore '+t;
@@ -155,6 +157,7 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
     assert.equal(mismatch.rows[0].n,'0');
   }
   if(includesReliability)await db.exec('ALTER TABLE public.ppd_publication_queue ENABLE TRIGGER publication_enqueue_guard;');
+  if(hasProofTrigger)await db.exec('ALTER TABLE public.ppd_playlist_status ENABLE TRIGGER playlist_proof_history;');
   if(hasPlan){
     phase='restore plan sequences and counters';
     await db.exec(`ALTER TABLE public.ppd_project_tasks ENABLE TRIGGER ppd_project_task_code;
@@ -260,6 +263,13 @@ print(p['migration_version'])`,file],{encoding:'utf8',stdio:['ignore','pipe','ig
   }
   assert.equal((await db.query('SELECT count(*)::text AS n FROM cron.restore_lab_jobs')).rows[0].n,hasCheckpoint?'4':hasRetention?'3':'2');
   await db.exec('COMMIT;');
+  if(fixture&&hasProofTrigger){
+    phase='verify draft approval and playlist proof continuity';
+    // Isolate the synthetic rehearsal from the synthetic restore queue.
+    await db.exec('BEGIN;');
+    try{await db.exec("UPDATE public.ppd_publication_queue SET state='verified' WHERE artist_id='restore-queue-fixture';");await db.exec(readFileSync(resolve('tests/approval_continuity.sql'),'utf8'));}
+    finally{await db.exec('ROLLBACK;');}
+  }
   console.log(JSON.stringify({status:'passed',mode:fixture?'synthetic':'private',migration:selected.at(-1).split('_')[0],tables:counts,audienceEvents:audience.rows[0].n,recordEquality:true,accessChecks:true,suggestionRetentionChecks:hasRetention,publicationDedupChecks:hasSocial,discoveryQueueChecks:hasDiscovery,planMfaChecks:hasPlan,planOwnerRemapped:hasPlan,taskCodeCounterCoverage:hasPlan?(snapshot.task_code_counters?'snapshot high-water and restored rows':'restored rows only; deleted-code high-water not in snapshot'):null,reportTotals:true,cron:'registrations only; no jobs executed',scope:'local PostgreSQL application data only'}));
 }catch(e){
   console.error(JSON.stringify({status:'failed',phase,errorType:e?.name||'Error'}));

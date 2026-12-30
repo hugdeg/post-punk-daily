@@ -111,7 +111,7 @@ function clearReliability(){
  for(const id of ["reliabilityQueue","reliabilityPlaylists"])$(id)?.replaceChildren();
  if($("reliabilityStatus"))$("reliabilityStatus").textContent="";
 }
-const reliabilityStates={prepared:"Fiche prête · en attente",committed:"Commit enregistré · site à confirmer",verified:"Page publique vérifiée",blocked:"Bloqué · à examiner",present_verifie:"Présent (vérifié)",ajoute_verifie:"Ajouté (vérifié)",autorisation_requise:"Autorisation requise",configuration_requise:"Configuration requise",operation_non_confirmee:"Opération non confirmée",lecture_impossible:"Lecture impossible",video_officielle_non_identifiee:"Vidéo officielle à identifier",correspondance_ambigue:"Correspondance ambiguë",aucune_correspondance_exacte:"Aucune correspondance exacte",sync_non_verifiee:"Synchronisation non vérifiée",destination_presente_mecanisme_non_verifie:"Présent sur les destinations · transfert non vérifié"};
+const reliabilityStates={awaiting_approval:"Fiche prête · validation attendue",dismissed:"Proposition écartée",prepared:"Fiche prête · en attente",committed:"Commit enregistré · site à confirmer",verified:"Page publique vérifiée",blocked:"Bloqué · à examiner",present_verifie:"Présent (vérifié)",ajoute_verifie:"Ajouté (vérifié)",autorisation_requise:"Autorisation requise",configuration_requise:"Configuration requise",operation_non_confirmee:"Opération non confirmée",lecture_impossible:"Lecture impossible",video_officielle_non_identifiee:"Vidéo officielle à identifier",correspondance_ambigue:"Correspondance ambiguë",aucune_correspondance_exacte:"Aucune correspondance exacte",sync_non_verifiee:"Synchronisation non vérifiée",titre_absent_destination_verifiee:"Titre absent de la destination (vérifié)",destination_presente_mecanisme_non_verifie:"Présent sur les destinations · transfert non vérifié"};
 async function loadReliability(){
  if(!token||$("dash").hidden)return;
  const round=authRound,serial=++reliabilityRound,t=token, status=$("reliabilityStatus");
@@ -120,14 +120,14 @@ async function loadReliability(){
  try{
   const [queue,rows]=await Promise.all([
    request("/rest/v1/ppd_publication_queue?select=artist_id,state,attempts,next_attempt_at,commit_sha,code,updated_at,verified_at&order=updated_at.desc&limit=50",undefined,t,"GET"),
-   request("/rest/v1/ppd_playlist_status?select=artist_id,discovery_date,track,deezer,youtube,soundiiz,checked_at&order=discovery_date.desc&limit=50",undefined,t,"GET")]);
+   request("/rest/v1/ppd_playlist_status?select=artist_id,discovery_date,track,deezer,youtube,soundiiz,checked_at,deezer_last_present_at,youtube_last_present_at&order=discovery_date.desc&limit=50",undefined,t,"GET")]);
   if(!token||authRound!==round||serial!==reliabilityRound)return;
   out.replaceChildren();play.replaceChildren();
-  status.textContent=queue.length?queue.filter(x=>x.state!=="verified").length+" découverte(s) en attente ou bloquée(s) · "+queue.filter(x=>x.state==="verified").length+" page(s) vérifiée(s)":"Aucune fiche inscrite dans la nouvelle file.";
+  status.textContent=queue.length?queue.filter(x=>x.state==="awaiting_approval").length+" proposition(s) à valider · "+queue.filter(x=>["prepared","committed","blocked"].includes(x.state)).length+" publication(s) en attente ou bloquée(s) · "+queue.filter(x=>x.state==="verified").length+" page(s) vérifiée(s)":"Aucune fiche inscrite dans la nouvelle file.";
   for(const q of queue){
    const item=el("div","","comment");
    item.append(el("strong",title(q.artist_id)),el("p",reliabilityStates[q.state]||q.state),el("p","Tentatives : "+q.attempts+" · "+(q.code||"En attente"),"hint"));
-   if(q.state!=="verified"&&q.state!=="blocked")item.append(el("p","Prochaine tentative au plus tôt : "+new Date(q.next_attempt_at).toLocaleString("fr-FR"),"hint"));
+   if(["prepared","committed"].includes(q.state))item.append(el("p","Prochaine tentative au plus tôt : "+new Date(q.next_attempt_at).toLocaleString("fr-FR"),"hint"));
    if(q.verified_at)item.append(el("p","Vérifié : "+new Date(q.verified_at).toLocaleString("fr-FR"),"hint"));
    out.append(item);
   }
@@ -135,7 +135,7 @@ async function loadReliability(){
   for(const p of rows){
    const item=el("div","","comment");
    item.append(el("strong",title(p.artist_id)+(p.track?" — "+p.track:"")));
-   for(const [label,k] of [["Deezer","deezer"],["YouTube","youtube"],["Soundiiz","soundiiz"]])item.append(el("p",label+" : "+(reliabilityStates[p[k]]||p[k])));
+   for(const [label,k] of [["Deezer","deezer"],["YouTube","youtube"],["Soundiiz","soundiiz"]]){item.append(el("p",label+" : "+(reliabilityStates[p[k]]||p[k])));const last=p[k+"_last_present_at"];if(last&&!["present_verifie","ajoute_verifie"].includes(p[k]))item.append(el("p","Dernière présence confirmée : "+new Date(last).toLocaleString("fr-FR"),"hint"));}
    item.append(el("p","Contrôlé le "+new Date(p.checked_at).toLocaleString("fr-FR"),"hint"));play.append(item);
   }
  }catch{

@@ -54,7 +54,7 @@ La décision explicite accepted doit déjà exister dans `ppd_registry_events` p
 exacte (garder date, provenance et absence de contradiction). Si validation FIFO, consigner
 la décision explicite provenant de la suggestion acceptée et transmettre son ID privé au SQL,
 jamais au catalogue GitHub. Le déclencheur SQL rejette toute fiche sans cette décision et
-toute donnée potentiellement secrète. Aucun brouillon, aucun nouvel artiste non validé.
+toute donnée potentiellement secrète. Aucun nouvel artiste non validé n'entre dans l'état prepared ; les brouillons privés awaiting_approval sont traités séparément ci-dessous.
 
 ```sql
 -- Paramètres liés/échappés correctement par le connecteur SQL, jamais un JSON brut concaténé.
@@ -86,3 +86,26 @@ Pour une fiche déjà publiée dont le payload a été corrigé depuis l'import,
 réécrire le catalogue pour faire correspondre l'ancien payload. Examiner la divergence
 et, si vérifiée, réconcilier le statut via le connecteur SQL autorisé avec preuve HTTP.
 L'état verified de la file signifie page publique confirmée, pas réussite des réseaux.
+
+## Continuité avant validation (30/12/2026)
+
+Le JSON public intégral est préparé et vérifié **avant la notification**. Une proposition
+enregistrée dans le registre (origin proposal, value proposed), du jour Europe/Paris
+et de même identité/nom/date, peut avoir une ligne privée dans la file avec
+`state='awaiting_approval'`. Ce brouillon est sauvegardé par le checkpoint existant,
+mais ne peut jamais être pris par le worker ou envoyé sur GitHub. Relire le contenu
+et l'état avant de notifier. Ne pas traiter deux fois une proposition du même jour.
+
+Une insertion explicite accepted pour cette identité, ce nom et ce jour, sans
+contradiction ni suggestion contributeur FIFO prioritaire, promeut atomiquement
+la ligne à prepared. Refused/known/passed écartent un brouillon. Une validation hors
+date, une modification de la fiche ou une FIFO prioritaire nécessitent une
+réconciliation éditoriale contrôlée et une date correcte, sans seconde validation
+déjà acquise. Le worker contrôle de nouveau l'accord, la priorité de la tête FIFO,
+et l'absence d'une autre découverte à la date de publication (sauf réconciliation
+de la fiche déjà présente). Une fiche bloquée ne doit pas être forcée.
+
+Le registre et les brouillons restent privés ; accès admin aux seuls statuts.
+Une publication doit conserver suggestion_id lorsqu'elle provient d'une suggestion.
+Une suggestion déjà publiée peut être réconciliée avec sa fiche et sa preuve
+canonique, identité et crédit exacts, sans aucun nouveau POST/commit.

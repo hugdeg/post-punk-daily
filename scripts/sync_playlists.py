@@ -241,7 +241,11 @@ def main():
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--artist", help="ID de la seule découverte publiée")
     parser.add_argument("--recent", type=int, choices=range(1,8), help="Rattrapage des découvertes récentes, permaliens vérifiés")
+    parser.add_argument("--pending-file",type=Path,help="Au plus dix ID anciens du registre privé")
     args = parser.parse_args()
+    if args.pending_file and not args.recent: parser.error("--pending-file requires --recent")
+    pending=json.loads(args.pending_file.read_text()) if args.pending_file else []
+    if not isinstance(pending,list) or len(pending)>10 or any(not isinstance(x,str) or len(x)>100 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",x) for x in pending): parser.error("Invalid pending IDs")
     bands = catalogue(args.catalogue)
     if args.artist:
         bands = [b for b in bands if b.get("id") == args.artist]
@@ -257,8 +261,12 @@ def main():
         today=datetime.now(ZoneInfo("Europe/Paris")).date()
         start=max(START,(today-timedelta(days=args.recent-1)).isoformat())
         checked=[]
-        for b in bands:
-            if start <= b["date"] <= today.isoformat():
+        # Prioritize the immediate seven-day window; cap the entire report at 20.
+        candidates=[b for b in bands if start <= b["date"] <= today.isoformat()]
+        older={b["id"]:b for b in bands if START<=b["date"]<start}
+        candidates+= [older[x] for x in dict.fromkeys(pending) if x in older]
+        for b in candidates[:20]:
+            if START <= b["date"] <= today.isoformat():
                 try:
                     verify(b["id"],live_html(b["id"]),bands)
                     checked.append(b)
