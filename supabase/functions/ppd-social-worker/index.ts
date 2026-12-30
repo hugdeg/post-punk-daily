@@ -1,4 +1,5 @@
 import {verifyGithubOIDC} from './github-oidc.mjs';
+import {notifyPush} from './push.mjs';
 // Single-purpose credential. Never accept a service-role key from GitHub.
 const base=Deno.env.get("SUPABASE_URL")||"";
 function envKey(){try{return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}").default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||""}catch{return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||""}}
@@ -17,6 +18,25 @@ async function db(query:Record<string,string>,method="GET",body?:unknown,prefer?
   ...(body===undefined?{}:{body:JSON.stringify(body)})
  });
  if(!rsp.ok)throw Error("ledger failure");const text=await rsp.text();return text?JSON.parse(text):null;
+}
+// Reuse the private, already subscribed admin Web Push channel. No artist data is sent.
+async function pushDb(path:string,method="GET",body?:unknown,prefer?:string){
+ if(!path.startsWith("ppd_admin_push?"))throw Error("push table guard");
+ const rsp=await fetch(base+"/rest/v1/"+path,{
+  method,headers:{apikey:key,...(key.startsWith("eyJ")?{Authorization:"Bearer "+key}:{}),"Content-Type":"application/json",...(prefer?{Prefer:prefer}:{})},
+  signal:AbortSignal.timeout(5000),...(body===undefined?{}:{body:JSON.stringify(body)})
+ });
+ if(!rsp.ok)throw Error("push database failure");
+ const text=await rsp.text();return text?JSON.parse(text):null;
+}
+function notifyFollowTask(){
+ // Never await this in publication processing; the database trigger has already
+ // created the administrative task. A notification failure is recorded separately.
+ try{
+  const runtime=(globalThis as typeof globalThis & {EdgeRuntime?:{waitUntil(p:Promise<unknown>):void}}).EdgeRuntime;
+  const task=notifyPush(pushDb).then(result=>{console.log("PPD Facebook follow admin notification: "+result)}).catch(()=>{console.warn("PPD Facebook follow admin notification failed")});
+  runtime?.waitUntil(task);
+ }catch{console.warn("PPD Facebook follow admin notification unavailable")}
 }
 const isId=(s:unknown)=>typeof s==="string"&&s.length<=100&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
 const validDate=(s:unknown)=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
@@ -83,6 +103,7 @@ Deno.serve(async req=>{
     state,claim:null,code:state!==b.state?"retry_limit":b.code,remote_id:b.remote_id,updated_at:now,
     published_at:state==="published"?now:null,next_attempt_at:new Date(Date.now()+Math.min(3600,120*2**row.attempts)*1000).toISOString()
    },"return=representation");
+   if(changed.length===1&&b.network==="facebook"&&state==="published")notifyFollowTask();
    return changed.length===1?reply({state}):reply({error:"conflict"},409);
   }
   return reply({error:"invalid"},400);
