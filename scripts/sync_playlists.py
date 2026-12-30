@@ -5,7 +5,7 @@ import json
 import os
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.parse import urlparse, urlencode
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -18,6 +18,8 @@ YOUTUBE_PLAYLIST = "PLZNxJOLMOIko"
 # The Lines: Soul Jazz Records compilation, 3:25, confirmed 2026-12-27.
 VERIFIED_DEEZER = {"the-lines-london": ("2617018692", "400328")}
 VERIFIED_VIDEOS = {"static-caravan-leeds": "uZOQCi-Oduc", "the-lines-london": "XoyDyzBIhmQ"}
+SELECTIONS_PATH = Path(__file__).resolve().parents[1] / "data/playlist-selections.json"
+SELECTIONS = json.loads(SELECTIONS_PATH.read_text(encoding="utf-8")) if SELECTIONS_PATH.exists() else {}
 START = "2026-12-24"  # Earlier editorial entries are audited, not automatically inserted.
 
 
@@ -67,6 +69,9 @@ def catalogue(path):
 
 
 def track_title(b):
+    selected = SELECTIONS.get(b.get("id"), {})
+    if selected.get("title"):
+        return selected["title"]
     # For exact track URLs only; album links are not songs.
     p = urlparse(b.get("bandcamp") or "")
     m = re.fullmatch(r"/track/([a-z0-9-]+)", p.path)
@@ -78,6 +83,8 @@ def track_title(b):
         for t in title:
             if t and norm(t) == norm(slug):
                 return t
+    for t in re.findall(r"(?:À écouter\s*[:：]|À découvrir avec\s*[:：])\s*([^.!?]+)[.!?]?", b.get("desc", "")):
+        if norm(t) == norm(slug): return t.strip()
     return slug.replace("-", " ")
 
 
@@ -86,6 +93,7 @@ def exact_deezer(b, title, rows):
     m = re.fullmatch(r"https://(?:www\.)?deezer\.com/(?:[a-z]{2}/)?artist/(\d+)/?", artist_url)
     matches = {}
     approved = VERIFIED_DEEZER.get(b.get("id"))
+    selected_id=SELECTIONS.get(b.get("id"),{}).get("deezerTrackId")
     for r in rows:
         a = r.get("artist") or {}
         if norm(a.get("name", "")) != norm(b["name"]) or norm(r.get("title", "")) != norm(title):
@@ -93,6 +101,8 @@ def exact_deezer(b, title, rows):
         if m and str(a.get("id")) != m[1]:
             continue
         if approved and (str(r.get("id")), str(a.get("id"))) != approved:
+            continue
+        if selected_id and str(r.get("id"))!=selected_id:
             continue
         if str(r.get("id", "")).isdigit():
             matches[str(r["id"])] = r
@@ -124,8 +134,9 @@ def deezer_state(b, title, rows, token, apply):
         return "present_verifie"
     try:
         approved = VERIFIED_DEEZER.get(b.get("id"))
-        if approved:
-            results = {"data": [api(DEEZER + "/track/" + approved[0])]}
+        selected_id=SELECTIONS.get(b.get("id"),{}).get("deezerTrackId")
+        if approved or selected_id:
+            results = {"data": [api(DEEZER + "/track/" + (approved[0] if approved else selected_id))]}
         else:
             results = api(DEEZER + "/search/track", {"q": f'artist:"{b["name"]}" track:"{title}"', "limit": 50})
         ids = exact_deezer(b, title, results["data"])
@@ -136,6 +147,9 @@ def deezer_state(b, title, rows, token, apply):
         # Historic entries are not backfilled automatically. A new match also needs
         # exact title typography from editorial evidence (not only a URL slug).
         editorial = norm(title) in [norm(t) for pair in re.findall(r'«\s*([^»]+?)\s*»|“([^”]+)”', b.get("desc", "")) for t in pair if t]
+        selected=SELECTIONS.get(b.get("id"),{})
+        editorial=editorial or norm(selected.get("title",""))==norm(title) or any(
+            norm(t)==norm(title) for t in re.findall(r"(?:À écouter\s*[:：]|À découvrir avec\s*[:：])\s*([^.!?]+)[.!?]?", b.get("desc","")))
         if not (token and apply and b["date"] >= START and editorial):
             return "a_ajouter" if token else "autorisation_requise"
         api(f"{DEEZER}/playlist/{MASTER}/tracks", body={"songs": ids[0], "access_token": token}, form=True)
@@ -168,7 +182,10 @@ def youtube_list(playlist, bearer):
 
 
 def youtube_state(b, ids, playlist, bearer, apply):
-    video = b.get("youtubeId") or VERIFIED_VIDEOS.get(b.get("id"))
+    selected=SELECTIONS.get(b.get("id"),{})
+    # If the chosen playlist track differs from the player, never use that
+    # player's video as a substitute for the chosen track.
+    video=selected.get("youtubeId") if selected else b.get("youtubeId") or VERIFIED_VIDEOS.get(b.get("id"))
     if not video or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video):
         return "video_officielle_non_identifiee"
     if not playlist or not bearer:
@@ -223,15 +240,35 @@ def main():
     parser.add_argument("--output", default="monitoring/playlists")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--artist", help="ID de la seule découverte publiée")
+    parser.add_argument("--recent", type=int, choices=range(1,8), help="Rattrapage des découvertes récentes, permaliens vérifiés")
     args = parser.parse_args()
     bands = catalogue(args.catalogue)
     if args.artist:
         bands = [b for b in bands if b.get("id") == args.artist]
         if len(bands) != 1:
             parser.error("Artist ID absent or ambiguous in public catalogue")
-    if args.apply and not args.artist:
-        parser.error("--apply requires the explicit published --artist")
-    rows = run(bands, args.apply)
+    if args.artist and args.recent:
+        parser.error("Choose either --artist or --recent")
+    unverified=[]
+    if args.recent:
+        from playlist_after_site import live_html
+        from check_artist_permalink import verify
+        from zoneinfo import ZoneInfo
+        today=datetime.now(ZoneInfo("Europe/Paris")).date()
+        start=max(START,(today-timedelta(days=args.recent-1)).isoformat())
+        checked=[]
+        for b in bands:
+            if start <= b["date"] <= today.isoformat():
+                try:
+                    verify(b["id"],live_html(b["id"]),bands)
+                    checked.append(b)
+                except (OSError,ValueError):
+                    print("::warning::Permalink unavailable; no playlist write for "+b["id"])
+                    unverified.append({"id":b["id"],"date":b["date"],"artist":b["name"],"track":track_title(b),"deezer":"permalink_non_verifie","youtube":"permalink_non_verifie","soundiiz":"sync_non_verifiee"})
+        bands=checked
+    if args.apply and not (args.artist or args.recent):
+        parser.error("--apply requires --artist or bounded --recent")
+    rows = run(bands, args.apply)+unverified
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps({"checked": datetime.now(timezone.utc).isoformat(), "rows": rows}, ensure_ascii=False, indent=2))
@@ -253,12 +290,13 @@ def main():
             f.write(summary)
     print(summary)
     newest = max((r["date"] for r in rows), default="")
-    if any(r["date"] == newest and (r["deezer"] not in ("present_verifie", "ajoute_verifie") or r["youtube"] not in ("present_verifie", "ajoute_verifie")) for r in rows):
-        print("::warning::Dernière découverte : une ou plusieurs destinations non confirmées. Consulter le rapport.")
+    if any((args.recent or r["date"] == newest) and (r["deezer"] not in ("present_verifie", "ajoute_verifie") or r["youtube"] not in ("present_verifie", "ajoute_verifie")) for r in rows):
+        print("::warning::Une ou plusieurs destinations non confirmées. Consulter le rapport.")
         return 2
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 

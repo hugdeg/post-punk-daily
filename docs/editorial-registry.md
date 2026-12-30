@@ -32,9 +32,9 @@ Le circuit de publication principal pour les agents disposant du connecteur GitH
 2. Préparer le JSON **public** v1 conformément à `scripts/import_discovery.mjs`, uniquement pour l'artiste approuvé. Vérifier les liens primaires, le texte FR/EN et la photographie ; afficher les photos non autorisées uniquement via URL distante et crédit, sans fichier local.
 3. Lire la référence Git `main` et son arbre ; récupérer **à ce SHA** les trois fichiers d'entrée et les scripts `scripts/import_discovery.mjs`, `scripts/check_editorial.mjs`, `scripts/check_i18n.mjs`, `scripts/check_photo_rights.mjs`, ainsi que `data/albums.json` et `data/concerts.json`. Dans un répertoire temporaire, exécuter `node scripts/import_discovery.mjs approved.json`. Cette commande restaure les originaux si un contrôle échoue. Ne jamais réécrire les trois fichiers par trois commits.
 4. Si l'import annonce `Already prepared`, aucune nouvelle écriture ; contrôler la fiche live et le rapport de déploiement. Sinon créer **un seul** arbre Git sur l'arbre de base avec les trois fichiers générés, créer un commit parenté au SHA lu, puis déplacer `main` sans force, avec contrôle du SHA attendu. Le connecteur GitHub sait créer l'arbre, le commit et mettre à jour la référence. Si le SHA a changé, ne pas forcer : relire, réimporter et retester.
-5. Le push normal sur `main` lance le workflow existant `Publish Post-Punk Daily`. `scripts/verify_connector_publication.mjs` reconstitue exactement l'import à partir du commit précédent, exige un seul nouvel artiste et les trois fichiers strictement conformes ; il refuse un import partiel, une suppression/modification de l'historique accompagnant une découverte, ou une incohérence de droits. Il ne consulte pas de données privées : la validation SQL préalable reste obligatoire pour l'agent. Le contrôle propriétaire de la publication mobile n'est pas supprimé ; aucun accès supplémentaire n'est accordé. Le build, la vérification atomique, les contrôles éditoriaux/FR-EN/droits, la génération statique et le contrôle HTTP/WhatsApp ciblé sont bloquants. Pour un ajout vérifié limité exactement aux trois fichiers éditoriaux, les tests de régression de l'administration, suggestions, accessibilité et navigateurs sont exclus du chemin critique. Tout autre changement conserve les contrôles complets.
+5. Le push normal sur `main` lance le workflow existant `Publish Post-Punk Daily`. `scripts/verify_connector_publication.mjs` reconstitue exactement l'import à partir du commit précédent, exige un seul nouvel artiste et les trois fichiers strictement conformes ; il refuse un import partiel, une suppression/modification de l'historique accompagnant une découverte, ou une incohérence de droits. Il ne consulte pas de données privées : la validation SQL préalable reste obligatoire pour l'agent. Le contrôle propriétaire de la publication mobile n'est pas supprimé ; aucun accès supplémentaire n'est accordé. Le build, les contrôles atomiques, éditoriaux/FR-EN/droits, la génération et le contrôle HTTP sont bloquants pour leur propre étape ; la preuve d’aperçu WhatsApp reste indépendante. Pour un ajout vérifié limité exactement aux trois fichiers éditoriaux, les tests de régression de l'administration, suggestions, accessibilité et navigateurs sont exclus du chemin critique. Tout autre changement conserve les contrôles complets.
 6. Récupérer le workflow par SHA du commit et vérifier son résultat final. La fiche doit être effectivement publiée et les métadonnées WhatsApp vérifiées (le journal `PASS WhatsApp <id>` donne l'URL de partage avec le paramètre de révision d'image). En cas d'échec, ne pas annoncer un succès ; consulter les seuls logs utiles, corriger ou reprendre sans doublon.
-7. Vérifier séparément le job Facebook et son état réel; le résultat du site et de Facebook sont distincts. Fournir WhatsApp dès le site vérifié et l'état Facebook connu. Uniquement après confirmation explicite du partage WhatsApp, lancer `PPD - Playlists sans IA` selon docs/playlists.md. Lire le rapport et ne déclarer les ajouts que s'ils sont vérifiés. Si une autorisation API manque ou une correspondance est ambiguë, l'intégration Soundiiz déjà autorisée est un appoint ponctuel ; sinon signaler la plateforme et le morceau restant (pas d'abonnement, pas de nouveau secret sans accord). Fournir le texte WhatsApp identique à la fiche, le lien vérifié, et le lien distinct de la chaîne. Aucun envoi automatique de WhatsApp, aucune réactivation des planifications.
+7. Vérifier séparément le job Facebook et son état réel; le résultat du site et de Facebook sont distincts. Fournir WhatsApp dès le site vérifié et l'état Facebook connu. Dès la vérification effective du site, le job Pages déclenche `PPD - Playlists sans IA` selon docs/playlists.md ; jamais d’attente du partage WhatsApp. Lire le rapport et ne déclarer les ajouts que s'ils sont vérifiés. Si une autorisation API manque ou une correspondance est ambiguë, l'intégration Soundiiz déjà autorisée est un appoint ponctuel ; sinon signaler la plateforme et le morceau restant (pas d'abonnement, pas de nouveau secret sans accord). Fournir le texte WhatsApp identique à la fiche, le lien vérifié, et le lien distinct de la chaîne. Aucun envoi automatique de WhatsApp, aucune réactivation des planifications.
 
 Tests : `node --test tests/import_discovery.test.mjs tests/connector_publication.test.mjs`. En CI, le garde de push n'utilise que les données publiques et la référence avant/après ; les publications du flux mobile sont contrôlées par l'importateur lui-même.
 
@@ -42,4 +42,48 @@ Tests : `node --test tests/import_discovery.test.mjs tests/connector_publication
 
 Le message WhatsApp prêt à publier est remis sans attendre Facebook. Si le permalien est vérifié, l'utiliser même si son aperçu image n'est pas confirmé ; sinon fournir provisoirement le lien d'écoute officiel, puis remettre le permalien dès récupération. Aucun envoi automatique WhatsApp. Le site vérifie le permalien séparément de l'aperçu ; un défaut d'image d'aperçu ne remet pas en cause une page réellement déployée. Le visuel éditorial reste intact.
 
-Facebook privilégie une photo explicitement autorisée et vérifiée ; à défaut, un post texte/lien normal sans téléverser la photo. Une réponse incertaine après POST n'est JAMAIS suivie d'un second POST ; contrôle du fil et registre existants. La validation du manifeste live par le worker fédéré reste une barrière d'autorisation : si le site est réellement indisponible, Facebook attend sa récupération. Une relance automatique ciblée des seuls jobs en échec est prévue une fois pour un commit éditorial strict et toujours courant, sans doublon ni reprise historique. Les services externes restent susceptibles d'être indisponibles.
+Facebook utilise uniquement la vraie photo créditée et vérifiée de la fiche ; le statut des accords est suivi séparément, selon la consigne du 30/12. Pas de visuel de remplacement ni de publication texte/lien seule. Une photo indisponible laisse Facebook en attente, sans bloquer site, WhatsApp ou playlists. Une réponse incertaine après POST n'est JAMAIS suivie d'un second POST ; contrôle du fil et registre existants. La validation du manifeste live par le worker fédéré reste une barrière d'autorisation : si le site est réellement indisponible, Facebook attend sa récupération. Une relance automatique ciblée des seuls jobs en échec est prévue une fois pour un commit éditorial strict et toujours courant, sans doublon ni reprise historique. Les services externes restent susceptibles d'être indisponibles.
+
+
+
+## Contrat de reprise durable (30/12/2026)
+
+Avant tout import technique d'une découverte approuvée et préparée, écrire son JSON public v1
+dans la file privée `ppd_publication_queue` via le connecteur SQL autorisé.
+La décision explicite accepted doit déjà exister dans `ppd_registry_events` pour l'identité
+exacte (garder date, provenance et absence de contradiction). Si validation FIFO, consigner
+la décision explicite provenant de la suggestion acceptée et transmettre son ID privé au SQL,
+jamais au catalogue GitHub. Le déclencheur SQL rejette toute fiche sans cette décision et
+toute donnée potentiellement secrète. Aucun brouillon, aucun nouvel artiste non validé.
+
+```sql
+-- Paramètres liés/échappés correctement par le connecteur SQL, jamais un JSON brut concaténé.
+INSERT INTO public.ppd_publication_queue(artist_id,payload,suggestion_id)
+VALUES (:artist_id,:verified_public_json::jsonb,:accepted_suggestion_id_or_null)
+ON CONFLICT (artist_id) DO NOTHING;
+-- Relire l'identifiant, la comparaison payload = JSON préparé et l'état ; collision = blocage.
+```
+
+Une fois la ligne confirmée, tenter immédiatement le circuit d'import existant si possible.
+L'agent peut s'interrompre sans perdre la charge utile. Le job `publication-queue` du
+workflow de surveillance existant (cron horaire à :17 UTC et 05:45 UTC, ou déclenchement
+manuel) prend la première fiche, sous bail SQL expirant, contrôle la décision à nouveau et
+rejoue l'import déterministe ou vérifie le commit déjà présent. Un push du GITHUB_TOKEN ne
+déclenche pas Pages : le worker attend les déploiements actifs et déclenche explicitement
+Pages si nécessaire. Une fois la page canonique et le titre vérifiés, le worker enregistre
+verified et, le cas échéant, la suggestion acceptée publiée. Pas de réécriture de l'historique.
+Une page déjà présente est vérifiée sans commit ni dispatch. Ne pas modifier artificiellement
+l'état d'un bail actif. La file mobile MFA historique reste distincte.
+
+Backoff de 5, 15, 30, 60 minutes au plus tôt, cinq prises maximum ; le cron GitHub
+détermine le passage effectif (délai potentiellement supérieur). Une collision, validation
+révoquée ou limite d'essais est visible comme blocked, sans publication aveugle.
+Le suivi administratif MFA montre uniquement les statuts, jamais le payload ou le bail.
+Le worker utilise un OIDC GitHub à audience dédiée avec dépôt/identités immuables,
+workflow, branche et événement contrôlés. Aucun nouveau secret. L'ancien registre
+Facebook reste indépendant et interdit un second POST en cas d'incertitude.
+
+Pour une fiche déjà publiée dont le payload a été corrigé depuis l'import, ne pas
+réécrire le catalogue pour faire correspondre l'ancien payload. Examiner la divergence
+et, si vérifiée, réconcilier le statut via le connecteur SQL autorisé avec preuve HTTP.
+L'état verified de la file signifie page publique confirmée, pas réussite des réseaux.

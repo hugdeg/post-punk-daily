@@ -1,0 +1,20 @@
+{
+  "barrio-dinamita-alicante": {
+    "title": "Una Cruz con su sangre",
+    "evidence": "https://link.deezer.com/s/35nxPeQS1N0XbFOuJU4up",
+    "reason": "Titre explicitement demandé par l’éditeur le 29 décembre et confirmé sur Deezer le 30 décembre. Différent du lecteur de la fiche. Identifiant vérifié dans la playlist maître le 29 décembre (registre PL-001).",
+    "deezerTrackId": "4404329581"
+  },
+  "the-rats-ghent": {
+    "title": "Boxing Day",
+    "evidence": "https://therrrrats.bandcamp.com/track/boxing-day-4",
+    "reason": "Titre éditorial exact ; le suffixe du slug n’est pas le titre.",
+    "youtubeId": "eFwdzMkCZ0w"
+  },
+  "eddy-current-suppression-ring-melbourne": {
+    "title": "Which Way To Go",
+    "evidence": "https://eddycurrentsuppressionring.bandcamp.com/track/which-way-to-go",
+    "youtubeId": "qWWD6n5G3PM",
+    "reason": "Titre et vidéo de la fiche publiée."
+  }
+}

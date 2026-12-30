@@ -14,6 +14,13 @@ on:
       - "tests/test_monitor_photo_retry.py"
       - "scripts/check_rss_health.py"
       - "tests/test_rss_health.py"
+      - "scripts/publication_worker.py"
+      - "scripts/sync_playlists.py"
+      - "data/playlist-selections.json"
+      - "supabase/functions/ppd-publication-worker/**"
+      - "tests/test_publication_worker.py"
+      - "tests/publication_worker.test.mjs"
+      - "tests/test_sync_playlists.py"
 permissions:
   contents: read
 concurrency:
@@ -102,3 +109,72 @@ jobs:
           done
           echo "::error::Daily report still stale or unavailable after bounded recovery."
           exit 1
+
+
+
+  publication-queue:
+    name: Reprise des découvertes approuvées
+    if: github.repository == 'hugdeg/post-punk-daily' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    permissions:
+      contents: write
+      actions: write
+      id-token: write
+    concurrency:
+      group: ppd-publication-queue
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Test worker and workload identity
+        run: |
+          python3 -m unittest discover -s tests -p test_publication_worker.py -v
+          node --test tests/publication_worker.test.mjs
+      - name: Read-only OIDC deployment probe
+        run: python3 scripts/publication_worker.py --probe
+      - name: Claim one durable approved payload and reconcile
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/publication_worker.py
+
+  playlist-recovery:
+    name: Rattrapage indépendant des playlists
+    if: github.repository == 'hugdeg/post-punk-daily' && github.ref == 'refs/heads/main' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: ppd-playlist-reconciliation
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validate exact selection and duplicate guards
+        run: python3 -m unittest discover -s tests -p test_sync_playlists.py -v
+      - name: Reconcile only the last seven days of verified published discoveries
+        env:
+          PPD_DEEZER_ACCESS_TOKEN: ${{ secrets.PPD_DEEZER_ACCESS_TOKEN }}
+          PPD_YOUTUBE_CLIENT_ID: ${{ secrets.PPD_YOUTUBE_CLIENT_ID }}
+          PPD_YOUTUBE_CLIENT_SECRET: ${{ secrets.PPD_YOUTUBE_CLIENT_SECRET }}
+          PPD_YOUTUBE_REFRESH_TOKEN: ${{ secrets.PPD_YOUTUBE_REFRESH_TOKEN }}
+        run: python3 scripts/sync_playlists.py --recent 7 --apply
+      - name: Record actual platform outcomes independently
+        if: always() && !cancelled()
+        run: |
+          test -s monitoring/playlists/report.json
+          python3 scripts/publication_worker.py --playlist-report monitoring/playlists/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ppd-playlists-recovery
+          path: monitoring/playlists/
+          retention-days: 7
+          if-no-files-found: warn

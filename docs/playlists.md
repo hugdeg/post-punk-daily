@@ -70,3 +70,24 @@ Si le dépôt est déjà cloné, faire `git pull --ff-only` à la place du clone
 Le Mac doit rester éveillé et la session ouverte ; un iPhone seul n'offre pas cette
 exécution locale permanente. Ne pas configurer l'ajout API en parallèle de ce worker.
 
+
+
+
+## Reprise et traçabilité (30/12/2026)
+
+- Le titre de playlist est indépendant de l'écoute de la fiche. `data/playlist-selections.json`
+  permet d'enregistrer un choix éditorial explicite et les identifiants fournisseur vérifiés.
+  Barrio Dinamita : **Una Cruz con su sangre**, Deezer 4404329581 (registre PL-001) ;
+  aucune vidéo YouTube exacte confirmée : ne jamais substituer le lecteur de la fiche.
+  The Rats : Boxing Day (pas « boxing day 4 ») ; Eddy Current Suppression Ring :
+  Which Way To Go. Ne pas inventer d'identifiant.
+- Le job immédiat après Pages et le rattrapage du workflow Monitor vérifient les permaliens
+  et la présence réelle avant tout ajout. Le rattrapage est borné aux sept derniers jours,
+  jamais de reprise historique illimitée. Les deux utilisent la même concurrence logique
+  pour ne pas muter simultanément. Un morceau absent/ambigu/autorisation manquante reste
+  visible, sans ajout approximatif. Une piste déjà présente n'est pas ajoutée deux fois.
+- Les rapports sont persistés par OIDC dans `ppd_playlist_status`, visibles dans
+  l'administration MFA : dates, titre, statuts indépendants Deezer/YouTube/Soundiiz.
+  Les résultats ne prouvent pas le mécanisme de transfert Soundiiz.
+- Sans OAuth autorisé, la réconciliation indique l'autorisation manquante et ne contourne
+  pas les limitations. Soundiiz gratuit reste quotidien, pas une API instantanée.

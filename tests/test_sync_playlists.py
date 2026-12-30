@@ -23,6 +23,16 @@ class Playlists(unittest.TestCase):
     def test_title(self):
         self.assertEqual(s.track_title(B), TRACK["title"])
         self.assertIsNone(s.track_title({**B,"bandcamp":"https://test.bandcamp.com/album/album"}))
+    def test_editorial_playlist_title_overrides_player(self):
+        b={"id":"barrio-dinamita-alicante","name":"Barrio Dinamita","date":"2026-12-29","bandcamp":"https://flexidiscos.bandcamp.com/track/nueva-era","youtubeId":"abcdefghijk"}
+        self.assertEqual(s.track_title(b),"Una Cruz con su sangre")
+        self.assertEqual(s.youtube_state(b,set(),"PLtest","token",True),"video_officielle_non_identifiee")
+    def test_slug_suffix_not_title(self):
+        b={"id":"the-rats-ghent","bandcamp":"https://therrrrats.bandcamp.com/track/boxing-day-4"}
+        self.assertEqual(s.track_title(b),"Boxing Day")
+    def test_explicit_nonquoted_track_title(self):
+        b={"bandcamp":"https://test.bandcamp.com/track/which-way-to-go","desc":"À écouter : Which Way To Go."}
+        self.assertEqual(s.track_title(b),"Which Way To Go")
     def test_duplicates(self):
         with patch.object(s,"api") as api:
             self.assertEqual(s.deezer_state(B,TRACK["title"],[TRACK],"token",True),"present_verifie")
@@ -92,4 +102,5 @@ class TargetedPublication(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
