@@ -1003,6 +1003,75 @@
         }
       ],
       "note": "Découverte proposée par Mathieu et validée par l’éditeur le 30/12/2026. Activité confirmée par le nouvel album et les annonces de concerts en 2026. Le titre recommandé est Which Way To Go, issu de Primary Colours (2008 ; réédition Bandcamp 2015)."
+    },
+    "docile-bodies-tilburg": {
+      "checkedOn": "2026-12-31",
+      "reviewed": {
+        "name": "Docile Bodies",
+        "date": "2026-12-31",
+        "city": "Tilburg",
+        "country": "Pays-Bas",
+        "genres": [
+          "Post-punk",
+          "Post-punk mélodique",
+          "Influences shoegaze"
+        ],
+        "desc": "*Docile Bodies* 🇳🇱 — Actif depuis au moins 2020, ce quatuor de Tilburg cultive un post-punk mélodique aux guitares amples et aux lignes de basse tendues, entre intensité et retenue. Après Light Will Come Our Way (2024), il approfondit cette sensibilité sur Rest, paru le 23 octobre 2026 chez à La Carte Records. À écouter : Bliss.",
+        "whatsappMessage": "*Docile Bodies* 🇳🇱 — Actif depuis au moins 2020, ce quatuor de Tilburg cultive un post-punk mélodique aux guitares amples et aux lignes de basse tendues, entre intensité et retenue. Après Light Will Come Our Way (2024), il approfondit cette sensibilité sur Rest, paru le 23 octobre 2026 chez à La Carte Records. À écouter : Bliss.\n\nhttps://docilebodies.bandcamp.com/track/bliss",
+        "source": "https://alacarterecords.com/collections/docile-bodies",
+        "bandcamp": "https://docilebodies.bandcamp.com/track/bliss",
+        "youtubeId": null,
+        "albumUrl": "https://docilebodies.bandcamp.com/album/rest",
+        "infoUrl": "https://docilebodies.bandcamp.com/"
+      },
+      "sources": [
+        {
+          "url": "https://alacarterecords.com/collections/docile-bodies",
+          "type": "primary",
+          "supports": "Identité, membres, origine Tilburg, post-punk mélodique."
+        },
+        {
+          "url": "https://alacarterecords.com/products/docile-bodies-rest",
+          "type": "primary",
+          "supports": "Deuxième album Rest, date, label, style et lecteur album Bandcamp 3483237813."
+        },
+        {
+          "url": "https://docilebodies.bandcamp.com/album/rest",
+          "type": "primary",
+          "supports": "Album, date de sortie, tracklist de huit titres et discographie."
+        },
+        {
+          "url": "https://docilebodies.bandcamp.com/track/bliss",
+          "type": "primary",
+          "supports": "Morceau officiel Bliss."
+        },
+        {
+          "url": "https://docilebodies.bandcamp.com/album/light-will-come-our-way-2",
+          "type": "primary",
+          "supports": "Premier album 2024, photographie du groupe créditée Loïs de Vries."
+        },
+        {
+          "url": "https://denieuwevorst.nl/programma/docile-bodies",
+          "type": "primary",
+          "supports": "Concert de sortie du 23 octobre 2026 et activité récente."
+        },
+        {
+          "url": "https://www.paard.nl/event/paardcafe-db-misprint-croptop/",
+          "type": "primary",
+          "supports": "Le groupe avait déjà prévu de jouer en 2020 ; date exacte de formation non confirmée."
+        },
+        {
+          "url": "https://www.soundvsystem.com/music/post-punk-new-wave-docile-bodies",
+          "type": "secondary",
+          "supports": "Photographie réelle du quatuor, crédit explicite Loïs de Vries ; entretien et discographie."
+        },
+        {
+          "url": "https://3voor12lokaal.vpro.nl/artikelen/debuutalbum-van-docile-bodies-is-de-warmte-in-het-donker",
+          "type": "secondary",
+          "supports": "Les musiciens décrivent leur évolution mélodique et influence shoegaze."
+        }
+      ],
+      "note": "Vérifié sans lecture audio. Actif (album et concert octobre 2026) ; activité au moins depuis 2020, année exacte de formation inconnue. Premier album Light Will Come Our Way, dernier Rest. Photo de presse réelle affichée dans Soundvsystem et créditée Loïs de Vries ; autorisation de réutilisation non documentée. Lecteur album référencé par le label, à tester sur le site après publication."
     }
   }
 }
