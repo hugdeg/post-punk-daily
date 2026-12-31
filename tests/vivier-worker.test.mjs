@@ -8,7 +8,8 @@ const now=1800000000;
 const claims={iss:"https://token.actions.githubusercontent.com",aud:AUDIENCE,repository:"hugdeg/post-punk-daily",repository_id:"1491994008",ref:"refs/heads/main",workflow_ref:"hugdeg/post-punk-daily/.github/workflows/vivier-collect.yml@refs/heads/main",event_name:"workflow_dispatch",runner_environment:"github-hosted",run_id:"123",run_attempt:"1",iat:now-5,nbf:now-5,exp:now+295};
 test("scope exact workflow + audience, reject PR, fork, branch and expiration",()=>{
  assert.ok(trustedClaims(claims,now));
- for(const patch of [{repository_id:"999"},{repository:"other/repo"},{ref:"refs/heads/dev"},{event_name:"pull_request"},{workflow_ref:"another.yml"},{aud:"other"},{exp:now-1},{runner_environment:"self-hosted"},{job_workflow_ref:"other"}])assert.equal(trustedClaims({...claims,...patch},now),false);
+ assert.ok(trustedClaims({...claims,event_name:"schedule"},now));
+ for(const patch of [{repository_id:"999"},{repository:"other/repo"},{ref:"refs/heads/dev"},{event_name:"pull_request"},{event_name:"push"},{event_name:"repository_dispatch"},{event_name:"workflow_run"},{workflow_ref:"another.yml"},{aud:"other"},{exp:now-1},{runner_environment:"self-hosted"},{job_workflow_ref:"other"}])assert.equal(trustedClaims({...claims,...patch},now),false);
 });
 test("verify real RS256 signature, reject tampering",async()=>{
  const keys=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
