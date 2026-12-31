@@ -517,20 +517,27 @@ if($("discoveryTest")){
 }
 
 
-let vivierData=null,vivierRound=0;
-function clearVivier(){clearVivierEditorial();clearVivierRun();vivierRound++;vivierData=null;for(const id of ["vivierKpis","vivierList","vivierStatus"])$(id)?.replaceChildren();if($("vivierFilter"))$("vivierFilter").value="all";if($("vivierRefresh"))$("vivierRefresh").disabled=false}
+let vivierData=null,vivierRound=0,vivierVisible={};
+const VIVIER_PAGE=50;
+const vivierMB=row=>/^https:\/\/musicbrainz\.org\/artist\/[0-9a-f-]{36}$/.test(row.url||"")&&row.source==="https://musicbrainz.org/";
+const vivierText=value=>String(value||"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase();
+function resetVivierPage(){vivierVisible={};renderVivier()}
+
+function clearVivier(){clearVivierEditorial();clearVivierRun();vivierRound++;vivierData=null;vivierVisible={};if($("vivierSearch"))$("vivierSearch").value="";for(const id of ["vivierKpis","vivierList","vivierStatus"])$(id)?.replaceChildren();if($("vivierFilter"))$("vivierFilter").value="all";if($("vivierRefresh"))$("vivierRefresh").disabled=false}
 function renderVivier(){
  if(!vivierData)return;
- const d=vivierData,s=d.summary,k=$("vivierKpis"),list=$("vivierList"),filter=$("vivierFilter").value;
+ const d=vivierData,s=d.summary,k=$("vivierKpis"),list=$("vivierList"),filter=$("vivierFilter").value,search=vivierText($("vivierSearch")?.value).trim();
+ const matches=row=>!search||vivierText([row.artist_name,row.title,row.source,row.url].join(" ")).includes(search);
+ const mb=[...(d.candidates||[]),...(d.other_leads||[])].filter(vivierMB);
  k.replaceChildren();list.replaceChildren();
- for(const [label,value] of [["Artistes actifs",s.active+" / "+s.target.active],["Patrimoine",s.heritage+" / "+s.target.heritage],["Pistes brutes exploitables",s.raw_ok],["En quarantaine",s.quarantined]]){
+ for(const [label,value] of [["Artistes actifs",s.active+" / "+s.target.active],["Patrimoine",s.heritage+" / "+s.target.heritage],["Pistes brutes exploitables",s.raw_ok],["En quarantaine",s.quarantined],["Import MusicBrainz",mb.length],["MB · activité présumée",mb.filter(r=>String(r.title).endsWith("[MusicBrainz : activité à vérifier]")).length],["MB · inactivité présumée",mb.filter(r=>String(r.title).endsWith("[MusicBrainz : inactivité à vérifier]")).length]]){
   const card=el("div","","project-kpi");card.append(el("strong",String(value)),el("span",label));k.append(card)
  }
  $("vivierStatus").textContent=(s.alert?"Réserve à compléter : ":"Réserve disponible : ")+s.ready+" artiste(s) qualifié(s) · "+s.total+" pistes collectées · "+s.published+" piste(s) publiée(s).";
  const kinds={"new-release":"Sortie","concert":"Concert","official-announcement":"Annonce officielle","disbanded":"Séparation","official-history":"Historique officiel"};
  for(const group of ["active","inactive"]){
   if(filter!=="all"&&filter!==group)continue;
-  const rows=d.candidates.filter(c=>c.activity_status===group);
+  const rows=d.candidates.filter(c=>c.activity_status===group&&matches(c));
   list.append(el("h3",(group==="active"?"Artistes actifs":"Patrimoine")+" ("+rows.length+")"));
   if(!rows.length)list.append(el("p","Aucun artiste qualifié dans cette catégorie.","hint"));
   for(const row of rows){
@@ -543,14 +550,15 @@ function renderVivier(){
    list.append(item)
   }
  }
- const reasons={unqualified:"Identité, style et activité à vérifier",qualification_incomplete:"Qualification à compléter",proof_review:"Preuve d’activité à recontrôler",activity_conflict:"Activité contradictoire à vérifier",access_challenge:"Accès bloqué ou challenge",duplicate_product_url:"URL de produit en double",navigation_or_subscription:"Navigation ou abonnement",published:"Déjà publiée",excluded:"Artiste exclu ou déjà publié",duplicate_artist:"Autre piste du même artiste"};
- const headings={pending:"À qualifier / à revoir",quarantine:"En quarantaine technique",archive:"Publiées, écartées ou doublons"};
+ const reasons={unqualified:"Identité, style et activité à vérifier",qualification_incomplete:"Qualification à compléter",proof_review:"Preuve d’activité à recontrôler",activity_conflict:"Activité contradictoire à vérifier",access_challenge:"Accès bloqué ou challenge",duplicate_product_url:"URL de produit en double",navigation_or_subscription:"Navigation ou abonnement",published:"Déjà publiée",excluded:"Artiste exclu ou déjà publié",duplicate_artist:"Autre piste du même artiste",musicbrainz_existing_identity_review:"Correspondance possible avec une identité existante — à vérifier",musicbrainz_homonym_review:"Homonymes MusicBrainz — vérifier le MBID et l’origine",musicbrainz_artist_type_review:"Type MusicBrainz non confirmé comme groupe"};
+ const headings={pending:"À qualifier / à revoir",quarantine:"En attente de contrôle",archive:"Publiées, écartées ou doublons"};
  for(const group of ["pending","quarantine","archive"]){
   if(filter!=="all"&&filter!==group)continue;
-  const rows=(d.other_leads||[]).filter(r=>r.category===group);
+  const rows=(d.other_leads||[]).filter(r=>r.category===group&&matches(r));
+  const limit=vivierVisible[group]||VIVIER_PAGE;
   list.append(el("h3",headings[group]+" ("+rows.length+")"));
   if(!rows.length)list.append(el("p","Aucune piste dans cette catégorie.","hint"));
-  for(const row of rows){
+  for(const row of rows.slice(0,limit)){
    const item=el("article","","comment");
    item.append(el("h4",row.artist_name||row.title||"Piste sans titre"));
    if(row.artist_name&&row.title&&row.title!==row.artist_name)item.append(el("p",row.title));
@@ -562,11 +570,12 @@ function renderVivier(){
    const link=safeResearchLink("Ouvrir la piste collectée",row.url);if(link)item.append(link);
    list.append(item);
   }
+  if(rows.length>limit){const more=el("button","Afficher "+Math.min(VIVIER_PAGE,rows.length-limit)+" pistes supplémentaires ("+limit+" / "+rows.length+")","quiet");more.type="button";more.onclick=()=>{vivierVisible[group]=limit+VIVIER_PAGE;renderVivier()};list.append(more)}
  }
 }
 async function loadVivier(){
  if(!token||$("dash").hidden||!$("vivierStatus"))return;
- const serial=++vivierRound,round=authRound;vivierData=null;
+ const serial=++vivierRound,round=authRound;vivierData=null;vivierVisible={};
  $("vivierKpis").replaceChildren();$("vivierList").replaceChildren();
  $("vivierRefresh").disabled=true;$("vivierStatus").textContent="Chargement du vivier…";
  try{const data=await api({action:"vivier"});if(!token||round!==authRound||serial!==vivierRound)return;vivierData=data;renderVivier()}
@@ -606,7 +615,7 @@ async function launchVivier(){
  }catch(e){if(token&&round===authRound)status.textContent="Lancement non confirmé : "+e.message+" Consulte l’historique avant de relancer."}
  finally{if(token&&round===authRound){vivierRunBusy=false;vivierRunTimer=setTimeout(refreshVivierRun,5000)}}
 }
-if($("vivierRefresh")){$("vivierRefresh").onclick=()=>{loadVivier();refreshVivierRun()};$("vivierFilter").onchange=renderVivier;if($("vivierLaunch"))$("vivierLaunch").onclick=launchVivier}
+if($("vivierRefresh")){$("vivierRefresh").onclick=()=>{loadVivier();refreshVivierRun()};$("vivierFilter").onchange=resetVivierPage;if($("vivierSearch"))$("vivierSearch").oninput=resetVivierPage;if($("vivierLaunch"))$("vivierLaunch").onclick=launchVivier}
 
 let editorialBatch=null,editorialReviewed=null,editorialBusy=false,editorialRound=0;
 function clearVivierEditorial(){
