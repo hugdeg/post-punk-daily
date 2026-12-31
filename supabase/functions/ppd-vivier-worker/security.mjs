@@ -7,7 +7,7 @@ const obj=s=>JSON.parse(new TextDecoder().decode(dec(s)));
 export function trustedClaims(p,now=Math.floor(Date.now()/1000)){
   return p?.iss===ISSUER&&p.aud===AUDIENCE&&p.repository===REPOSITORY&&p.repository_id==="1491994008"&&
     p.ref==="refs/heads/main"&&p.workflow_ref===WORKFLOW&&(!p.job_workflow_ref||p.job_workflow_ref===WORKFLOW)&&
-    p.event_name==="workflow_dispatch"&&p.runner_environment==="github-hosted"&&
+    ["workflow_dispatch","schedule"].includes(p.event_name)&&p.runner_environment==="github-hosted"&&
     typeof p.run_id==="string"&&/^\d{1,20}$/.test(p.run_id)&&
     typeof p.run_attempt==="string"&&/^\d{1,5}$/.test(p.run_attempt)&&
     Number.isInteger(p.exp)&&Number.isInteger(p.iat)&&Number.isInteger(p.nbf)&&p.exp>now&&p.iat<=now+30&&p.nbf<=now+30&&
