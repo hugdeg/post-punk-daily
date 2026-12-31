@@ -487,5 +487,15 @@
     "status": "pending_editor_approved",
     "reviewed_on": "2026-12-31",
     "permission_evidence": null
+  },
+  {
+    "artist": "docile-bodies-tilburg",
+    "url": "https://images.squarespace-cdn.com/content/v1/62c9df269606083aeae9dc68/63e06faa-eb75-4694-a138-718622598f82/CREDITS_%2BLoi%CC%88s%2Bde%2BVries.jpg?format=750w",
+    "source": "https://www.soundvsystem.com/music/post-punk-new-wave-docile-bodies",
+    "credit": "Loïs de Vries",
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : photo via URL distante et crédit, aucun fichier local ; autorisation de réutilisation non confirmée. Même photographie, variante distante de 750 pixels de largeur servant à réduire la taille ; URL originale conservée en secours.",
+    "status": "pending_editor_approved",
+    "reviewed_on": "2026-12-31",
+    "permission_evidence": null
   }
 ]
