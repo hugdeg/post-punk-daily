@@ -87,25 +87,80 @@ réécrire le catalogue pour faire correspondre l'ancien payload. Examiner la di
 et, si vérifiée, réconcilier le statut via le connecteur SQL autorisé avec preuve HTTP.
 L'état verified de la file signifie page publique confirmée, pas réussite des réseaux.
 
-## Continuité avant validation (30/12/2026)
+## Continuité éditoriale avant validation (31/12/2026)
 
-Le JSON public intégral est préparé et vérifié **avant la notification**. Une proposition
-enregistrée dans le registre (origin proposal, value proposed), du jour Europe/Paris
-et de même identité/nom/date, peut avoir une ligne privée dans la file avec
-`state='awaiting_approval'`. Ce brouillon est sauvegardé par le checkpoint existant,
-mais ne peut jamais être pris par le worker ou envoyé sur GitHub. Relire le contenu
-et l'état avant de notifier. Ne pas traiter deux fois une proposition du même jour.
+Le rendez-vous de 06:30 doit fournir une proposition éditoriale, et non une publication préparée.
+Le 31/12, la sélection avait trouvé un candidat mais s'est arrêtée avant notification
+car la fiche bilingue intégrale et le contrôle HTTP étaient traités comme des prérequis.
+Ils appartiennent à la phase suivante.
 
-Une insertion explicite accepted pour cette identité, ce nom et ce jour, sans
-contradiction ni suggestion contributeur FIFO prioritaire, promeut atomiquement
-la ligne à prepared. Refused/known/passed écartent un brouillon. Une validation hors
-date, une modification de la fiche ou une FIFO prioritaire nécessitent une
-réconciliation éditoriale contrôlée et une date correcte, sans seconde validation
-déjà acquise. Le worker contrôle de nouveau l'accord, la priorité de la tête FIFO,
-et l'absence d'une autre découverte à la date de publication (sauf réconciliation
-de la fiche déjà présente). Une fiche bloquée ne doit pas être forcée.
+1. Lire ensemble la file durable, la tête FIFO des suggestions acceptées, les décisions
+   récentes et les pistes ready ; vérifier les exclusions dans les registres et le catalogue.
+   Une suggestion déjà acceptée ou une publication en attente prioritaire est reprise sans
+   demande d'une nouvelle décision. Une découverte déjà publiée pour la date est constatée.
+   Une proposition non décidée du jour est reprise, jamais dupliquée.
+2. Sélectionner une piste à partir du vivier ready, puis des pistes brutes/qualified,
+   du rapport RSS et de la recherche ciblée de sources primaires, dans cet ordre.
+   Vérifier identité, origine, sous-genre, activité ou inactivité documentée, écoute
+   officielle et photo/pochette officielle. La réserve n'est pas une validation. Une
+   erreur d'un flux, une piste inéligible ou un vivier vide déclenchent le niveau suivant.
+3. Inscrire le checkpoint éditorial privé, **léger**, dans `ppd_registry_events` :
+   `entity_kind=artist`, `field=discovery`, `value=proposed`, `origin=proposal`,
+   identité canonique, nom, date Europe/Paris, source primaire HTTPS dans
+   `reference_url`, note de 1 000 caractères maximum (origine, style, texte court FR,
+   preuve d'activité datée, morceau et lien, photo/pochette et crédit connu ou source).
+   Insérer idempotemment puis relire et contrôler l'absence de décision contradictoire.
+   Présenter aussitôt la fiche dans ChatGPT. Les métadonnées inconnues ne sont pas inventées.
+   Une écriture momentanément impossible après une tentative corrigée n'empêche pas de
+   montrer une proposition effectivement vérifiée si priorité, identité et exclusions
+   ont été contrôlées ; préciser qu'elle n'est pas enregistrée et rattraper ce checkpoint
+   et la décision avant toute publication.
+4. **Ne pas exiger** le JSON bilingue, une ligne `awaiting_approval`, un test HTTP live
+   du candidat ou du site, un accord photo ou une correspondance dans une playlist pour
+   notifier le candidat. Si le HTTP public est en échec mais que GitHub et Supabase
+   permettent les contrôles éditoriaux, poursuivre. Les garde-fous de publication
+   restent inchangés. Ne pas traiter les chantiers annexes avant notification.
+5. Si refus/connu/passé, consigner le choix explicite (ainsi que les suivis explicitement
+   choisis), écarter un ancien brouillon le cas échéant et sélectionner immédiatement
+   une alternative, pour la même date. Ne pas attendre le lendemain ni une relance.
+6. Si acceptation, consigner et relire le choix explicite, puis seulement préparer et
+   vérifier le JSON public v1 intégral FR/EN et l'inscrire dans la file durable avant
+   l'import. Un ancien brouillon `awaiting_approval` du même jour peut être promu par
+   le déclencheur SQL existant avec contrôle de la décision, FIFO et conflits ; sinon
+   créer directement une ligne `prepared` via les mêmes gardes. Aucune publication
+   non validée. Un véritable contrôle HTTP canonique reste obligatoire avant de
+   marquer une nouvelle publication verified. Facebook et playlists restent indépendants.
+7. Si la sélection ne peut vraiment pas aboutir après les voies de secours, signaler
+   explicitement l'erreur, l'étape et les tentatives dans le résultat et l'action
+   administrative VM-005 si accessible. Une fin technique `completed` ne prouve
+   pas qu'une proposition a été livrée.
 
-Le registre et les brouillons restent privés ; accès admin aux seuls statuts.
-Une publication doit conserver suggestion_id lorsqu'elle provient d'une suggestion.
-Une suggestion déjà publiée peut être réconciliée avec sa fiche et sa preuve
-canonique, identité et crédit exacts, sans aucun nouveau POST/commit.
+Les brouillons intégraux `awaiting_approval` existants restent privés, jamais pris
+par le worker ni envoyés sur GitHub avant acceptation. Une validation hors date,
+une modification de fiche ou une FIFO prioritaire nécessitent une réconciliation
+contrôlée, sans seconde validation déjà acquise. Une suggestion déjà publiée peut être
+réconciliée avec sa fiche et sa preuve canonique, identité et crédit exacts,
+sans nouveau POST/commit.
+
+Aucune modification de calendrier ou de permissions, aucun coût, navigateur ou nouvelle
+automatisation. Aucun mécanisme ne saurait garantir les interruptions du service IA,
+du connecteur ou de la livraison de notifications ; le checkpoint minimal et les replis
+réduisent la dépendance à ces étapes, tandis que le worker rattrape seulement les
+charges utiles approuvées et enregistrées.
+
+### Précontrôle SQL (lecture seule, exécuté sur les données réelles)
+
+```sql
+WITH d AS (SELECT (now() AT TIME ZONE 'Europe/Paris')::date AS jour),
+q AS (SELECT artist_id,state,code,payload->'artist'->>'date' AS jour FROM public.ppd_publication_queue WHERE state IN ('prepared','committed','blocked') OR payload->'artist'->>'date'=(SELECT jour::text FROM d)),
+f AS (SELECT id,artist_name,artist_url,decision_at FROM public.ppd_suggestions WHERE state='accepted' AND decision_at IS NOT NULL AND published_at IS NULL ORDER BY decision_at,id LIMIT 1),
+pr AS (SELECT entity_id,name,reference_url,note,effective_on FROM public.ppd_registry_events e WHERE e.entity_kind='artist' AND e.field='discovery' AND e.origin='proposal' AND e.value='proposed' AND e.effective_on=(SELECT jour FROM d) AND NOT EXISTS (SELECT 1 FROM public.ppd_registry_events x WHERE x.entity_kind='artist' AND x.entity_id=e.entity_id AND x.field='discovery' AND x.origin='explicit' AND x.effective_on>=e.effective_on) ORDER BY recorded_at DESC LIMIT 1),
+ac AS (SELECT entity_id,name,effective_on,reference_url FROM public.ppd_registry_events e WHERE e.entity_kind='artist' AND e.field='discovery' AND e.value='accepted' AND e.origin='explicit' AND e.effective_on>=(SELECT jour-1 FROM d) AND NOT EXISTS(SELECT 1 FROM public.ppd_publication_queue x WHERE x.artist_id=e.entity_id AND x.state IN ('prepared','committed','verified','blocked')) ORDER BY effective_on,recorded_at LIMIT 5),
+r AS (SELECT artist_key,artist_name,title,url,source,genres,activity_status,activity_date,activity_kind,activity_evidence,activity_checked_at,qualification_review FROM public.ppd_vivier_leads v WHERE technical_state='ok' AND editorial_status='ready' AND artist_key IS NOT NULL AND artist_name IS NOT NULL AND activity_evidence IS NOT NULL AND ((extract(isodow from (SELECT jour FROM d))=7 AND activity_status='inactive' AND activity_kind IN ('disbanded','official-history')) OR (extract(isodow from (SELECT jour FROM d))<>7 AND activity_status='active' AND (activity_date BETWEEN (SELECT jour-365 FROM d) AND (SELECT jour FROM d) OR (activity_kind='concert' AND activity_date BETWEEN (SELECT jour FROM d) AND (SELECT jour+180 FROM d))))) AND NOT EXISTS (SELECT 1 FROM public.ppd_registry_events e WHERE e.entity_kind='artist' AND e.field='discovery' AND e.entity_id=v.artist_key AND (e.value IN ('accepted','known','refused','passed') OR (e.value='proposed' AND e.effective_on>=(SELECT jour-14 FROM d)))) ORDER BY activity_date DESC NULLS LAST, artist_key LIMIT 12)
+SELECT (SELECT jour FROM d) AS date_paris, COALESCE((SELECT jsonb_agg(to_jsonb(q)) FROM q),'[]'::jsonb) AS queue, (SELECT to_jsonb(f) FROM f) AS fifo, (SELECT to_jsonb(pr) FROM pr) AS proposition_jour, COALESCE((SELECT jsonb_agg(to_jsonb(ac)) FROM ac),'[]'::jsonb) AS accepted_a_reprendre, COALESCE((SELECT jsonb_agg(to_jsonb(r)) FROM r),'[]'::jsonb) AS reserve;
+```
+
+Le résultat réserve est une présélection : les preuves primaires, les exclusions nom/origine
+et la cohérence du catalogue doivent encore être contrôlées. En cas d'erreur SQL, faire les
+lectures distinctes ; ne pas supposer une file vide. Vendredi la priorité aux sorties
+récentes reste éditoriale ; dimanche les pistes inactives documentées sont obligatoires.
