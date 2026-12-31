@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T11:53:26.922812+00:00",
+  "generated_at": "2026-12-31T12:20:45.292842+00:00",
   "window_days": 14,
   "sources": [
     {
@@ -99,18 +99,6 @@
   ],
   "candidates": [
     {
-      "title": "Margin Walkers: Margin Walkers – Album Review",
-      "url": "https://louderthanwar.com/margin-walkers-margin-walkers-album-review/",
-      "source": "Louder Than War",
-      "published": "2026-12-22T08:48:47+00:00",
-      "genres_signals": [
-        "post-punk",
-        "punk"
-      ],
-      "score": 4,
-      "published_catalogue_hint": []
-    },
-    {
       "title": "Radical Traditional: Folk Music for Winter, by Patrick Clarke",
       "url": "https://thequietus.com/quietus-reviews/folk-music-reviews/new-experimental-folk-music-review-tanz-mein-herz-tresque-milkweed/",
       "source": "The Quietus",
@@ -119,6 +107,17 @@
         "new wave"
       ],
       "score": 3,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "The Dear Boys: Can’t Say No – Album Review",
+      "url": "https://louderthanwar.com/the-dear-boys-cant-say-no-album-review/",
+      "source": "Louder Than War",
+      "published": "2026-12-30T13:13:15+00:00",
+      "genres_signals": [
+        "punk"
+      ],
+      "score": 1,
       "published_catalogue_hint": []
     },
     {
@@ -173,6 +172,30 @@
     }
   ],
   "watch": [
+    {
+      "kind": "album",
+      "title": "D-Styles: Instrumntl Rap Mislz – Album Review",
+      "url": "https://louderthanwar.com/d-styles-instrumntl-rap-mislz-album-review/",
+      "source": "Louder Than War",
+      "published": "2026-12-31T09:14:40+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Watch: ‘Isolate’ by Mouthful of Grief",
+      "url": "https://auralaggravation.com/2026/12/30/watch-isolate-by-mouthful-of-grief/",
+      "source": "Aural Aggravation",
+      "published": "2026-12-30T17:37:19+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "The Dear Boys: Can’t Say No – Album Review",
+      "url": "https://louderthanwar.com/the-dear-boys-cant-say-no-album-review/",
+      "source": "Louder Than War",
+      "published": "2026-12-30T13:13:15+00:00",
+      "evidence": "press"
+    },
     {
       "kind": "album",
       "title": "Jonas Kocher – Black Bile",
@@ -255,34 +278,10 @@
     },
     {
       "kind": "album",
-      "title": "Notable Albums of 1996: A 30th Anniversary Recap (Part 2)",
-      "url": "https://louderthanwar.com/notable-albums-of-1996-a-30th-anniversary-recap-part-2/",
-      "source": "Louder Than War",
-      "published": "2026-12-22T09:37:30+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Margin Walkers: Margin Walkers – Album Review",
-      "url": "https://louderthanwar.com/margin-walkers-margin-walkers-album-review/",
-      "source": "Louder Than War",
-      "published": "2026-12-22T08:48:47+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
       "title": "Qasu – Serpent Of The Invisible",
       "url": "https://thequietus.com/quietus-reviews/qasu-serpent-of-the-invisible/",
       "source": "The Quietus",
       "published": "2026-12-22T06:07:00+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Watch: ‘Madhouse’ by Jakub Zytecki",
-      "url": "https://auralaggravation.com/2026/12/21/watch-madhouse-by-jakub-zytecki/",
-      "source": "Aural Aggravation",
-      "published": "2026-12-21T22:00:27+00:00",
       "evidence": "press"
     },
     {
@@ -347,30 +346,6 @@
       "url": "https://thequietus.com/quietus-reviews/on-fillmore-inferno-review/",
       "source": "The Quietus",
       "published": "2026-12-18T06:00:00+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "NikNak – Azul",
-      "url": "https://thequietus.com/quietus-reviews/niknak-azul/",
-      "source": "The Quietus",
-      "published": "2026-12-17T09:44:00+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Junk Shop Classical on Steve Reich: Music Stories Told £1 LP by £1 LP",
-      "url": "https://thequietus.com/opinion-and-essays/black-sky-thinking/steve-reich-four-organs-review/",
-      "source": "The Quietus",
-      "published": "2026-12-17T09:00:00+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Mayo Thompson – Quiet Days in Cliché",
-      "url": "https://thequietus.com/quietus-reviews/mayo-thompson-quiet-days-in-cliche-review/",
-      "source": "The Quietus",
-      "published": "2026-12-17T06:00:00+00:00",
       "evidence": "press"
     },
     {
@@ -1898,7 +1873,7 @@
       "site": "https://musicbrainz.org/",
       "status": "unavailable",
       "checked": 0,
-      "planned": 22,
+      "planned": 23,
       "matches": 0
     }
   ],
