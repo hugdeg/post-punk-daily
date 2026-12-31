@@ -1,5 +1,8 @@
-name: Vivier — collecte manuelle
+name: Vivier — collecte quotidienne
 on:
+  schedule:
+    - cron: '45 3 * * *'
+      timezone: Europe/Paris
   workflow_dispatch:
     inputs:
       mode:
@@ -17,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    if: github.repository == 'hugdeg/post-punk-daily' && github.ref == 'refs/heads/main'
+    if: github.repository == 'hugdeg/post-punk-daily' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -31,5 +34,5 @@ jobs:
         run: python3 -m unittest discover -s scripts/vivier -q
       - name: Exécuter le vivier
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'collect' }}
         run: python3 scripts/vivier/github_runner.py --mode "$MODE"
