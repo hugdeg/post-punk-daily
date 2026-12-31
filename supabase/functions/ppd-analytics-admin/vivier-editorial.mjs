@@ -7,10 +7,16 @@ const known=(key,all)=>[...all].some(x=>key===x||key.startsWith(x+"-"));
 const query=(table,params)=>table+"?"+new URLSearchParams(params);
 export async function qualificationBatch(db,today=parisDate()){
  const [rows,artists]=await Promise.all([
-  db(query("ppd_vivier_leads",{select:"url,title,source,published,genres,activity_checked_at",technical_state:"eq.ok",editorial_status:"in.(raw,qualified)",order:"activity_checked_at.asc.nullsfirst,first_seen.asc,url.asc",limit:"10"})),
+  db(query("ppd_vivier_leads",{select:"url,title,source,published,genres,activity_checked_at,musicbrainz_import",technical_state:"eq.ok",editorial_status:"in.(raw,qualified)",order:"activity_checked_at.asc.nullsfirst,first_seen.asc,url.asc",limit:"10"})),
   readAll(db,"ppd_artists","id","id")
  ]);
- return {date:today,leads:rows,excluded:[...new Set([...EXCLUDED,...artists.map(r=>r.id)])]};
+ const leads=rows.map(({musicbrainz_import:mb,...row})=>{
+  if(!mb||typeof mb.record!=="object"||!mb.record)return row;
+  const fields=["Nom","Type","Ville","Pays","Année de début","Année de fin d'activité","Deezer ID","Spotify ID","Apple Music ID","YouTube ID chaîne","Discogs ID","Site officiel","Bandcamp","Discogs","Wikidata","Réseaux sociaux","YouTube","SoundCloud","Myspace"];
+  const relations=Object.fromEntries(fields.filter(k=>typeof mb.record[k]==="string"&&mb.record[k]).map(k=>[k,mb.record[k]]));
+  return {...row,musicbrainz:{mbid:mb.mbid,activity_hint:mb.activity_hint,warning:"Données exportées non vérifiées : ni preuve d’identité, ni preuve d’activité ou de genre.",relations}};
+ });
+ return {date:today,leads,excluded:[...new Set([...EXCLUDED,...artists.map(r=>r.id)])]};
 }
 export async function importQualifications(db,b,today=parisDate(),now=new Date().toISOString()){
  const fail=error=>({status:400,body:{error}});
