@@ -1,16 +1,21 @@
 import assert from 'node:assert/strict';
 const secret='synthetic_worker_credential_0123456789';
-let handler, row, gate, patches, reads, dbFailed, raceFinish, siteLive, fixtureKeys=[];
+let handler, row, gate, patches, reads, dbFailed, raceFinish, siteLive, verifiedSite, fixtureKeys=[];
 globalThis.Deno={env:{get:k=>({SUPABASE_URL:'https://synthetic.invalid',SUPABASE_SERVICE_ROLE_KEY:'mock',PPD_SOCIAL_WORKER_TOKEN:secret}[k])},serve:fn=>{handler=fn}};
 const reset=(extra={})=>{
  row={state:'pending',attempts:0,claim:null,updated_at:'2026-12-19T10:00:00Z',next_attempt_at:'2026-12-19T10:00:00Z',discovery_date:'2026-12-19',message:'Approved draft',...extra};
- gate=false;patches=0;reads=0;dbFailed=false;raceFinish=false;siteLive=false;
+ gate=false;patches=0;reads=0;dbFailed=false;raceFinish=false;siteLive=false;verifiedSite=false;
 };
 globalThis.fetch=async (url,opt)=>{
  const target=new URL(url);
  if(target.href==='https://token.actions.githubusercontent.com/.well-known/jwks')return Response.json({keys:fixtureKeys});
  if(target.origin==='https://post-punk-daily.deghorain.com'){assert.equal(target.pathname,'/data/social-publications.json');return Response.json(siteLive?[{id:'synthetic',name:'Synthetic',date:row.discovery_date,url:'https://post-punk-daily.deghorain.com/artistes/synthetic/',text:'Approved draft'}]:[]);}
  assert.equal(target.origin,'https://synthetic.invalid',"No real network");
+ if(target.pathname==='/rest/v1/ppd_publication_queue'){
+  assert.equal(target.searchParams.get('state'),'eq.verified');
+  assert.equal(opt.method,undefined);
+  return Response.json(verifiedSite?[{artist_id:'synthetic'}]:[]);
+ }
  assert.equal(target.pathname,'/rest/v1/ppd_social_publications');
  const q=target.searchParams;
  if(dbFailed)return new Response('synthetic unavailable',{status:503});
@@ -30,6 +35,7 @@ globalThis.fetch=async (url,opt)=>{
   assert.equal(q.get('artist_id'),'eq.synthetic');
   return Response.json(gate?[{artist_id:'synthetic'}]:[]);
  }
+ if(q.get('artist_id')?.startsWith('in.'))return Response.json([{artist_id:'synthetic',...row}]);
  return Response.json([{...row}]);
 };
 await import('../supabase/functions/ppd-social-worker/index.ts');
@@ -149,4 +155,18 @@ assert.ok(oClaim.claim);
 assert.deepEqual(await (await oidcCall({action:'finish',artist_id:'synthetic',network:'facebook',claim:oClaim.claim,state:'published',code:'synthetic_test',remote_id:'123'})).json(),{state:'published'});
 assert.equal((await oidcCall({action:'finish',artist_id:'synthetic',network:'facebook',claim:oClaim.claim,state:'published',code:'synthetic_test',remote_id:'123'})).status,409);
 passed('OIDC requires live site and preserves first claim / no duplicate');
+reset({discovery_date:new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})});
+const scheduled=await sign({event_name:'schedule',workflow_ref:'hugdeg/post-punk-daily/.github/workflows/social-publications.yml@refs/heads/main'});
+assert.equal((await oidcCall({action:'pending_site'})).status,403);
+assert.deepEqual(await (await oidcCall({action:'pending_site'},scheduled)).json(),{artists:[]});
+assert.equal((await oidcCall(prep,scheduled)).status,409);
+verifiedSite=true;siteLive=true;
+assert.deepEqual(await (await oidcCall({action:'pending_site'},scheduled)).json(),{artists:['synthetic']});
+assert.deepEqual(await (await oidcCall(prep,scheduled)).json(),{state:'pending'});
+const scheduledClaim=await (await oidcCall({action:'claim_site',artist_id:'synthetic',network:'facebook',site_url},scheduled)).json();
+assert.ok(scheduledClaim.claim);
+assert.deepEqual(await (await oidcCall({action:'pending_site'},scheduled)).json(),{artists:[]});
+assert.deepEqual(await (await oidcCall({action:'finish',artist_id:'synthetic',network:'facebook',claim:scheduledClaim.claim,state:'published',code:'synthetic_test',remote_id:'123'},scheduled)).json(),{state:'published'});
+assert.deepEqual(await (await oidcCall({action:'pending_site'},scheduled)).json(),{artists:[]});
+passed('scheduled recovery restricted to verified sites and excludes sending / published');
 console.log('PPD_SOCIAL_WORKER',scenarios.length,'synthetic scenarios; zero real calls');

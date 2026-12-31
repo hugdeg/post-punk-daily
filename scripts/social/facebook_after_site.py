@@ -280,10 +280,42 @@ def replace_barrio(a,photo,info,token):
     print("PPD_REPLACEMENT_CONFIRMED "+remote)
     return 0
 
+def recover_pending():
+    ledger=GitHubLedger()
+    if ledger.call("probe")!={"ok":True,"credential":"github-oidc"}: raise ValueError("OIDC probe failed")
+    ids=ledger.call("pending_site").get("artists")
+    if not isinstance(ids,list) or len(ids)>4 or len(set(ids))!=len(ids) or any(not isinstance(x,str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",x) for x in ids):
+        raise ValueError("Invalid pending sites")
+    if not ids:
+        print("Facebook recovery: no pending verified site publication.")
+        return 0
+    local={x["id"]:x for x in catalog()}
+    live=request(BASE+"data/social-publications.json")
+    rights=json.loads(Path("docs/photo-rights.json").read_text())
+    if meta_id("PPD_FB_PAGE_ID")!=PAGE or str(read_graph("me?fields=id",required("PPD_FB_TOKEN")).get("id",""))!=PAGE:
+        raise ValueError("Wrong Page")
+    failed=False
+    for artist in ids:
+        try:
+            a=local[artist]
+            check_live(a,live)
+            try:
+                photo,info=actual_photo(a,rights)
+            except Exception:
+                photo,info=None,{}
+            state=dispatch(a,photo,info,ledger,verify=lambda *_:None)
+            print("Facebook recovery — "+artist+": "+state)
+            failed |= state!="published"
+        except Exception as exc:
+            print("Facebook recovery — "+artist+": deferred ("+type(exc).__name__+")")
+            failed=True
+    return int(failed)
+
 def main():
     if os.environ.get("GITHUB_REPOSITORY")!="hugdeg/post-punk-daily" or os.environ.get("GITHUB_REF")!="refs/heads/main":
         raise ValueError("Repository guard")
     event=os.environ.get("GITHUB_EVENT_NAME")
+    if event=="schedule": return recover_pending()
     previous=previous_ids(os.environ.get("PPD_BEFORE")) if event=="push" else set()
     message=subprocess.check_output(["git","log","-1","--format=%B"],text=True) if event=="push" else ""
     explicit=push_explicit_artist(message) if event=="push" else os.environ.get("PPD_ARTIST")

@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts/social"))
-from facebook_after_site import displayed_photo, actual_photo, candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE, push_explicit_artist, replace_barrio, REPLACE_OLD, REPLACE_ARTIST, REPLACE_SHA
+from facebook_after_site import recover_pending, displayed_photo, actual_photo, candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE, push_explicit_artist, replace_barrio, REPLACE_OLD, REPLACE_ARTIST, REPLACE_SHA
 
 A={"id":"example","name":"Example","date":"2026-12-27","text":"Discovery","url":"https://post-punk-daily.deghorain.com/artistes/example/","whatsapp":"share"}
 INFO={"kind":"photo","url":"https://example.org/photo.jpg"}
@@ -95,6 +95,19 @@ class Tests(unittest.TestCase):
                 return super().call(action,**kw)
         photo=approved_photo(A,[RIGHT],INFO)
         self.assertEqual(dispatch(A,photo,INFO,OldLedger(),lambda *_:None,lambda *_:dict(state="published",code="confirmed_fb_photo",remote_id="123")),"published")
+
+    @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
+    def test_recovery_only_uses_list_and_does_not_block_other_items(self):
+        class RecoveryLedger(Ledger):
+            def call(self,action,**kw):
+                if action=="probe": return {"ok":True,"credential":"github-oidc"}
+                if action=="pending_site": return {"artists":["example","second"]}
+                return super().call(action,**kw)
+        second=dict(A,id="second",url=A["url"].replace("example","second"))
+        ledger=RecoveryLedger()
+        with patch("facebook_after_site.GitHubLedger",return_value=ledger),patch("facebook_after_site.catalog",return_value=[A,second]),patch("facebook_after_site.request",return_value=[A,second]),patch("facebook_after_site.read_graph",return_value={"id":PAGE}),patch("facebook_after_site.Path.read_text",return_value="[]"),patch("facebook_after_site.actual_photo",side_effect=[TimeoutError(),(dict(second,image=INFO["url"]),INFO)]),patch("facebook_after_site.dispatch",side_effect=["pending","published"]) as dispatch_mock:
+            self.assertEqual(recover_pending(),1)
+            self.assertEqual(dispatch_mock.call_count,2)
 
     def test_live(self):
         check_live(A,[dict(A,whatsapp="other")])

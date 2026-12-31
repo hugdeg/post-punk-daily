@@ -5,6 +5,7 @@ const JWKS=ISSUER+"/.well-known/jwks";
 export const AUDIENCE="urn:ppd:facebook:ledger:v1";
 const REPO="hugdeg/post-punk-daily", RID="1491994008", OWNER="85058849";
 const REF="refs/heads/main", WORKFLOW=REPO+"/.github/workflows/pages.yml@"+REF;
+const RECOVERY=REPO+"/.github/workflows/social-publications.yml@"+REF;
 const SUBJECTS=new Set([
   "repo:"+REPO+":ref:"+REF,
   "repo:hugdeg@"+OWNER+"/post-punk-daily@"+RID+":ref:"+REF
@@ -19,11 +20,16 @@ export function expectedClaims(c,now){
   // The issuer signs each claim; immutable IDs protect against name reuse.
   return c.iss===ISSUER&&c.aud===AUDIENCE&&SUBJECTS.has(c.sub)&&
     c.repository===REPO&&c.repository_id===RID&&c.repository_owner_id===OWNER&&
-    c.ref===REF&&c.ref_type==="branch"&&c.workflow_ref===WORKFLOW&&
-    ["push","workflow_dispatch"].includes(c.event_name)&&c.runner_environment==="github-hosted"&&
+    c.ref===REF&&c.ref_type==="branch"&&
+    ((c.workflow_ref===WORKFLOW&&["push","workflow_dispatch"].includes(c.event_name))||
+     (c.workflow_ref===RECOVERY&&c.event_name==="schedule"))&&c.runner_environment==="github-hosted"&&
     Number.isInteger(c.iat)&&Number.isInteger(c.nbf)&&Number.isInteger(c.exp)&&
     c.iat<=now+30&&c.iat>=now-900&&c.nbf<=now+30&&c.nbf>=c.iat-900&&
     c.exp>now&&c.exp>c.iat&&c.exp-c.iat<=900;
+}
+// Only call after successful signature/claim verification.
+export function isRecoveryIdentity(token){
+  try{const c=obj(token.split(".")[1]);return c.workflow_ref===RECOVERY&&c.event_name==="schedule"}catch{return false}
 }
 let cache=null;
 async function loadKeys(){

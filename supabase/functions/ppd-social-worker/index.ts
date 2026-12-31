@@ -1,4 +1,4 @@
-import {verifyGithubOIDC} from './github-oidc.mjs';
+import {verifyGithubOIDC,isRecoveryIdentity} from './github-oidc.mjs';
 import {notifyPush} from './push.mjs';
 // Single-purpose credential. Never accept a service-role key from GitHub.
 const base=Deno.env.get("SUPABASE_URL")||"";
@@ -39,6 +39,26 @@ function notifyFollowTask(){
  }catch{console.warn("PPD Facebook follow admin notification unavailable")}
 }
 const isId=(s:unknown)=>typeof s==="string"&&s.length<=100&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
+// Read only the existing verified publication queue, never user proposals.
+async function verifiedSiteRows(query:Record<string,string>){
+ const rsp=await fetch(base+"/rest/v1/ppd_publication_queue?"+new URLSearchParams({state:"eq.verified",select:"artist_id",...query}),{
+  headers:{apikey:key,...(key.startsWith("eyJ")?{Authorization:"Bearer "+key}:{})},signal:AbortSignal.timeout(6000)
+ });
+ if(!rsp.ok)throw Error("publication queue unavailable");
+ const rows=await rsp.json();
+ if(!Array.isArray(rows)||rows.some(x=>!isId(x.artist_id)))throw Error("invalid publication queue");
+ return rows;
+}
+async function recoverableSites(){
+ // No replay of older editorial history, and no retry of a write which
+ // might already have succeeded. Each scheduled run has a small budget.
+ const since=new Date(Math.max(Date.parse("2026-12-30T23:00:00Z"),Date.now()-14*86400000)).toISOString();
+ const verified=await verifiedSiteRows({verified_at:"gte."+since,order:"verified_at.asc",limit:"50"});
+ const ids=[...new Set(verified.map(x=>x.artist_id))];
+ if(!ids.length)return [];
+ const rows=await db({artist_id:"in.("+ids.join(",")+")",network:"eq.facebook",select:"artist_id,state,attempts"});
+ return ids.filter(id=>!rows.some(x=>x.artist_id===id)||rows.some(x=>x.artist_id===id&&x.state==="pending"&&x.attempts===0)).slice(0,4);
+}
 const validDate=(s:unknown)=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 const uuid=(s:unknown)=>typeof s==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s);
 Deno.serve(async req=>{
@@ -51,10 +71,13 @@ Deno.serve(async req=>{
   const raw=await req.text();if(raw.length>10000)return reply({error:"size"},413);
   let b;try{b=JSON.parse(raw)}catch{return reply({error:"invalid"},400)}
   if(oidc&&b&&b.action==="probe"&&Object.keys(b).length===1)return reply({ok:true,credential:"github-oidc"});
+  const recovery=Boolean(oidc)&&isRecoveryIdentity(oidc);
+  if(recovery&&b&&b.action==="pending_site"&&Object.keys(b).length===1)return reply({artists:await recoverableSites()});
   // Federated identity is restricted to Facebook site dispatch; it cannot use
   // the existing social-network or WhatsApp-gated claim path.
   if(oidc&&(!b||b.network!=="facebook"||!["prepare","claim_site","finish"].includes(b.action)))return reply({error:"forbidden"},403);
   if(!b||!isId(b.artist_id)||!["facebook","instagram","whatsapp"].includes(b.network))return reply({error:"invalid"},400);
+  if(recovery&&(await verifiedSiteRows({artist_id:"eq."+b.artist_id,limit:"2"})).length!==1)return reply({error:"unverified_site"},409);
   const q={artist_id:"eq."+b.artist_id,network:"eq."+b.network};
   const now=new Date().toISOString();
   if(b.action==="prepare"){
