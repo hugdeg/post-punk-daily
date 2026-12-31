@@ -5,11 +5,38 @@ const slug=s=>String(s||"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase(
 const safeUrl=s=>{try{const u=new URL(s);return clean(s,2000)&&u.protocol==="https:"&&!u.username&&!u.password&&!u.hash&&!/(^|\.)post-punk\.com$/i.test(u.hostname)}catch{return false}};
 const known=(key,all)=>[...all].some(x=>key===x||key.startsWith(x+"-"));
 const query=(table,params)=>table+"?"+new URLSearchParams(params);
-export async function qualificationBatch(db,today=parisDate()){
- const [rows,artists]=await Promise.all([
-  db(query("ppd_vivier_leads",{select:"url,title,source,published,genres,activity_checked_at,musicbrainz_import",technical_state:"eq.ok",editorial_status:"in.(raw,qualified)",order:"activity_checked_at.asc.nullsfirst,first_seen.asc,url.asc",limit:"10"})),
-  readAll(db,"ppd_artists","id","id")
- ]);
+// Uniform sampling without replacement across the whole eligible pool.
+// Query lightweight keys first, then hydrate only the chosen ten.
+const qualificationFilters={technical_state:"eq.ok",editorial_status:"in.(raw,qualified)"};
+async function qualificationKeys(db){
+ const rows=[];let cursor=null;
+ for(;;){
+  const page=await db(query("ppd_vivier_leads",{...qualificationFilters,select:"url,activity_checked_at",order:"url.asc",limit:"500",...(cursor===null?{}:{url:"gt."+cursor})}));
+  if(!Array.isArray(page))throw Error("Invalid qualification inventory");
+  if(!page.length)break;
+  rows.push(...page);const last=page.at(-1).url;
+  if(typeof last!=="string"||last===cursor)throw Error("Invalid qualification cursor");
+  cursor=last;
+ }
+ return rows;
+}
+function sampleWithoutReplacement(rows,n,random){
+ const copy=[...rows];
+ for(let i=0;i<Math.min(n,copy.length);i++){
+  const j=i+Math.floor(random()*(copy.length-i));[copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy.slice(0,n);
+}
+export async function qualificationBatch(db,today=parisDate(),random=Math.random){
+ const [keys,artists]=await Promise.all([qualificationKeys(db),readAll(db,"ppd_artists","id","id")]);
+ const unchecked=keys.filter(r=>r.activity_checked_at==null),reviewed=keys.filter(r=>r.activity_checked_at!=null);
+ const chosen=sampleWithoutReplacement(unchecked,10,random);
+ if(chosen.length<10)chosen.push(...sampleWithoutReplacement(reviewed,10-chosen.length,random));
+ const details=await Promise.all(chosen.map(r=>db(query("ppd_vivier_leads",{
+  ...qualificationFilters,select:"url,title,source,published,genres,activity_checked_at,musicbrainz_import",
+  url:"eq."+r.url,activity_checked_at:r.activity_checked_at==null?"is.null":"eq."+r.activity_checked_at,limit:"1"
+ }))));
+ const rows=details.flat().filter(Boolean);
  const leads=rows.map(({musicbrainz_import:mb,...row})=>{
   if(!mb||typeof mb.record!=="object"||!mb.record)return row;
   const fields=["Nom","Type","Ville","Pays","Année de début","Année de fin d'activité","Deezer ID","Spotify ID","Apple Music ID","YouTube ID chaîne","Discogs ID","Site officiel","Bandcamp","Discogs","Wikidata","Réseaux sociaux","YouTube","SoundCloud","Myspace"];
