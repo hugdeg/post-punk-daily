@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts/social"))
-from facebook_after_site import candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE, push_explicit_artist, replace_barrio, REPLACE_OLD, REPLACE_ARTIST, REPLACE_SHA
+from facebook_after_site import displayed_photo, actual_photo, candidates, approved_photo, dispatch, check_live, PAGE, github_id_token, GitHubLedger, OIDC_AUDIENCE, push_explicit_artist, replace_barrio, REPLACE_OLD, REPLACE_ARTIST, REPLACE_SHA
 
 A={"id":"example","name":"Example","date":"2026-12-27","text":"Discovery","url":"https://post-punk-daily.deghorain.com/artistes/example/","whatsapp":"share"}
 INFO={"kind":"photo","url":"https://example.org/photo.jpg"}
@@ -64,6 +64,37 @@ class Tests(unittest.TestCase):
             ledger=Ledger(state)
             self.assertEqual(dispatch(A,None,INFO,ledger),state)
             self.assertEqual([x[0] for x in ledger.calls],["prepare"])
+
+    def test_facebook_uses_actual_site_photo_not_whatsapp_card(self):
+        import json, io
+        from PIL import Image
+        photo={"url":INFO["url"],"source":"https://example.org/press","credit":"Original photographer"}
+        bands=json.dumps([dict(A,photo=photo)])
+        html='<link rel="canonical" href="'+A["url"]+'"><meta property="og:image" content="https://post-punk-daily.deghorain.com/data/social/example.jpg"><article id="example"><img class="artist-photo" src="'+photo["url"]+'"><a class="photo-credit" href="'+photo["source"]+'">Original photographer</a></article><script>const bands='+bands+';const photos={};const photo=1;</script>'
+        pending={"artist":"example","status":"pending_editor_approved",**photo,"permission_evidence":None}
+        self.assertEqual(displayed_photo(A,html),(photo,photo["url"]))
+        with self.assertRaises(ValueError): displayed_photo(A,html.replace('class="artist-photo"','class="other"'))
+        with self.assertRaises(ValueError): displayed_photo(A,html.replace('src="'+photo["url"]+'"','src="https://other.example/replacement.jpg"'))
+        buf=io.BytesIO()
+        Image.effect_noise((1000,1000),100).convert("RGB").save(buf,format="JPEG",quality=95)
+        self.assertGreater(len(buf.getvalue()),300000)
+        with patch("facebook_after_site.public_asset",side_effect=[(html.encode(),"text/html"),(buf.getvalue(),"image/jpeg")]):
+            selected,info=actual_photo(A,[pending])
+        self.assertEqual(selected["image"],photo["url"])
+        self.assertGreater(info["bytes"],300000)
+        with patch("facebook_after_site.public_asset",side_effect=[(html.encode(),"text/html"),(buf.getvalue(),"image/jpeg")]):
+            self.assertIsNone(actual_photo(A,[dict(pending,credit="Different photographer")])[0])
+
+    @patch.dict(os.environ,{"PPD_FB_PAGE_ID":PAGE,"PPD_FB_TOKEN":"test"})
+    def test_pending_base_caption_is_reused_after_photo_verified(self):
+        from publish import Transport
+        class OldLedger(Ledger):
+            def call(self,action,**kw):
+                if action=="prepare" and kw["message"]!=A["text"]:
+                    raise Transport(409)
+                return super().call(action,**kw)
+        photo=approved_photo(A,[RIGHT],INFO)
+        self.assertEqual(dispatch(A,photo,INFO,OldLedger(),lambda *_:None,lambda *_:dict(state="published",code="confirmed_fb_photo",remote_id="123")),"published")
 
     def test_live(self):
         check_live(A,[dict(A,whatsapp="other")])

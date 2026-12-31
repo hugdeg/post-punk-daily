@@ -27,6 +27,7 @@ jobs:
       fast: ${{ steps.scope.outputs.fast }}
       verified_artist: ${{ steps.connector.outputs.artist }}
       playlist_artist: ${{ steps.playlist_target.outputs.artist }}
+      deployed_url: ${{ steps.deploy.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -238,7 +239,7 @@ jobs:
     needs: publish
     if: >-
       always() && !cancelled() && github.ref == 'refs/heads/main' &&
-      (needs.publish.result == 'success' || (needs.publish.outputs.fast == 'true' && needs.publish.outputs.verified_artist != '')) &&
+      (needs.publish.outputs.deployed_url != '' || needs.publish.outputs.playlist_artist != '' || needs.publish.result == 'success') &&
       (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.facebook_artist != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 8

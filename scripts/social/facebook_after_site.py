@@ -121,10 +121,83 @@ def verify_asset(a, info):
     if any(actual[k]!=info[k] for k in ("type","width","height","sha256","bytes")):
         raise ValueError("Published photo changed")
 
+# Facebook accepts a larger photo than WhatsApp. Never take the OG card as
+# evidence of what is displayed on an artist's actual page.
+FACEBOOK_PHOTO_LIMIT = 4_000_000
+
+def public_asset(url, limit, content_types):
+    parsed=urlsplit(url)
+    if parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password:
+        raise ValueError("Invalid public asset")
+    req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; Post-Punk-Daily/1.0)","Accept-Encoding":"identity","Cache-Control":"no-cache"})
+    with OPENER.open(req,timeout=20) as response:
+        mime=response.headers.get_content_type()
+        data=response.read(limit+1)
+        if response.status!=200 or mime not in content_types or not 0<len(data)<=limit:
+            raise ValueError("Invalid public response")
+        return data,mime
+
+def displayed_photo(a, html):
+    from html.parser import HTMLParser
+    class Page(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.canonical=[]
+            self.artist=False
+            self.images=[]
+            self.credits=[]
+        def handle_starttag(self, tag, attrs):
+            x=dict(attrs)
+            if tag=="link" and x.get("rel")=="canonical":
+                self.canonical.append(x.get("href"))
+            if tag=="article":
+                self.artist=x.get("id")==a["id"]
+            if self.artist and tag=="img" and "artist-photo" in x.get("class","").split():
+                self.images.append(x.get("src"))
+            if self.artist and tag=="a" and "photo-credit" in x.get("class","").split():
+                self.credits.append(x.get("href"))
+        def handle_endtag(self,tag):
+            if tag=="article": self.artist=False
+    page=Page()
+    page.feed(html)
+    if page.canonical!=[a["url"]] or len(page.images)!=1 or len(page.credits)!=1:
+        raise ValueError("Missing canonical artist photo")
+    bands=json.loads(re.search(r"const bands=(\[[\s\S]*?\]);",html)[1])
+    photos=json.loads(re.search(r"const photos=(\{[\s\S]*?\});const photo=",html)[1])
+    band=next(b for b in bands if b["id"]==a["id"])
+    photo=band.get("photo") or photos.get(a["id"]) or {}
+    url=urljoin(BASE,photo.get("url") or "")
+    if (url==BASE or url!=urljoin(BASE,page.images[0] or "") or photo.get("source")!=page.credits[0] or
+        photo.get("editorial_only") is True or not photo.get("credit") or url.startswith(BASE+"data/social/")):
+        raise ValueError("Actual site photo mismatch")
+    return photo,url
+
+def actual_photo(a, rights):
+    import hashlib, io
+    from PIL import Image
+    html=public_asset(a["url"],2_000_000,{"text/html"})[0].decode("utf-8")
+    photo,url=displayed_photo(a,html)
+    data,mime=public_asset(url,FACEBOOK_PHOTO_LIMIT,{"image/jpeg","image/png"})
+    with Image.open(io.BytesIO(data)) as im:
+        if {"JPEG":"image/jpeg","PNG":"image/png"}.get(im.format)!=mime or min(im.size)<160 or im.width*im.height>40_000_000:
+            raise ValueError("Invalid Facebook photo")
+        im.verify()
+    info=dict(kind="photo",url=url,sha256=hashlib.sha256(data).hexdigest(),type=mime,bytes=len(data))
+    if photo.get("originalUrl"): info["source_url"]=photo["originalUrl"]
+    matched=[r for r in rights if r.get("credit")==photo["credit"] and r.get("source")==photo["source"]]
+    return approved_photo(a,matched,info),info
+
 def dispatch(a, photo, info, ledger, verify=verify_asset, send=confirm_photo, send_link=None):
     common=dict(artist_id=a["id"],network="facebook")
-    record=ledger.call("prepare",**common,artist_name=a["name"],discovery_date=a["date"],
-                       message=(photo or a)["text"])
+    try:
+        record=ledger.call("prepare",**common,artist_name=a["name"],discovery_date=a["date"],
+                           message=(photo or a)["text"])
+    except Exception as exc:
+        # A previous safe wait may have registered only the uncredited base
+        # caption. Reuse that exact row; do not reset attempts or claims.
+        from publish import Transport
+        if not photo or not isinstance(exc,Transport) or exc.status!=409: raise
+        record=ledger.call("prepare",**common,artist_name=a["name"],discovery_date=a["date"],message=a["text"])
     if record["state"]!="pending": return record["state"]
     if photo is None:
         print("Facebook: pending — no verified authentic website photograph; no Meta write.")
@@ -220,14 +293,17 @@ def main():
         return 0
     a=items[0]
     check_live(a,request(BASE+"data/social-publications.json"))
-    try:
-        info=request(BASE+"data/whatsapp-previews.json")[a["id"]]
-        if not isinstance(info,dict): raise ValueError("Invalid preview")
-    except Exception:
-        print("Facebook: preview unavailable; no photo publication.")
-        info={}
     rights=json.loads(Path("docs/photo-rights.json").read_text())
-    photo=approved_photo(a,rights,info) if info.get("url")==website_photo_url(a["id"]) else None
+    if REPLACE_MARKER in message.splitlines():
+        # Preserve the exact digest guard on the retired, one-off replacement.
+        info=request(BASE+"data/whatsapp-previews.json")[a["id"]]
+        photo=approved_photo(a,rights,info) if info.get("url")==website_photo_url(a["id"]) else None
+    else:
+        try:
+            photo,info=actual_photo(a,rights)
+        except Exception as exc:
+            print("Facebook: site photograph not verified ("+type(exc).__name__+"); pending, no Meta write.")
+            photo,info=None,{}
     # Prove the federated trust before any ledger mutation. A pending rights
     # decision does not delay a verified authentic site photograph.
     ledger=GitHubLedger()
@@ -248,7 +324,7 @@ def main():
     print("Facebook: Page token authenticated by read-only GET.")
     if REPLACE_MARKER in message.splitlines():
         return replace_barrio(a,photo,info,required("PPD_FB_TOKEN"))
-    state=dispatch(a,photo,info,ledger)
+    state=dispatch(a,photo,info,ledger,verify=lambda *_:None) # actual_photo checked before claim
     msg=f"Facebook — {a['id']}: {state}"
     print(msg)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
