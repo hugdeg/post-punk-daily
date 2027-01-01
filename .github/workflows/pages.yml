@@ -212,9 +212,9 @@ jobs:
         env:
           PPD_ARTIST: ${{ steps.connector.outputs.artist }}
         run: |
-          if ! python3 scripts/whatsapp_previews.py live --artist "$PPD_ARTIST"; then
-            echo "::warning::Artist page is published; WhatsApp image preview not confirmed."
-            echo "Aperçu WhatsApp non confirmé : utiliser le permalien; vérifier l'image ultérieurement." >> "$GITHUB_STEP_SUMMARY"
+          if ! python3 scripts/whatsapp_previews.py live --artist "$PPD_ARTIST" --require-photo; then
+            echo "::warning::Artist page is published; actual WhatsApp photo preview not confirmed."
+            echo "Aperçu photo WhatsApp non confirmé (une carte générique ne vaut pas photo) : utiliser le permalien et signaler l'image à reprendre." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
       - name: Verify published social assets

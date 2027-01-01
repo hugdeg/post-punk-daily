@@ -58,9 +58,12 @@ jobs:
           python-version: '3.12'
       - name: Test bounded image recovery (synthetic only)
         run: python3 -m unittest discover -s tests -p test_monitor_photo_retry.py -v
-      - run: python3 -m pip install playwright
+      - run: python3 -m pip install playwright Pillow
       - run: python3 -m playwright install --with-deps chromium
       - run: python3 scripts/check_live_full.py
+      - name: Verify the latest real photo preview independently
+        if: always() && !cancelled()
+        run: python3 scripts/whatsapp_previews.py live --latest --require-photo
       - uses: actions/upload-artifact@v4
         if: always()
         with:

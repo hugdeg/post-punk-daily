@@ -150,7 +150,7 @@ def verify_page(data, canonical, info):
     if not all(page.meta.get(key) for key in ("og:title", "og:description", "og:image:alt")):
         raise ValueError("Missing preview text: " + canonical)
 
-def verify(root=ROOT, live=False, artist=None):
+def verify(root=ROOT, live=False, artist=None, latest=False, require_photo=False):
     if artist and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", artist):
         raise ValueError("Invalid artist ID")
     if live:
@@ -159,7 +159,7 @@ def verify(root=ROOT, live=False, artist=None):
             raise ValueError("Published preview manifest differs from build")
     else:
         previews = json.loads((root / MANIFEST).read_text(encoding="utf-8"))
-    ids = [artist] if artist else list(previews)
+    ids = [artist] if artist else list(previews)[:1] if latest else list(previews)
     if not ids:
         raise ValueError("Empty catalog")
     def one(a):
@@ -180,21 +180,29 @@ def verify(root=ROOT, live=False, artist=None):
             actual = info  # External image already probed in build.
         if any(actual[k] != info[k] for k in ("type", "width", "height", "sha256", "bytes")):
             raise ValueError("Image changed since build: " + a)
-        print(f"PASS WhatsApp {a}: {info['kind']} {info['width']}x{info['height']} {info['bytes']} bytes {share_url(a, info)}")
+        if info["kind"] != "photo":
+            print(f"::warning::WhatsApp {a}: fallback card only; artist photo not verified")
+            if require_photo:
+                raise ValueError("WhatsApp artist photo unavailable: " + a)
+        else:
+            print(f"PASS WhatsApp {a}: photo {info['width']}x{info['height']} {info['bytes']} bytes {share_url(a, info)}")
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(one, ids))
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["build", "check", "live"])
-    parser.add_argument("--artist")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("--artist")
+    target.add_argument("--latest", action="store_true", help="Check first (latest) discovery in the catalogue preview manifest")
+    parser.add_argument("--require-photo", action="store_true", help="Treat fallback card as a photo incident")
     args = parser.parse_args()
     if args.mode == "build":
         build()
     else:
         for attempt in range(3 if args.mode == "live" else 1):
             try:
-                verify(live=args.mode == "live", artist=args.artist)
+                verify(live=args.mode == "live", artist=args.artist, latest=args.latest, require_photo=args.require_photo)
                 break
             except Exception:
                 if args.mode != "live" or attempt == 2:

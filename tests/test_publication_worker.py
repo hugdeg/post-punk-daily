@@ -1,7 +1,9 @@
 import os
 import sys
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
+from contextlib import redirect_stdout
+from io import StringIO
 sys.path.insert(0,os.path.join(os.path.dirname(__file__),'..','scripts'))
 import publication_worker as w
 
@@ -23,6 +25,17 @@ class Worker(unittest.TestCase):
         finish=Mock(side_effect=lambda *a,**kw:{"state":kw["state"],"code":kw["code"]})
         result=w.run_job(job,finish=finish,git=git,check=lambda *_:live,get_catalogue=lambda:bands if bands is not None else [B])
         return result,calls,finish
+    def test_approval_without_payload_is_error_not_waiting(self):
+        for code in ("fifo_payload_missing", "approval_payload_missing"):
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY":w.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_EVENT_NAME":"schedule"}), patch.object(sys,"argv",["publication_worker.py"]), patch.object(w,"call",return_value={"state":"preparation_required","code":code}) as call, patch.object(w,"run_job") as run, redirect_stdout(StringIO()) as out:
+                self.assertEqual(w.main(),1)
+                self.assertIn("no durable prepared payload",out.getvalue())
+                call.assert_called_once_with("claim")
+                run.assert_not_called()
+    def test_scheduled_wait_is_not_failure(self):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY":w.REPO,"GITHUB_REF":"refs/heads/main","GITHUB_EVENT_NAME":"schedule"}), patch.object(sys,"argv",["publication_worker.py"]), patch.object(w,"call",return_value={"state":"waiting"}), patch.object(w,"run_job") as run, redirect_stdout(StringIO()):
+            self.assertEqual(w.main(),0)
+            run.assert_not_called()
     def test_live_existing_no_push_or_dispatch(self):
         r,c,f=self.run_fixture()
         self.assertEqual(r,{"state":"verified","code":"canonical_page_verified"})

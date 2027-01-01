@@ -1,5 +1,6 @@
 """Offline regression tests, no network requests or real photo copies."""
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -70,6 +71,22 @@ class PreviewTest(unittest.TestCase):
             raise TimeoutError("synthetic")
         result=wa.select_preview(self.root,"test",self.photo,fail)
         self.assertEqual(result["kind"],"card")
+    def test_fallback_is_valid_card_but_not_verified_photo(self):
+        # A site can be public and valid even while its photo preview is unavailable.
+        def unavailable(*_): raise TimeoutError("synthetic")
+        card=wa.select_preview(self.root,"test",self.photo,unavailable)
+        manifest=self.root / wa.MANIFEST
+        manifest.write_text(json.dumps({"test":card}),encoding="utf-8")
+        page=self.root/"artistes/test/index.html"
+        page.parent.mkdir(parents=True)
+        url=wa.BASE+"artistes/test/"
+        fields={"og:url":url,"og:image":card["url"],"og:image:secure_url":card["url"],"og:image:type":card["type"],"og:image:width":str(card["width"]),"og:image:height":str(card["height"]),"og:title":"Test","og:description":"Test","og:image:alt":"Test"}
+        page.write_text('<head><link rel="canonical" href="'+url+'">'+''.join(f'<meta property="{k}" content="{v}">' for k,v in fields.items())+'</head>',encoding="utf-8")
+        wa.verify(root=self.root,artist="test")
+        with self.assertRaisesRegex(ValueError,"artist photo unavailable"):
+            wa.verify(root=self.root,artist="test",require_photo=True)
+        with self.assertRaisesRegex(ValueError,"artist photo unavailable"):
+            wa.verify(root=self.root,latest=True,require_photo=True)
     def test_verified_metadata_and_cache_version(self):
         info=wa.select_preview(self.root,"test",self.photo,lambda *_:(jpeg(),"image/jpeg"))
         url=wa.BASE+"artistes/test/"

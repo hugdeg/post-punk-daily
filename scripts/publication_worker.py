@@ -143,6 +143,9 @@ def main():
     job=call("claim")
     if job["state"] in ("empty","waiting"):
         print("Publication queue:",job["state"]);return 0
+    if job["state"]=="preparation_required":
+        print("::error::Approved discovery has no durable prepared payload; editorial preparation required. No publication attempted.")
+        return 1
     if job["state"]=="blocked":
         print("::error::Publication queue blocked; inspect the private dashboard.")
         return 1
