@@ -3,6 +3,7 @@ import io
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -45,6 +46,14 @@ class PreviewTest(unittest.TestCase):
         result=wa.select_preview(self.root,"test",{**self.photo,"editorial_only":True},fail)
         self.assertEqual(result["kind"],"card")
         self.assertEqual(result["url"],wa.BASE+"data/social/test.jpg")
+    def test_image_fetch_negotiates_jpeg_and_png(self):
+        with patch.object(wa, "fetch", return_value=(jpeg(), "image/jpeg")) as fetch:
+            result = wa.select_preview(self.root, "test", self.photo)
+            fetch.assert_called_once_with(self.photo["url"], wa.MAX_BYTES,
+                                          accept="image/jpeg,image/png;q=0.9")
+        self.assertEqual(result["kind"], "photo")
+        self.assertEqual(result["type"], "image/jpeg")
+        self.assertEqual(result["url"], self.photo["url"])
     def test_external_photo_preferred_without_copying(self):
         before = list(self.root.rglob("*"))
         result = wa.select_preview(self.root, "test", self.photo, lambda *_:(jpeg(),"image/jpeg"))

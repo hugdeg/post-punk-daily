@@ -24,11 +24,11 @@ def public_https(url):
     u = urlsplit(url)
     return u.scheme == "https" and bool(u.hostname) and not u.username and not u.password
 
-def fetch(url, limit):
+def fetch(url, limit, accept="*/*"):
     if not public_https(url):
         raise ValueError("HTTPS required")
     request = urllib.request.Request(url, headers={
-        "User-Agent": UA, "Accept": "*/*",
+        "User-Agent": UA, "Accept": accept,
         "Accept-Encoding": "identity", "Cache-Control": "no-cache"})
     with urllib.request.urlopen(request, timeout=15) as result:
         if result.status != 200 or not public_https(result.url):
@@ -37,6 +37,12 @@ def fetch(url, limit):
         if not 0 < len(data) <= limit:
             raise ValueError("Response exceeds compatibility budget")
         return data, result.headers.get_content_type()
+
+def fetch_image(url, limit):
+    # Some image CDNs negotiate WebP even for a .jpg URL. Request the formats
+    # supported by the preview manifest while leaving page requests unchanged.
+    # This fetch does not copy or rehost an editorial photograph.
+    return fetch(url, limit, accept="image/jpeg,image/png;q=0.9")
 
 def image_info(data, mime):
     if not 0 < len(data) <= MAX_BYTES:
@@ -54,7 +60,7 @@ def local_image(root, url):
     mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}.get(path.suffix.lower())
     return image_info(path.read_bytes(), mime)
 
-def select_preview(root, artist, photo, retrieve=fetch):
+def select_preview(root, artist, photo, retrieve=fetch_image):
     # Explicit editorial previews retain priority. A corrupt file must not
     # prevent publication of an otherwise valid page; log the incident and try
     # the existing original artwork, then the original PPD preview card.
@@ -88,7 +94,7 @@ def share_url(artist, info, lang="fr"):
     return BASE + path + "?" + urlencode(dict(utm_source="whatsapp", utm_medium="social",
         utm_campaign="decouvertes", preview=info["sha256"][:12]))
 
-def build(root=ROOT, retrieve=fetch):
+def build(root=ROOT, retrieve=fetch_image):
     html = (root / "index.html").read_text(encoding="utf-8")
     bands = json.loads(re.search(r"const bands=(\[[\s\S]*?\]);", html)[1])
     photos = json.loads(re.search(r"const photos=(\{[\s\S]*?\});const photo=", html)[1])
@@ -167,7 +173,7 @@ def verify(root=ROOT, live=False, artist=None):
             data = fetch(share_url(a, info, lang), 2_000_000)[0] if live else target.read_bytes()
             verify_page(data, BASE + path, info)
         if live:
-            actual = image_info(*fetch(info["url"], MAX_BYTES))
+            actual = image_info(*fetch_image(info["url"], MAX_BYTES))
         elif info["url"].startswith(BASE):
             actual = local_image(root, info["url"])
         else:
