@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T12:20:45.292842+00:00",
+  "generated_at": "2027-01-01T12:50:13.808735+00:00",
   "window_days": 14,
   "sources": [
     {
@@ -9,7 +9,7 @@
       "status": "ok",
       "entries": 10,
       "undated": 0,
-      "matches": 2
+      "matches": 1
     },
     {
       "source": "The Quietus",
@@ -156,22 +156,33 @@
       "published_catalogue_hint": [
         "JeSaisPourquoiTuCours"
       ]
-    },
-    {
-      "title": "Lacross Club: Vote Lacross – Album Review",
-      "url": "https://louderthanwar.com/lacross-club-vote-lacross-album-review/",
-      "source": "Louder Than War",
-      "published": "2026-12-23T10:00:14+00:00",
-      "genres_signals": [
-        "punk"
-      ],
-      "score": 1,
-      "published_catalogue_hint": [
-        "Lacross Club"
-      ]
     }
   ],
   "watch": [
+    {
+      "kind": "album",
+      "title": "Vous et Nous by Brigitte Fontaine & Areski Belkacem at 50",
+      "url": "https://thequietus.com/opinion-and-essays/anniversary/brigitte-fontaine-areski-vous-et-nous-review/",
+      "source": "The Quietus",
+      "published": "2027-01-01T09:00:00+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "September Song: The Perfect View – Album Review",
+      "url": "https://louderthanwar.com/september-song-the-perfect-view-album-review/",
+      "source": "Louder Than War",
+      "published": "2026-12-31T15:07:44+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Glad Town Ghost: A New Coat Of Arms – EP Review",
+      "url": "https://louderthanwar.com/glad-town-ghost-a-new-coat-of-arms-ep-review/",
+      "source": "Louder Than War",
+      "published": "2026-12-31T14:07:23+00:00",
+      "evidence": "press"
+    },
     {
       "kind": "album",
       "title": "D-Styles: Instrumntl Rap Mislz – Album Review",
@@ -254,14 +265,6 @@
     },
     {
       "kind": "album",
-      "title": "Lacross Club: Vote Lacross – Album Review",
-      "url": "https://louderthanwar.com/lacross-club-vote-lacross-album-review/",
-      "source": "Louder Than War",
-      "published": "2026-12-23T10:00:14+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
       "title": "Pythies – Suck It",
       "url": "https://auralaggravation.com/2026/12/23/pythies-suck-it/",
       "source": "Aural Aggravation",
@@ -338,14 +341,6 @@
       "url": "https://www.backseatmafia.com/live-gallery-pond-turn-up-the-psychedelic-heat-at-sydneys-metro-theatre-19-12-2026/",
       "source": "Backseat Mafia",
       "published": "2026-12-19T22:29:40+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "On Fillmore – Inferno",
-      "url": "https://thequietus.com/quietus-reviews/on-fillmore-inferno-review/",
-      "source": "The Quietus",
-      "published": "2026-12-18T06:00:00+00:00",
       "evidence": "press"
     },
     {
@@ -1873,7 +1868,7 @@
       "site": "https://musicbrainz.org/",
       "status": "unavailable",
       "checked": 0,
-      "planned": 23,
+      "planned": 24,
       "matches": 0
     }
   ],
