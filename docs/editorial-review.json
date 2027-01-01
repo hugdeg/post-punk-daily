@@ -1072,6 +1072,54 @@
         }
       ],
       "note": "Vérifié sans lecture audio. Actif (album et concert octobre 2026) ; activité au moins depuis 2020, année exacte de formation inconnue. Premier album Light Will Come Our Way, dernier Rest. Photo de presse réelle affichée dans Soundvsystem et créditée Loïs de Vries ; autorisation de réutilisation non documentée. Lecteur album référencé par le label, à tester sur le site après publication."
+    },
+    "gold-cup-manchester": {
+      "checkedOn": "2027-01-01",
+      "reviewed": {
+        "name": "GOLD CUP",
+        "date": "2027-01-01",
+        "city": "Manchester",
+        "country": "Royaume-Uni",
+        "genres": [
+          "Garage punk",
+          "Egg punk"
+        ],
+        "desc": "*GOLD CUP* 🇬🇧 — Actif depuis au moins 2023, ce trio de Manchester cultive un garage punk abrasif et survolté, aux riffs incisifs et aux rythmiques frénétiques. Après l’EP The Piss Has Been Taken (2025), le groupe a sorti le single I Feel Incredible le 27 juillet 2026. À écouter : I Feel Incredible.",
+        "whatsappMessage": "*GOLD CUP* 🇬🇧 — Actif depuis au moins 2023, ce trio de Manchester cultive un garage punk abrasif et survolté, aux riffs incisifs et aux rythmiques frénétiques. Après l’EP The Piss Has Been Taken (2025), le groupe a sorti le single I Feel Incredible le 27 juillet 2026. À écouter : I Feel Incredible.\n\nhttps://goldcup.bandcamp.com/track/i-feel-incredible",
+        "source": "https://goldcup.bandcamp.com/track/i-feel-incredible",
+        "bandcamp": "https://goldcup.bandcamp.com/track/i-feel-incredible",
+        "youtubeId": "ZXeSnHo9Ud4",
+        "albumUrl": "https://goldcup.bandcamp.com/album/the-piss-has-been-taken",
+        "infoUrl": "https://goldcup.bandcamp.com/"
+      },
+      "sources": [
+        {
+          "type": "primary",
+          "url": "https://goldcup.bandcamp.com/",
+          "supports": "Identité, origine Manchester et discographie, premier single en septembre 2023."
+        },
+        {
+          "type": "primary",
+          "url": "https://goldcup.bandcamp.com/track/i-feel-incredible",
+          "supports": "Single I Feel Incredible et date de sortie du 27 juillet 2026."
+        },
+        {
+          "type": "primary",
+          "url": "https://goldcup.bandcamp.com/album/the-piss-has-been-taken",
+          "supports": "EP The Piss Has Been Taken, paru le 18 octobre 2025 chez Sour Grapes Records."
+        },
+        {
+          "type": "primary",
+          "url": "https://www.youtube.com/watch?v=ZXeSnHo9Ud4",
+          "supports": "Clip publié le 27 juillet 2026 par Tremendo Garaje au nom du groupe ; style garage/egg punk."
+        },
+        {
+          "type": "secondary",
+          "url": "https://steve-muscutt-d1xt.squarespace.com/news/interview-we-catch-up-with-manchester-based-band-gold-cup-to-learn-all-about-them",
+          "supports": "Entretien avec les musiciens du 15 septembre 2026 : trio basé à Manchester, activité scénique, premier LP en préparation et vraie photographie créditée Sophie Barrott."
+        }
+      ],
+      "note": "Année exacte de formation non confirmée ; activité attestée depuis 2023 par la discographie et en 2026 par le single et l’entretien. Premier LP annoncé en préparation en septembre 2026, sortie non confirmée. Titre recommandé distinct de l’EP. Proposition de Ben. Photographie de presse distante vérifiée, crédit Sophie Barrott ; autorisation de réutilisation non documentée."
     }
   }
 }

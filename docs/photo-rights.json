@@ -497,5 +497,15 @@
     "status": "pending_editor_approved",
     "reviewed_on": "2026-12-31",
     "permission_evidence": null
+  },
+  {
+    "artist": "gold-cup-manchester",
+    "url": "https://images.squarespace-cdn.com/content/v1/51bf42fee4b0d7c68c775c69/cbc2da5f-e433-48f3-a8c2-6a680b216f3a/GC.jpg",
+    "source": "https://steve-muscutt-d1xt.squarespace.com/news/interview-we-catch-up-with-manchester-based-band-gold-cup-to-learn-all-about-them",
+    "credit": "Sophie Barrott",
+    "status": "pending_editor_approved",
+    "reviewed_on": "2027-01-01",
+    "permission_evidence": null,
+    "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage externe autorisé par l’éditeur en attendant l’accord de la photographe ; aucune copie locale ni licence présumée. Crédit Sophie Barrott, source Musomuso."
   }
 ]
