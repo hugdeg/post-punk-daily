@@ -161,7 +161,7 @@ jobs:
           persist-credentials: false
       - name: Validate exact selection and duplicate guards
         run: python3 -m unittest discover -s tests -p test_sync_playlists.py -v
-      - name: Check recent discoveries on push; reconcile on schedule or manual run
+      - name: Reconcile recent verified discoveries on push, schedule or manual run
         env:
           PPD_DEEZER_ACCESS_TOKEN: ${{ secrets.PPD_DEEZER_ACCESS_TOKEN }}
           PPD_YOUTUBE_CLIENT_ID: ${{ secrets.PPD_YOUTUBE_CLIENT_ID }}
@@ -176,7 +176,8 @@ jobs:
           else
             echo "::warning::Older playlist backlog unavailable; continue recent reconciliation."
           fi
-          if [ "$GITHUB_EVENT_NAME" != push ]; then args+=(--apply); fi
+          # Exact selection corrections trigger the same bounded, idempotent recovery.
+          args+=(--apply)
           python3 scripts/sync_playlists.py "${args[@]}"
       - name: Record actual platform outcomes independently
         if: always() && !cancelled()

@@ -76,6 +76,52 @@ class Playlists(unittest.TestCase):
             self.assertEqual(s.youtube_state(b,set(),"PLtest","token",True),"ajoute_verifie")
 
 
+class Recovery(unittest.TestCase):
+    def test_album_explicit_recommendation(self):
+        b = {**B, "bandcamp": "https://test.bandcamp.com/album/album", "desc": "À écouter : Exact Song."}
+        self.assertEqual(s.track_title(b), "Exact Song")
+        self.assertIsNone(s.track_title({**b, "desc": "Un album."}))
+        self.assertIsNone(s.track_title({**b, "desc": "À écouter : A. À écouter : B."}))
+
+    def test_retry_safe_get_but_never_retry_post(self):
+        from urllib.error import URLError
+        from unittest.mock import MagicMock
+        opener = MagicMock()
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"ok":true}'
+        opener.open.side_effect = [URLError("temporary"), response]
+        with patch.object(s, "build_opener", return_value=opener), patch.object(s.time, "sleep"):
+            self.assertEqual(s.api(s.DEEZER + "/track/123"), {"ok": True})
+            self.assertEqual(opener.open.call_count, 2)
+        opener.reset_mock(side_effect=True)
+        opener.open.side_effect = URLError("temporary")
+        with patch.object(s, "build_opener", return_value=opener), patch.object(s.time, "sleep"):
+            with self.assertRaises(s.APIError) as err:
+                s.api(s.DEEZER + "/playlist/123/tracks", body={"songs":"123"}, form=True)
+            self.assertEqual(err.exception.kind, "transient")
+            self.assertEqual(opener.open.call_count, 1)
+
+    def test_lost_deezer_write_response_checks_membership_without_second_write(self):
+        with patch.object(s, "api", side_effect=[{"data":[TRACK]}, s.APIError("lost", "transient")]) as api, patch.object(s, "deezer_list", return_value=[TRACK]):
+            self.assertEqual(s.deezer_state(B,TRACK["title"],[],"token",True),"ajoute_verifie")
+            self.assertEqual(api.call_count,2)
+
+    def test_lost_youtube_write_response_checks_membership_without_second_write(self):
+        b = {**B, "youtubeId": "abcdefghijk"}
+        with patch.object(s, "api", side_effect=[{"items":[{"status":{"privacyStatus":"public"}}]},s.APIError("lost","transient")]) as api, patch.object(s, "youtube_list", return_value={"abcdefghijk"}):
+            self.assertEqual(s.youtube_state(b,set(),"PLtest","token",True),"ajoute_verifie")
+            self.assertEqual(api.call_count, 2)
+
+    def test_owner_actions_are_deduplicated_and_explicit(self):
+        row = {"id":"test-city","artist":"Test","track":"Song","deezer":"autorisation_requise","youtube":"video_officielle_non_identifiee","soundiiz":"sync_non_verifiee"}
+        with patch.dict(os.environ, {}, clear=True):
+            actions = s.next_actions([row, {**row, "id":"other-city"}])
+        self.assertIn("deezer_authorization", actions)
+        self.assertIn("youtube_authorization", actions)
+        self.assertIn("identify:test-city", actions)
+        self.assertIn("soundiiz_check", actions)
+        self.assertEqual(len(actions), 5)
+
 class LocalWorker(unittest.TestCase):
     def test_exact_result(self):
         from soundiiz_mac import exact_option

@@ -4,9 +4,11 @@ import csv
 import json
 import os
 import re
+import time
 import unicodedata
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse, urlencode
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
@@ -24,7 +26,9 @@ START = "2026-12-24"  # Earlier editorial entries are audited, not automatically
 
 
 class APIError(Exception):
-    pass
+    def __init__(self, message, kind="unknown"):
+        super().__init__(message)
+        self.kind = kind
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -33,8 +37,9 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def api(url, params=None, *, body=None, bearer=None, form=False):
-    """Fixed official API endpoints; never log auth or provider responses."""
-    if urlparse(url).hostname not in ("api.deezer.com", "www.googleapis.com", "oauth2.googleapis.com"):
+    """Retry safe reads only; never retry a playlist mutation blindly or log secrets."""
+    host = urlparse(url).hostname
+    if host not in ("api.deezer.com", "www.googleapis.com", "oauth2.googleapis.com"):
         raise APIError("unexpected API host")
     headers = {"Accept": "application/json", "User-Agent": "PPD-playlist-reconciler/1"}
     if bearer:
@@ -44,17 +49,32 @@ def api(url, params=None, *, body=None, bearer=None, form=False):
         body = (urlencode(body) if form else json.dumps(body)).encode()
     if params:
         url += "?" + urlencode(params)
-    try:
-        with build_opener(NoRedirect()).open(Request(url, data=body, headers=headers), timeout=15) as response:
-            raw = response.read(4_000_001)
-            if len(raw) > 4_000_000:
-                raise APIError("response too large")
-            data = json.loads(raw)
-        if isinstance(data, dict) and "error" in data:
-            raise APIError("provider rejected request")
-        return data
-    except Exception:
-        raise APIError("provider unavailable or authorization rejected") from None
+    # GET and OAuth refresh are safe to retry. Playlist POST is not.
+    attempts = 3 if body is None or host == "oauth2.googleapis.com" else 1
+    for attempt in range(attempts):
+        try:
+            with build_opener(NoRedirect()).open(Request(url, data=body, headers=headers), timeout=15) as response:
+                raw = response.read(4_000_001)
+                if len(raw) > 4_000_000:
+                    raise APIError("response too large")
+                data = json.loads(raw)
+            if isinstance(data, dict) and "error" in data:
+                provider_error = data["error"]
+                # Deezer can return authorization errors with HTTP 200.
+                if isinstance(provider_error, dict) and provider_error.get("code") in (200, 300):
+                    raise APIError("provider authorization rejected", "auth")
+                raise APIError("provider rejected request")
+            return data
+        except HTTPError as exc:
+            kind = "auth" if exc.code in (401, 403) or (host == "oauth2.googleapis.com" and exc.code == 400) else "transient" if exc.code in (408, 429, 500, 502, 503, 504) else "unknown"
+        except (URLError, TimeoutError, OSError):
+            kind = "transient"
+        except (ValueError, TypeError):
+            kind = "unknown"
+        if kind != "transient" or attempt + 1 == attempts:
+            raise APIError("provider unavailable or authorization rejected", kind) from None
+        time.sleep(2 ** attempt)
+    raise APIError("provider unavailable", "transient")
 
 
 def norm(s):
@@ -76,6 +96,12 @@ def track_title(b):
     p = urlparse(b.get("bandcamp") or "")
     m = re.fullmatch(r"/track/([a-z0-9-]+)", p.path)
     if p.scheme != "https" or not p.hostname or not p.hostname.endswith(".bandcamp.com") or not m:
+        # An explicit editorial track recommendation remains authoritative when
+        # the player links to an album; never infer a title from an album slug.
+        if p.scheme == "https" and p.hostname and p.hostname.endswith(".bandcamp.com") and p.path.startswith("/album/"):
+            titles = [t.strip().strip("«»“”").strip() for t in re.findall(r"(?:À écouter\s*[:：]|À découvrir avec\s*[:：])\s*([^.!?]+)[.!?]?", b.get("desc", "")) if t.strip()]
+            if len(titles) == 1 and len(titles[0]) <= 300:
+                return titles[0]
         return None
     slug = m[1]
     # Prefer editorial typography over the URL slug, where they agree.
@@ -152,11 +178,18 @@ def deezer_state(b, title, rows, token, apply):
             norm(t)==norm(title) for t in re.findall(r"(?:À écouter\s*[:：]|À découvrir avec\s*[:：])\s*([^.!?]+)[.!?]?", b.get("desc","")))
         if not (token and apply and b["date"] >= START and editorial):
             return "a_ajouter" if token else "autorisation_requise"
-        api(f"{DEEZER}/playlist/{MASTER}/tracks", body={"songs": ids[0], "access_token": token}, form=True)
+        try:
+            api(f"{DEEZER}/playlist/{MASTER}/tracks", body={"songs": ids[0], "access_token": token}, form=True)
+        except APIError as exc:
+            if exc.kind == "auth":
+                return "autorisation_requise"
+            # The write may have succeeded despite a lost response. Verify only.
         updated = deezer_list(token)
         rows[:] = updated
         return "ajoute_verifie" if ids[0] in {str(x.get("id")) for x in updated} else "ajout_non_confirme"
-    except (APIError, KeyError, TypeError):
+    except APIError as exc:
+        return "autorisation_requise" if exc.kind == "auth" else "operation_non_confirmee"
+    except (KeyError, TypeError):
         return "operation_non_confirmee"
 
 
@@ -201,11 +234,18 @@ def youtube_state(b, ids, playlist, bearer, apply):
         d = api(YT + "/videos", {"id": video, "part": "status"}, bearer=bearer)
         if not any(x.get("status", {}).get("privacyStatus") in ("public", "unlisted") for x in d["items"]):
             return "video_indisponible"
-        api(YT + "/playlistItems?part=snippet", body={"snippet": {"playlistId": playlist, "resourceId": {"kind": "youtube#video", "videoId": video}}}, bearer=bearer)
+        try:
+            api(YT + "/playlistItems?part=snippet", body={"snippet": {"playlistId": playlist, "resourceId": {"kind": "youtube#video", "videoId": video}}}, bearer=bearer)
+        except APIError as exc:
+            if exc.kind == "auth":
+                return "autorisation_requise"
+            # A lost response is not permission to insert another copy.
         updated = youtube_list(playlist, bearer)
         ids.update(updated)
         return "ajoute_verifie" if video in updated else "ajout_non_confirme"
-    except (APIError, KeyError, TypeError):
+    except APIError as exc:
+        return "autorisation_requise" if exc.kind == "auth" else "operation_non_confirmee"
+    except (KeyError, TypeError):
         return "operation_non_confirmee"
 
 
@@ -217,21 +257,55 @@ def run(bands, apply):
     try:
         deezer_rows = deezer_list(deezer_token)
     except (APIError, KeyError, TypeError):
-        deezer_rows = None
+        # A bad write token must not hide membership in the public playlist.
+        try:
+            deezer_rows = deezer_list(None) if deezer_token else None
+        except (APIError, KeyError, TypeError):
+            deezer_rows = None
+    yt_auth_error = False
+    yt_access_failure = False
     try:
         bearer = youtube_access() if playlist else None
         yt_ids = youtube_list(playlist, bearer) if bearer else None
-    except (APIError, KeyError, TypeError):
+    except APIError as exc:
+        yt_auth_error = exc.kind == "auth"
+        yt_access_failure = not yt_auth_error
+        bearer, yt_ids = None, None
+    except (KeyError, TypeError):
+        yt_access_failure = True
         bearer, yt_ids = None, None
     rows = []
     for b in sorted(bands, key=lambda x: x["date"]):
         title = track_title(b)
         dz = deezer_state(b, title, deezer_rows, deezer_token, apply)
         yt = youtube_state(b, yt_ids, playlist, bearer, apply)
+        if yt_auth_error and yt == "configuration_requise":
+            yt = "autorisation_requise"
+        if yt_access_failure and yt == "configuration_requise":
+            yt = "operation_non_confirmee"
         rows.append({"id": b["id"], "date": b["date"], "artist": b["name"], "track": title,
                      "deezer": dz, "youtube": yt,
                      "soundiiz": "destination_presente_mecanisme_non_verifie" if dz in ("present_verifie", "ajoute_verifie") and yt in ("present_verifie", "ajoute_verifie") else "sync_non_verifiee"})
     return rows
+
+
+def next_actions(rows):
+    """Deduplicate actionable blockers independently of network retry status."""
+    actions = {}
+    ok = ("present_verifie", "ajoute_verifie")
+    if any(r["deezer"] not in ok for r in rows):
+        if not os.getenv("PPD_DEEZER_ACCESS_TOKEN") or any(r["deezer"] == "autorisation_requise" for r in rows):
+            actions["deezer_authorization"] = "Intervention propriétaire : autoriser l’écriture sur Deezer maître 16120901463 et enregistrer PPD_DEEZER_ACCESS_TOKEN dans les secrets GitHub, ou utiliser Soundiiz connecté. Ne jamais transmettre de jeton en clair."
+    if any(r["youtube"] not in ok for r in rows):
+        keys = ("PPD_YOUTUBE_CLIENT_ID", "PPD_YOUTUBE_CLIENT_SECRET", "PPD_YOUTUBE_REFRESH_TOKEN")
+        if not all(os.getenv(k) for k in keys) or any(r["youtube"] == "autorisation_requise" for r in rows):
+            actions["youtube_authorization"] = "Intervention propriétaire : autoriser le compte YouTube PPD pour PLZNxJOLMOIko (OAuth GitHub ou connexion Soundiiz, une seule voie d’écriture)."
+    for r in rows:
+        if r["deezer"] in ("titre_non_identifie", "aucune_correspondance_exacte", "correspondance_ambigue") or r["youtube"] in ("video_officielle_non_identifiee", "video_indisponible"):
+            actions["identify:" + r["id"]] = "Recherche autonome de métadonnées exactes : " + r["artist"] + " — " + (r["track"] or "titre à identifier") + ". Ne demander un choix éditorial que si l’identité reste ambiguë après recherche."
+    if any(r["soundiiz"] == "sync_non_verifiee" for r in rows):
+        actions["soundiiz_check"] = "Vérifier la connexion et la synchronisation Deezer 16120901463 vers YouTube PLZNxJOLMOIko dans Soundiiz. Aucun abonnement ni remplacement forcé."
+    return actions
 
 
 def main():
@@ -279,7 +353,8 @@ def main():
     rows = run(bands, args.apply)+unverified
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "report.json").write_text(json.dumps({"checked": datetime.now(timezone.utc).isoformat(), "rows": rows}, ensure_ascii=False, indent=2))
+    actions = next_actions(rows)
+    (out / "report.json").write_text(json.dumps({"checked": datetime.now(timezone.utc).isoformat(), "rows": rows, "next_actions": actions}, ensure_ascii=False, indent=2))
     # A transportable metadata list, never a command to overwrite a playlist.
     with (out / "soundiiz-tracklist.csv").open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.writer(f)
@@ -293,6 +368,10 @@ def main():
         safe = r["artist"].replace("|", "/").replace("\n", " ")
         summary += f'| {safe} | {r["deezer"]} | {r["youtube"]} | {r["soundiiz"]} |\n'
     summary += "\nSoundiiz : aucune API gratuite ; contrôler la configuration de la synchronisation dans Soundiiz. Une présence sur les deux plateformes ne prouve pas le mécanisme de synchronisation.\n"
+    if actions:
+        summary += "\n### Actions de reprise (regroupées, sans secrets)\n\n"
+        for key, instructions in actions.items():
+            summary += "- " + instructions.replace("\n", " ") + "\n"
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write(summary)

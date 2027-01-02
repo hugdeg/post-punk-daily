@@ -81,7 +81,7 @@ exécution locale permanente. Ne pas configurer l'ajout API en parallèle de ce 
   aucune vidéo YouTube exacte confirmée : ne jamais substituer le lecteur de la fiche.
   The Rats : Boxing Day (pas « boxing day 4 ») ; Eddy Current Suppression Ring :
   Which Way To Go. Ne pas inventer d'identifiant.
-- Le job immédiat après Pages et le rattrapage du workflow Monitor vérifient les permaliens (un push technique Monitor contrôle seulement, sans ajout)
+- Le job immédiat après Pages et le rattrapage du workflow Monitor vérifient les permaliens (les pushes sur les sélections ou les scripts déclenchent eux aussi la réconciliation bornée après preuve live)
   et la présence réelle avant tout ajout. Le rattrapage est borné aux sept derniers jours,
   jamais de reprise historique illimitée. Les deux utilisent la même concurrence logique
   pour ne pas muter simultanément. Un morceau absent/ambigu/autorisation manquante reste
@@ -128,3 +128,24 @@ Ne jamais envoyer les secrets dans ChatGPT, ni les copier dans les fichiers du d
 Les enregistrer uniquement dans les secrets Actions du dépôt, puis lancer un contrôle
 en lecture seule du workflow playlist avant toute écriture. Si le compte n'a pas
 accès à la playlist, arrêter et corriger l'identité, ne pas utiliser une autre playlist.
+
+
+## Correction autonome et intervention humaine (02/01/2027)
+
+Une recommandation éditoriale explicite peut identifier le morceau même si le lecteur
+pointe vers l’album. Un choix dans playlist-selections.json reste prioritaire.
+Les lectures API et le renouvellement OAuth sont retentés jusqu’à trois fois pour
+les erreurs transitoires. Une mutation dont la réponse est perdue est suivie d’une
+lecture de confirmation, jamais d'un deuxième POST aveugle ; sinon le rattrapage
+existant reprendra au prochain passage. Les corrections de sélection déclenchent
+le rattrapage Monitor dès le push, sans nouvelle planification.
+
+Le rapport inclut next_actions : autorisation manquante ou refusée par plateforme
+(regroupée par compte), recherche de métadonnées exacte par artiste et contrôle
+Soundiiz. Une absence d’identifiant vidéo n’autorise pas un remplacement par un autre
+morceau. L’agent de surveillance doit rechercher les preuves publiques, corriger la
+sélection existante, puis contrôler le résultat ; demander une intervention humaine
+uniquement si une autorisation, une reconnexion ou une décision éditoriale est requise.
+Une autorisation ne doit jamais être transmise dans ChatGPT. Le suivi humain reste
+dans l’administration. La voie d’écriture directe et le worker Mac ne doivent pas
+muter simultanément ; aucune souscription Soundiiz n’est autorisée.
