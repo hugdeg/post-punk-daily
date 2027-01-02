@@ -8,8 +8,8 @@ const elt=(tag,text='')=>({tag,textContent:text,children:[],append(...x){this.ch
 test('status panel only selects safe fields, distinguishes pending and verified, clears on logout',async()=>{
  const nodes=Object.fromEntries(['dash','reliabilityQueue','reliabilityPlaylists','reliabilityStatus','refreshReliability'].map(k=>[k,elt('div')]));
  const calls=[];
- const ctx=vm.createContext({el:elt,$:k=>nodes[k],token:'fixture',authRound:1,title:x=>x,Date,request:async(path,body,access,method)=>{
-  calls.push(path);assert.equal(access,'fixture');assert.equal(method,'GET');assert(!path.includes('payload')&&!path.includes('lease'));
+ const ctx=vm.createContext({el:elt,$:k=>nodes[k],token:'fixture',authRound:1,title:x=>x,Date,privateRequest:async(path,body,method)=>{
+  calls.push(path);assert.equal(ctx.token,'fixture');assert.equal(method,'GET');assert(!path.includes('payload')&&!path.includes('lease'));
   return path.includes('publication_queue')?[{artist_id:'fixture',state:'committed',attempts:1,next_attempt_at:'2026-12-30T12:00Z'},{artist_id:'draft',state:'awaiting_approval',attempts:0,next_attempt_at:'2026-12-30T12:00Z'}]:[{artist_id:'fixture',track:'Track',deezer:'present_verifie',youtube:'configuration_requise',soundiiz:'sync_non_verifiee',youtube_last_present_at:'2026-12-29T12:00Z',checked_at:'2026-12-30T12:00Z'}]
  }});
  vm.runInContext(code,ctx);await vm.runInContext('loadReliability()',ctx);
