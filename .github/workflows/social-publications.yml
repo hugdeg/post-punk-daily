@@ -35,13 +35,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install image validation before tests
+        run: python -m pip install Pillow==13.1.0
       - name: Unit tests and dry run
         run: |
           python -m unittest discover -s tests -p 'test_social*.py' -v
           python scripts/social/publish.py
       - name: Validate social cards
         run: |
-          python -m pip install Pillow
           mkdir -p public/data
           cp index.html public/
           python scripts/social/catalog.py
@@ -103,7 +104,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install image validation
-        run: python -m pip install Pillow
+        run: python -m pip install Pillow==13.1.0
       - name: Test Facebook dispatch
         run: python -m unittest discover -s tests -p test_social_facebook_after_site.py -v
       - name: Recover only verified site publications without previous Facebook write
