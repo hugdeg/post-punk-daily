@@ -7,9 +7,9 @@ async function request(path,body,access,method="POST"){const r=await fetch(base+
 async function api(body){if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-analytics-admin",body,token)}
 const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
-function logout(msg=""){clearReliability();clearVivier();clearPhotoRights();token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if(typeof window!=="undefined")window.PPDContinuity?.reset();if($("backupStatus"))$("backupStatus").textContent="";if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("projectSearch").value="";$("projectAreaFilter").replaceChildren();$("projectStatusFilter").value="active";$("projectPriorityFilter").value="";$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","insights"])$(id).replaceChildren()}
+function logout(msg=""){clearReliability();clearVivier();clearPhotoRights();token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if(typeof window!=="undefined")window.PPDContinuity?.reset();if($("backupStatus"))$("backupStatus").textContent="";if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("projectSearch").value="";$("projectAreaFilter").replaceChildren();$("projectStatusFilter").value="active";$("projectPriorityFilter").value="";$("projectOwnerFilter").value="";$("myActionStatus").textContent="";projectLoadRound++;$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","myActionCounts","myActionList","myPlannedActions","insights"])$(id).replaceChildren()}
 async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
-async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadComments();await loadSuggestions();await loadProject();await loadPublications();await loadDiscoveryJobs();loadReliability();if(round===authRound){loadRss();loadPhotoRights();loadVivier();refreshVivierRun();if(typeof window!=="undefined"&&window.location.hash==="#vivier")$("vivier")?.scrollIntoView?.()}}
+async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadProject();if(round!==authRound)return;await loadComments();await loadSuggestions();await loadPublications();await loadDiscoveryJobs();loadReliability();if(round===authRound){loadRss();loadPhotoRights();loadVivier();refreshVivierRun();if(typeof window!=="undefined"&&window.location.hash==="#vivier")$("vivier")?.scrollIntoView?.()}}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
 async function login(){const email=$("email").value.trim(),password=$("password").value;if(!$("email").checkValidity()||!password){$("authStatus").textContent="Renseigne ton adresse et ton mot de passe.";return}const round=++authRound,buttons=$("loginForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("authStatus").textContent="Connexion…";try{const j=await request("/auth/v1/token?grant_type=password",{email,password});if(round!==authRound)return;if(!j.access_token)throw Error("Session absente");token=j.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2===true)await openDashboard(round);else showMfa(status)}catch(e){if(round===authRound)await revokeAndLogout("Connexion impossible : "+e.message)}finally{$("password").value="";buttons.forEach(b=>b.disabled=false)}}
 $("mfaEnroll").onclick=async()=>{if(!token)return;const round=authRound;const button=$("mfaEnroll");button.disabled=true;$("mfaStatus").textContent="Préparation…";try{const r=await request("/auth/v1/factors",{factor_type:"totp",friendly_name:"Post-Punk Daily "+new Date().toISOString().slice(0,19),issuer:"Post-Punk Daily"},token);if(round!==authRound)return;if(!uuid(r.id)||!r.totp||typeof r.totp.secret!=="string")throw Error("Configuration indisponible");factorId=r.id;const qr=r.totp.qr_code;if(typeof qr==="string"&&qr.startsWith("<svg")){$("mfaQr").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr);$("mfaQr").hidden=false}$("mfaSecret").value=r.totp.secret;$("mfaDetails").hidden=false;$("mfaForm").hidden=false;button.hidden=true;$("mfaStatus").textContent="Ajoute la clé à ton application, puis saisis son code.";$("mfaSecret").focus()}catch(e){if(round===authRound)$("mfaStatus").textContent="Configuration impossible : "+e.message}finally{button.disabled=false}};
@@ -307,11 +307,44 @@ $("pushDisable").onclick=()=>pushAction($("pushDisable"),async status=>{
 
 const projectLabels={realise:"Réalisé",en_cours:"En cours",a_faire:"À faire",a_verifier:"À vérifier",plus_tard:"Reporté",obsolete:"Obsolète"};
 const projectPriorities={P0:"P0 · Critique",P1:"P1 · Haute",P2:"P2 · Normale",P3:"P3 · Basse",V2:"V2 · Plus tard"};
+const projectOwners={human:"À ma charge",system:"Système / IA",unclassified:"Responsable à préciser"};
+const projectDomains={"Veille musicale":"Identification","Publication automatique":"Publication","Fiches artistes":"Fiches artistes","Multiréseaux":"Réseaux sociaux","Sécurité RGPD":"Sécurité / droits","Socle web":"Site web","Qualité éditoriale":"Éditorial","Pilotage":"Administration","Refonte visuelle":"Design","Participation":"Contributions","Identité et nom":"Identité","Playlists":"Playlists","Communication":"Communication","Statistiques":"Statistiques","SEO":"SEO"};
 const projectOpen=t=>["a_faire","en_cours","a_verifier"].includes(t.status);
 const projectNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const projectHeaders=()=>({apikey:key,Authorization:"Bearer "+token});
 const projectDate=x=>x?new Date(x+"T12:00:00Z").toLocaleDateString("fr-FR"):"Non définie";
 const projectToday=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});
+let projectLoadRound=0;
+function projectOwner(t){
+ if(Object.hasOwn(projectOwners,t.action_owner))return t.action_owner;
+ // Only explicit legacy markers, never infer that every "À faire" is human.
+ if(/\[FB-FOLLOW:[a-z0-9-]+\]/.test(t.title||"")||/^INTERVENTION HUGUES\b/i.test(t.title||""))return "human";
+ return "unclassified";
+}
+function projectShort(t){
+ if(typeof t.action_summary==="string"&&t.action_summary.trim())return t.action_summary.trim();
+ const follow=(t.title||"").match(/^Facebook\s*—\s*suivre la page officielle de (.+?) depuis Post-Punk Daily/i);
+ if(follow)return "Suivre "+follow[1]+" depuis la page Facebook PPD";
+ const short=String(t.title||t.task_code||"Action sans intitulé").split("\n")[0].replace(/^INTERVENTION HUGUES\s*[—:-]\s*/i,"").trim();
+ const first=short.split(/(?<=[.!?])\s+/)[0];return first.length>112?first.slice(0,109).trimEnd()+"…":first;
+}
+function projectDomain(t){
+ const title=String(t.title||"");
+ if(t.chantier==="Multiréseaux"&&/\[FB-FOLLOW:|^Facebook\s*—/.test(title))return "Réseaux sociaux · Facebook";
+ if(t.chantier==="Multiréseaux"&&/WhatsApp/i.test(projectShort(t)))return "Publication · WhatsApp";
+ return projectDomains[t.chantier]||t.chantier||"Autre";
+}
+function projectSort(a,b){
+ const order=Object.keys(projectPriorities);
+ const rank=x=>order.includes(x.priority)?order.indexOf(x.priority):order.length;
+ return rank(a)-rank(b)||(a.due_date||"9999").localeCompare(b.due_date||"9999")||String(a.task_code).localeCompare(String(b.task_code),"fr");
+}
+function projectPriorityBadge(t){
+ return el("span",projectPriorities[t.priority]||t.priority||"Non définie","project-priority "+(Object.hasOwn(projectPriorities,t.priority)?t.priority:"other"));
+}
+function projectStateBadge(t){
+ return el("span",projectLabels[t.status]||t.status,"project-state "+(Object.hasOwn(projectLabels,t.status)?t.status:"other"));
+}
 async function projectGet(path){
  const r=await fetch(base+"/rest/v1/"+path,{headers:projectHeaders(),cache:"no-store"});
  if(!r.ok)throw Error("HTTP "+r.status);
@@ -328,63 +361,120 @@ function projectSelect(values,value){
  for(const [k,v] of Object.entries(values)){const option=el("option",v);option.value=k;select.append(option)}
  select.value=value;return select;
 }
+function projectChooseOwner(owner){
+ $("projectOwnerFilter").value=owner;
+ $("projectStatusFilter").value="active";
+ $("projectPriorityFilter").value="";
+ $("projectAreaFilter").value="";
+ $("projectSearch").value="";
+ applyProjectFilter();
+}
+function projectShowTask(t){
+ projectChooseOwner(projectOwner(t));
+ const article=$("project-task-"+t.id);
+ if(!article)return;
+ article.open=true;
+ article.scrollIntoView({block:"start"});
+ article.querySelector("summary")?.focus({preventScroll:true});
+}
+function renderMyActions(tasks){
+ const active=tasks.filter(projectOpen),human=active.filter(t=>projectOwner(t)==="human").sort(projectSort);
+ const today=projectToday(),now=human.filter(t=>!t.due_date||t.due_date<=today),planned=human.filter(t=>t.due_date&&t.due_date>today).sort((a,b)=>a.due_date.localeCompare(b.due_date)||projectSort(a,b));
+ const counts=$("myActionCounts"),list=$("myActionList"),future=$("myPlannedActions");
+ counts.replaceChildren();list.replaceChildren();future.replaceChildren();
+ $("myActionStatus").textContent=now.length?now.length+" intervention"+(now.length===1?"":"s")+" à votre charge maintenant.":"Aucune intervention immédiate à votre charge.";
+ const metrics=[["human",now.length,"À traiter","action-count-now"],["planned",planned.length,"Planifiées","action-count-planned"],["system",active.filter(t=>projectOwner(t)==="system").length,"Côté système / IA","action-count-system"],["unclassified",active.filter(t=>projectOwner(t)==="unclassified").length,"À préciser","action-count-unknown"]];
+ for(const [owner,count,label,cls] of metrics){
+  const button=el("button","","action-count "+cls);button.type="button";button.append(el("strong",String(count)),el("span",label));
+  button.onclick=()=>{if(owner==="planned"){if(planned.length){future.querySelector("details").open=true;future.scrollIntoView({block:"nearest"})}return}projectChooseOwner(owner);$("project").scrollIntoView({block:"start"})};
+  if(owner==="planned"&&!planned.length)button.disabled=true;
+  counts.append(button);
+ }
+ function item(t){
+  const row=el("div","","action-row"),main=el("div","","action-row-main"),meta=el("div","","action-row-meta");
+  meta.append(projectPriorityBadge(t),el("span",projectDomain(t),"action-domain"));
+  const caption=el("div",projectShort(t),"action-row-title");
+  main.append(meta,caption);
+  if(t.due_date)main.append(el("span","Échéance "+projectDate(t.due_date),"action-due"));
+  const button=el("button","Détails","action-details");button.type="button";button.setAttribute("aria-label","Détails : "+projectShort(t));button.onclick=()=>projectShowTask(t);
+  row.append(main,button);return row;
+ }
+ if(!now.length)list.append(el("p","Vous pouvez laisser le système poursuivre les autres actions.","action-empty"));
+ for(const t of now.slice(0,6))list.append(item(t));
+ if(now.length>6){const b=el("button","Voir les "+now.length+" interventions","quiet");b.type="button";b.onclick=()=>{projectChooseOwner("human");$("project").scrollIntoView({block:"start"})};list.append(b)}
+ if(planned.length){
+  const details=el("details","","action-planned");details.open=true;
+  details.append(el("summary","Planifiées · "+planned.length),...planned.map(item));future.append(details);
+ }
+}
 function applyProjectFilter(){
- const filter=$("projectStatusFilter").value, priority=$("projectPriorityFilter").value, area=$("projectAreaFilter").value,q=projectNorm($("projectSearch").value.trim()), out=$("projectTasks");
+ const filter=$("projectStatusFilter").value, owner=$("projectOwnerFilter").value, priority=$("projectPriorityFilter").value, area=$("projectAreaFilter").value,q=projectNorm($("projectSearch").value.trim()), out=$("projectTasks");
  const articles=[...out.querySelectorAll(".project-task")];
  let visible=0;
  for(const article of articles){
  const d=article.dataset;
- article.hidden=Boolean((filter==="active"?!projectOpen(d):filter&&d.status!==filter)||(priority&&d.priority!==priority)||(area&&d.area!==area)||(q&&!d.search.includes(q)));
+ article.hidden=Boolean((filter==="active"?!projectOpen(d):filter&&d.status!==filter)||(owner&&d.owner!==owner)||(priority&&d.priority!==priority)||(area&&d.area!==area)||(q&&!d.search.includes(q)));
  if(!article.hidden)visible++;
  }
- for(const group of out.querySelectorAll(".project-group"))group.hidden=!Array.from(group.querySelectorAll(".project-task")).some(article=>!article.hidden);
- for(const b of $("projectSummary").querySelectorAll(".project-kpi"))b.setAttribute("aria-pressed",String(b.dataset.status===filter));
+ for(const group of out.querySelectorAll(".project-group")){
+  const count=Array.from(group.querySelectorAll(".project-task")).filter(article=>!article.hidden).length;
+  group.hidden=!count;const label=group.querySelector(".project-group-count");if(label)label.textContent=String(count);
+ }
+ for(const b of $("projectSummary").querySelectorAll(".project-kpi"))b.setAttribute("aria-pressed",String(b.dataset.owner===owner&&filter==="active"));
  $("projectFilterCount").textContent=visible+" action"+(visible===1?"":"s")+" affichée"+(visible===1?"":"s")+" sur "+articles.length+(visible===0?" — aucun résultat.":".");
 }
 async function loadProject(){
- const status=$("projectStatus"),out=$("projectTasks"),summary=$("projectSummary"),round=authRound;
+ const status=$("projectStatus"),out=$("projectTasks"),summary=$("projectSummary"),round=authRound,serial=++projectLoadRound;
+ const current=()=>token&&round===authRound&&serial===projectLoadRound;
  if(!token){status.textContent="Connexion MFA nécessaire.";return}
- status.textContent="Chargement du plan…";if($("backupStatus"))loadBackupStatus();
+ status.textContent="Chargement des actions…";$("myActionStatus").textContent="Actualisation des interventions…";if($("backupStatus"))loadBackupStatus();
  try{
-  const tasks=await projectGet("ppd_project_tasks?select=id,task_code,chantier,title,status,priority,due_date,updated_at,evidence_url&order=priority.asc,chantier.asc,task_code.asc");
-  const history=await projectGet("ppd_project_task_history?select=task_id,changed_at,old_status,new_status,old_priority,new_priority,old_due_date,new_due_date&order=changed_at.desc&limit=100");
-  if(!token||round!==authRound)return;
-  if(!Array.isArray(tasks)||!Array.isArray(history))throw Error("Réponse inattendue");
+  const tasks=await projectGet("ppd_project_tasks?select=id,task_code,chantier,title,status,priority,due_date,updated_at,evidence_url,action_owner,action_summary&order=priority.asc,chantier.asc,task_code.asc");
+  if(!current())return;
+  if(!Array.isArray(tasks))throw Error("Réponse inattendue");
+  let history=[],historyAvailable=true;
+  try{history=await projectGet("ppd_project_task_history?select=task_id,changed_at,old_status,new_status,old_priority,new_priority,old_due_date,new_due_date&order=changed_at.desc&limit=100");if(!Array.isArray(history))throw Error("Historique invalide")}catch(_){history=[];historyAvailable=false}
+  if(!current())return;
   out.replaceChildren();summary.replaceChildren();
-  const area=$("projectAreaFilter"),oldArea=area.value;area.replaceChildren();for(const name of ["",...new Set(tasks.map(t=>t.chantier).sort((a,b)=>a.localeCompare(b,"fr")))]){const o=el("option",name||"Tous");o.value=name;area.append(o)}area.value=tasks.some(t=>t.chantier===oldArea)?oldArea:"";
+  const area=$("projectAreaFilter"),oldArea=area.value;area.replaceChildren();for(const name of ["",...new Set(tasks.map(t=>t.chantier).sort((a,b)=>(projectDomains[a]||a).localeCompare(projectDomains[b]||b,"fr")))]){const o=el("option",name?(projectDomains[name]||name):"Tous");o.value=name;area.append(o)}area.value=tasks.some(t=>t.chantier===oldArea)?oldArea:"";
   const active=tasks.filter(projectOpen),kpis=el("div","","project-kpis");
-  for(const [value,caption] of [["active","Actions ouvertes"],["en_cours","En cours"],["a_faire","À faire"],["a_verifier","À vérifier"]]){
-   const b=el("button","","project-kpi");b.type="button";b.dataset.status=value;b.append(el("strong",String(value==="active"?active.length:tasks.filter(t=>t.status===value).length)),el("span",caption));b.onclick=()=>{$("projectStatusFilter").value=value;applyProjectFilter()};kpis.append(b);
+  for(const [value,caption] of [["","Toutes les ouvertes"],["human","À ma charge"],["system","Système / IA"],["unclassified","À préciser"]]){
+   const b=el("button","","project-kpi");b.type="button";b.dataset.owner=value;b.append(el("strong",String(value?active.filter(t=>projectOwner(t)===value).length:active.length)),el("span",caption));b.onclick=()=>projectChooseOwner(value);kpis.append(b);
   }
-  summary.append(kpis,el("p",["P0","P1","P2","P3"].map(p=>p+" : "+active.filter(t=>t.priority===p).length).join(" · ")+" · "+tasks.filter(t=>t.status==="realise").length+" réalisées · "+tasks.filter(t=>t.status==="obsolete").length+" obsolètes · "+tasks.filter(t=>t.status==="plus_tard").length+" reportées","hint"));
-  status.textContent="Données Supabase actualisées. Déplier une action pour proposer, modifier ou valider un changement. Aucun changement automatique.";
+  summary.append(kpis);
+  status.textContent=historyAvailable?"Actions actualisées. Déplier une ligne pour modifier ou consulter son historique.":"Actions actualisées ; historique momentanément indisponible.";
   const historyByTask=new Map();
   for(const h of history){if(!historyByTask.has(h.task_id))historyByTask.set(h.task_id,[]);historyByTask.get(h.task_id).push(h)}
   const groups={};
-  for(const [key,label] of Object.entries(projectPriorities)){
+  for(const [owner,label] of Object.entries(projectOwners)){
    const group=el("section","","project-group"),heading=el("h3",label,"project-group-title");
-   heading.id="project-group-"+key;group.setAttribute("aria-labelledby",heading.id);group.append(heading);out.append(group);groups[key]=group;
+   heading.append(el("span","","project-group-count"));heading.id="project-group-"+owner;group.setAttribute("aria-labelledby",heading.id);group.dataset.owner=owner;group.append(heading);out.append(group);groups[owner]=group;
   }
-  for(const t of tasks){
-   const article=el("details","","project-task");
-   Object.assign(article.dataset,{status:t.status,priority:t.priority,area:t.chantier,search:projectNorm([t.task_code,t.title,t.chantier].join(" "))});
-   const head=el("summary","","project-task-title"),short=String(t.title||"").split("\n")[0],caption=el("span",short.length>145?short.slice(0,142)+"…":short,"project-task-text");
-   caption.append(el("span",t.chantier+(t.due_date?" · Échéance "+projectDate(t.due_date):""),"project-meta"));
-   head.append(el("span",t.task_code,"project-code"),caption,el("span",projectLabels[t.status]||t.status,"project-state "+t.status));article.append(head);
-   const body=el("div","","project-task-body");body.append(el("p",t.title));
+  for(const t of [...tasks].sort(projectSort)){
+   const article=el("details","","project-task"),owner=projectOwner(t),short=projectShort(t);
+   article.id="project-task-"+t.id;
+   Object.assign(article.dataset,{status:t.status,priority:t.priority,owner,area:t.chantier,search:projectNorm([t.task_code,t.title,t.chantier,projectDomain(t),short].join(" "))});
+   const head=el("summary","","project-task-title"),caption=el("span",short,"project-task-text");
+   const meta=el("span",projectDomain(t)+(t.due_date?" · Échéance "+projectDate(t.due_date):""),"project-meta");
+   caption.append(meta);
+   head.append(projectPriorityBadge(t),caption,projectStateBadge(t));article.append(head);
+   const body=el("div","","project-task-body");body.append(el("p",t.task_code+" · "+t.chantier,"project-meta"),el("p",t.title));
    const controls=el("div","","project-controls");
    const fields=[
     ["Statut",projectSelect(projectLabels,t.status),"status"],
     ["Priorité",projectSelect(projectPriorities,t.priority),"priority"],
-    ["Échéance",document.createElement("input"),"due_date"]
+    ["Échéance",document.createElement("input"),"due_date"],
+    ["Responsable",projectSelect({"":"Non attribué",...projectOwners},t.action_owner||""),"action_owner"],
+    ["Intitulé court",document.createElement("input"),"action_summary"]
    ];
    fields[2][1].type="date";fields[2][1].value=t.due_date||"";
-   const review=el("div","","project-review"),preview=el("p","Aucun changement proposé.","hint"),save=el("button","Valider les changements","primary"),cancel=el("button","Annuler","quiet");save.type=cancel.type="button";save.disabled=cancel.disabled=true;
-   const pending=()=>Object.fromEntries(fields.map(([,control,field])=>[field,field==="due_date"?(control.value||null):control.value]).filter(([field,value])=>value!==(t[field]??null)));
-   function reviewChanges(){const entries=Object.entries(pending());save.disabled=cancel.disabled=!entries.length;preview.textContent=entries.length?entries.map(([f,v])=>f==="status"?"Statut : "+projectLabels[t.status]+" → "+projectLabels[v]:f==="priority"?"Priorité : "+t.priority+" → "+v:"Échéance : "+projectDate(t.due_date)+" → "+projectDate(v)).join(" · "):"Aucun changement proposé."}
-   for(const [labelText,control] of fields){const label=el("label",labelText);control.setAttribute("aria-label",labelText+" "+t.task_code);label.append(control);controls.append(label);control.onchange=reviewChanges}
+   const shortInput=fields[4][1];shortInput.type="text";shortInput.maxLength=120;shortInput.value=t.action_summary||"";shortInput.placeholder=short;
+   const review=el("div","","project-review"),preview=el("p","Aucun changement proposé.","hint"),save=el("button","Enregistrer","primary"),cancel=el("button","Annuler","quiet");save.type=cancel.type="button";save.disabled=cancel.disabled=true;
+   const pending=()=>Object.fromEntries(fields.map(([,control,field])=>[field,["due_date","action_owner","action_summary"].includes(field)?(control.value.trim()||null):control.value]).filter(([field,value])=>value!==(t[field]??null)));
+   function reviewChanges(){const entries=Object.entries(pending());save.disabled=cancel.disabled=!entries.length;preview.textContent=entries.length?entries.map(([f,v])=>f==="status"?"Statut : "+projectLabels[t.status]+" → "+projectLabels[v]:f==="priority"?"Priorité : "+t.priority+" → "+v:f==="due_date"?"Échéance : "+projectDate(t.due_date)+" → "+projectDate(v):f==="action_owner"?"Responsable : "+(projectOwners[v]||"Non attribué"):"Intitulé : "+(v||"Automatique")).join(" · "):"Aucun changement proposé."}
+   for(const [labelText,control,field] of fields){const label=el("label",labelText,field==="action_summary"?"project-wide":"");control.setAttribute("aria-label",labelText+" "+t.task_code);label.append(control);controls.append(label);control.onchange=reviewChanges;if(field==="action_summary")control.oninput=reviewChanges}
    cancel.onclick=()=>{for(const [,control,field] of fields)control.value=t[field]||"";reviewChanges()};
-   save.onclick=async()=>{if(!token||round!==authRound)return;const changes=pending();if(!Object.keys(changes).length)return;save.disabled=cancel.disabled=true;for(const [,c] of fields)c.disabled=true;try{await projectSave(t,changes);if(!token||round!==authRound)return;await loadProject();if(token&&round===authRound)status.textContent="Modification enregistrée et historisée."}catch(e){if(!token||round!==authRound)return;for(const [,c] of fields)c.disabled=false;reviewChanges();status.textContent="Enregistrement impossible : "+e.message}};
+   save.onclick=async()=>{if(!current())return;const changes=pending();if(!Object.keys(changes).length)return;save.disabled=cancel.disabled=true;for(const [,c] of fields)c.disabled=true;try{await projectSave(t,changes);if(!current())return;await loadProject();if(token&&round===authRound)status.textContent="Modification enregistrée."}catch(e){if(!current())return;for(const [,c] of fields)c.disabled=false;reviewChanges();status.textContent="Enregistrement impossible : "+e.message}};
    body.append(controls);review.append(preview,save,cancel);
    if(t.status==="en_cours"&&t.due_date&&t.due_date<projectToday()){
     const suggest=el("button","Proposer : À vérifier","quiet");suggest.type="button";suggest.onclick=()=>{fields[0][1].value="a_verifier";reviewChanges();preview.textContent+=" · Échéance dépassée : vérifier l’avancement réel, sans présumer la fin."};review.append(suggest);
@@ -392,7 +482,7 @@ async function loadProject(){
    body.append(review);
    const entries=historyByTask.get(t.id)||[];
    const details=document.createElement("details");const histHead=document.createElement("summary");histHead.textContent="Historique ("+entries.length+")";details.append(histHead);
-   if(!entries.length)details.append(el("p","Aucune modification dans l’historique chargé.","hint"));
+   if(!entries.length)details.append(el("p",historyAvailable?"Aucune modification dans l’historique chargé.":"Historique momentanément indisponible.","hint"));
    for(const h of entries){
     const changes=[];
     if(h.old_status!==h.new_status)changes.push("Statut : "+(projectLabels[h.old_status]||h.old_status)+" → "+(projectLabels[h.new_status]||h.new_status));
@@ -401,13 +491,16 @@ async function loadProject(){
     details.append(el("p",new Date(h.changed_at).toLocaleString("fr-FR")+" · "+changes.join(" ; "),"hint"));
    }
    if(t.evidence_url){try{const u=new URL(t.evidence_url);if(u.protocol==="https:"){const a=el("a","Voir la preuve","project-evidence");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";body.append(a)}}catch(_){}}
-   body.append(details);article.append(body);(groups[t.priority]||groups.V2).append(article);
+   body.append(details);article.append(body);groups[owner].append(article);
   }
-  applyProjectFilter();
- }catch(e){if(!token||round!==authRound)return;out.replaceChildren();summary.replaceChildren();$("projectFilterCount").textContent="";status.textContent="Plan projet indisponible : "+e.message}
+  applyProjectFilter();renderMyActions(tasks);
+ }catch(e){if(!current())return;out.replaceChildren();summary.replaceChildren();$("myActionCounts").replaceChildren();$("myActionList").replaceChildren();$("myPlannedActions").replaceChildren();$("myActionStatus").textContent="Impossible de charger les interventions. Actualiser."; $("projectFilterCount").textContent="";status.textContent="Plan projet indisponible : "+e.message}
 }
 $("projectRefresh").onclick=loadProject;
+$("myActionRefresh").onclick=loadProject;
+$("myActionAll").onclick=()=>projectChooseOwner("");
 $("projectStatusFilter").onchange=applyProjectFilter;
+$("projectOwnerFilter").onchange=applyProjectFilter;
 $("projectPriorityFilter").onchange=applyProjectFilter;
 $("projectAreaFilter").onchange=applyProjectFilter;
 $("projectSearch").oninput=applyProjectFilter;

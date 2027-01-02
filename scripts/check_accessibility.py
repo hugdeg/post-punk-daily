@@ -66,7 +66,15 @@ def mock(route):
             else: raise AssertionError("Unexpected synthetic admin operation")
         elif "/rest/v1/ppd_project_tasks" in req.url:
             assert req.method=="GET" and req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
-            data=[{"id":1,"task_code":"PI-001","chantier":"Pilotage","title":"Action fictive","status":"a_faire","priority":"P1","due_date":None,"evidence_url":"https://example.invalid/proof"},{"id":2,"task_code":"V2-001","chantier":"V2","title":"Idée fictive","status":"plus_tard","priority":"V2","due_date":None,"evidence_url":None},{"id":3,"task_code":"PI-002","chantier":"Pilotage","title":"Action obsolète fictive","status":"obsolete","priority":"P0","due_date":None,"evidence_url":None}]
+            data=[
+                {"id":1,"task_code":"PI-001","chantier":"Pilotage","title":"Action fictive\nHistorique long fictif","action_summary":"Valider le test","action_owner":"human","status":"a_faire","priority":"P1","due_date":None,"evidence_url":"https://example.invalid/proof"},
+                {"id":2,"task_code":"V2-001","chantier":"V2","title":"Idée fictive","status":"plus_tard","priority":"V2","due_date":None,"evidence_url":None},
+                {"id":3,"task_code":"PI-002","chantier":"Pilotage","title":"Action obsolète fictive","action_owner":"system","status":"obsolete","priority":"P0","due_date":None,"evidence_url":None},
+                {"id":4,"task_code":"VM-001","chantier":"Veille musicale","title":"Action système fictive","action_summary":"Qualifier les pistes","action_owner":"system","status":"en_cours","priority":"P0","due_date":None,"evidence_url":None},
+                {"id":5,"task_code":"PL-001","chantier":"Playlists","title":"Action planifiée fictive","action_summary":"Connecter le compte","action_owner":"human","status":"a_faire","priority":"P1","due_date":"2099-12-30","evidence_url":None},
+                {"id":6,"task_code":"PI-003","chantier":"Pilotage","title":"Action non attribuée fictive","status":"a_faire","priority":"P2","due_date":None,"evidence_url":None},
+                {"id":7,"task_code":"MR-001","chantier":"Multiréseaux","title":"Facebook — suivre la page officielle de Groupe fictif depuis Post-Punk Daily [FB-FOLLOW:groupe-fictif]","status":"a_faire","priority":"P2","due_date":None,"evidence_url":None}
+            ]
         elif "/rest/v1/ppd_project_task_history" in req.url:
             assert req.method=="GET" and req.headers.get("authorization")=="Bearer synthetic-mfa-fixture"
             data=[]
@@ -241,41 +249,67 @@ try:
                 expect(p.locator("#projectTasks")).to_contain_text("Action fictive")
                 expect(p.locator("#projectTasks")).to_contain_text("Idée fictive")
                 expect(p.locator("#projectTasks .project-evidence")).to_have_attribute("href","https://example.invalid/proof")
-                # Active actions are shown by default, while future and obsolete rows stay available.
+                # Human interventions appear first, with concise text and no technical history.
+                expect(p.locator("#myActionStatus")).to_contain_text("2 interventions")
+                expect(p.locator("#myActionList")).to_contain_text("Valider le test")
+                expect(p.locator("#myActionList")).to_contain_text("Suivre Groupe fictif")
+                expect(p.locator("#myActionList")).not_to_contain_text("Historique long fictif")
+                expect(p.locator("#myActionList")).not_to_contain_text("Qualifier les pistes")
+                expect(p.locator("#myActionList")).not_to_contain_text("Connecter le compte")
+                expect(p.locator("#myPlannedActions")).to_contain_text("Connecter le compte")
+                expect(p.locator("#myActionCounts .action-count-system strong")).to_have_text("1")
+                expect(p.locator("#myActionCounts .action-count-unknown strong")).to_have_text("1")
                 expect(p.locator("#projectStatusFilter")).to_have_value("active")
-                expect(p.locator("#project-group-P1")).to_be_visible()
-                expect(p.locator("#project-group-V2")).to_be_hidden()
-                expect(p.locator("#project-group-P0")).to_be_hidden()
+                expect(p.locator("#project-group-human")).to_be_visible()
+                expect(p.locator("#project-group-system")).to_be_visible()
+                expect(p.locator("#project-group-unclassified")).to_be_visible()
+                expect(p.locator("#project-task-2")).to_be_hidden()
+                expect(p.locator("#project-task-3")).to_be_hidden()
+                p.locator("#projectOwnerFilter").select_option("system")
+                expect(p.locator("#project-group-human")).to_be_hidden()
+                expect(p.locator("#project-task-4")).to_be_visible()
+                p.locator("#projectOwnerFilter").select_option("")
                 p.locator("#projectStatusFilter").select_option("plus_tard")
-                expect(p.locator("#project-group-P1")).to_be_hidden()
-                expect(p.locator("#project-group-V2")).to_be_visible()
+                expect(p.locator("#project-task-1")).to_be_hidden()
+                expect(p.locator("#project-task-2")).to_be_visible()
                 p.locator("#projectStatusFilter").select_option("obsolete")
-                expect(p.locator("#project-group-V2")).to_be_hidden()
-                expect(p.locator("#project-group-P0")).to_be_visible()
+                expect(p.locator("#project-task-2")).to_be_hidden()
+                expect(p.locator("#project-task-3")).to_be_visible()
                 p.locator("#projectStatusFilter").select_option("")
                 p.locator("#projectPriorityFilter").select_option("P1")
-                expect(p.locator("#project-group-P1")).to_be_visible()
-                expect(p.locator("#project-group-P0")).to_be_hidden()
+                expect(p.locator("#project-task-1")).to_be_visible()
+                expect(p.locator("#project-task-3")).to_be_hidden()
                 p.locator("#projectPriorityFilter").select_option("")
                 p.locator("#projectAreaFilter").select_option("Pilotage")
-                expect(p.locator("#project-group-V2")).to_be_hidden()
+                expect(p.locator("#project-task-2")).to_be_hidden()
                 p.locator("#projectAreaFilter").select_option("")
                 p.locator("#projectSearch").fill("PI-001")
-                expect(p.locator("#project-group-P1")).to_be_visible()
-                expect(p.locator("#project-group-P0")).to_be_hidden()
-                p.locator("#projectSearch").fill("")
-                task=p.locator('section[aria-labelledby="project-group-P1"] .project-task').first
-                press(p,task.locator(".project-task-title"))
+                expect(p.locator("#project-task-1")).to_be_visible()
+                expect(p.locator("#project-task-3")).to_be_hidden()
+                # Top action opens its actual detailed card and resets filters.
+                p.get_by_role("button",name="Détails : Valider le test").click()
+                task=p.locator("#project-task-1")
                 expect(task).to_have_attribute("open","")
+                focused(p,"#project-task-1 summary")
                 status=task.get_by_label("Statut PI-001",exact=True)
-                save=task.get_by_role("button",name="Valider les changements")
+                save=task.get_by_role("button",name="Enregistrer",exact=True)
                 expect(save).to_be_disabled()
                 status.select_option("obsolete")
                 expect(save).to_be_enabled()
                 expect(task.locator(".project-review")).to_contain_text("Obsolète")
-                # No writes are allowed by the mock. Cancel restores the original value.
                 task.get_by_role("button",name="Annuler").click()
                 expect(status).to_have_value("a_faire")
+                expect(save).to_be_disabled()
+                owner=task.get_by_label("Responsable PI-001",exact=True)
+                owner.select_option("system")
+                expect(save).to_be_enabled()
+                task.get_by_role("button",name="Annuler").click()
+                expect(owner).to_have_value("human")
+                short=task.get_by_label("Intitulé court PI-001",exact=True)
+                short.fill("Autre intitulé")
+                expect(save).to_be_enabled()
+                task.get_by_role("button",name="Annuler").click()
+                expect(short).to_have_value("Valider le test")
                 expect(save).to_be_disabled()
                 reflow(p,"administration tableau de bord");axe(p,"administration tableau de bord simulé")
             p.close()
