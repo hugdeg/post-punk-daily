@@ -103,3 +103,26 @@
 @media(max-width:350px){.action-row{align-items:flex-start}.action-domain{font-size:11px}.action-details{font-size:11px;padding:7px}.action-focus-heading{gap:6px}#project .project-task-body .project-controls{grid-template-columns:minmax(0,1fr)}}
 
 .login .remember-session{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:13px}.login .remember-session input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--red)}
+
+/* Top-level administration rubrics: native keyboard-operable disclosure. */
+.admin-rubric{min-width:0}
+.rubric-toggle{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;list-style:none;padding:2px 0}
+.rubric-toggle::-webkit-details-marker{display:none}
+.rubric-toggle h2{margin:0;min-width:0;line-height:1.25;font-size:clamp(18px,2vw,23px)}
+.rubric-toggle::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid #d5cec2;border-bottom:2px solid #d5cec2;transform:rotate(45deg);margin:0 6px 5px 0}
+.admin-rubric[open]>.rubric-toggle::after{transform:rotate(225deg);margin-top:5px;margin-bottom:0}
+.rubric-toggle:hover h2{color:#ffb5a7}
+.rubric-toggle:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:4px}
+.admin-rubric[open]>.rubric-toggle{border-bottom:1px solid var(--edge);padding-bottom:11px}
+.rubric-body{padding-top:14px;min-width:0}
+#myActions .rubric-toggle h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
+#myActions .rubric-toggle{border-color:#49433f}
+.rubric-controls{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.rubric-controls button{font-size:12px;padding:7px 12px}
+.rubric-body>.cardhead{justify-content:flex-end;margin-bottom:10px}
+.rubric-body>.filters{margin-bottom:16px}
+#overview .rubric-body .panel,#channels .rubric-body .panel{background:#202020}
+#overview .rubric-body h3,#channels .rubric-body h3{margin:0 0 10px;font-size:16px;letter-spacing:-.02em}
+#overview .grid .panel,#channels .grid .panel{margin:0}
+section:has(>.admin-rubric){scroll-margin-top:12px}
+@media(max-width:700px){.rubric-controls{justify-content:flex-start}.rubric-body>.cardhead{justify-content:flex-start}.rubric-toggle h2{font-size:18px}}

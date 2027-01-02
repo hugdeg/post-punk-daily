@@ -32,3 +32,7 @@ Le statut, la priorité et l'échéance conservent leur historique existant.
 - Les onglets de même origine et même profil partagent la session, avec rotation sous Web Locks. La session et le niveau MFA sont vérifiés par le serveur avant l’ouverture et à chaque nouveau jeton. L’accès privé et les politiques MFA/RLS restent inchangés.
 - Déconnexion : suppression de la session locale, notification aux autres onglets et révocation Supabase de la session courante. Sur un appareil partagé, décocher l’option. Un navigateur séparé, une application web installée isolée ou la suppression des données du site peuvent nécessiter une nouvelle authentification.
 - En cas d’indisponibilité réseau temporaire, la session mémorisée est conservée et peut être revérifiée. Si stockage local ou Web Locks indisponibles, seule la page ouverte conserve la connexion.
+
+## Rubriques repliables
+
+Les 12 rubriques du tableau de bord se déplient et se replient indépendamment (souris, tactile, Entrée/Espace). « Mes actions » est ouverte à chaque chargement ; l’état des autres rubriques est mémorisé par navigateur, sans données privées. Les boutons « Tout ouvrir » et « Tout replier » modifient l’ensemble. Les liens internes ouvrent la rubrique cible, y compris les raccourcis vers une action du plan projet.

@@ -23,6 +23,7 @@ try:
             page.goto(base+"analytics/", wait_until="domcontentloaded")
             # Reveal the local UI for testing only; no session, MFA bypass or production calls.
             page.evaluate("document.getElementById('login').hidden=true;document.getElementById('dash').hidden=false")
+            page.locator("#rubric-discoveryPublish").click()
             page.locator("#continuityGuide summary").click()
             page.locator("#continuityRefresh").click()
             assert "version" in page.locator("#continuityPrompt").input_value()
