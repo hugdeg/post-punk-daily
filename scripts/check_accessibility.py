@@ -85,8 +85,9 @@ def mock(route):
     if req.resource_type=="document":
         return route.fulfill(status=200,content_type="text/html",body='<!doctype html><html lang="fr"><head><title>Lecteur simulé</title></head><body><main>Lecteur simulé</main></body></html>')
     return route.fulfill(status=200,content_type="image/png",body=png)
-def new_page(browser,width):
-    p=browser.new_page(viewport={"width":width,"height":900},locale="fr-FR",timezone_id="Europe/Paris",reduced_motion="reduce")
+def new_page(browser,width,shared=False):
+    options={"viewport":{"width":width,"height":900},"locale":"fr-FR","timezone_id":"Europe/Paris","reduced_motion":"reduce"}
+    p=browser.new_context(**options).new_page() if shared else browser.new_page(**options)
     p.route("https://**/*",mock)
     return p
 def axe(page,name):
@@ -196,7 +197,7 @@ try:
             expect(p.locator("#ppd-tour-open")).to_be_visible()
             p.close()
         for path,name in [("artistes/"+ids[0]+"/","fiche artiste"),("sources/","sources"),("confidentialite/","confidentialité"),("analytics/","administration connexion")]:
-            p=new_page(browser,390);p.goto(base+path,wait_until="networkidle")
+            p=new_page(browser,390,shared=path=="analytics/");p.goto(base+path,wait_until="networkidle")
             reflow(p,name);axe(p,name)
             if path!="analytics/":
                 expect(p.locator("#ppd-facebook-page")).to_be_visible()
@@ -324,7 +325,7 @@ try:
                 tab=p.context.new_page();tab.route("https://**/*",mock);tab.goto(base+"analytics/",wait_until="networkidle")
                 expect(tab.locator("#dash")).to_be_visible()
                 expect(tab.locator("#login")).to_be_hidden()
-                tab.evaluate("const s=JSON.parse(localStorage.getItem('ppd-admin-session-v1'));s.expiresAt=Date.now()-1;localStorage.setItem('ppd-admin-session-v1',JSON.stringify(s))")
+                tab.evaluate("()=>{const s=JSON.parse(localStorage.getItem('ppd-admin-session-v1'));s.expiresAt=Date.now()-1;localStorage.setItem('ppd-admin-session-v1',JSON.stringify(s))}")
                 tab.reload(wait_until="networkidle");expect(tab.locator("#dash")).to_be_visible()
                 assert tab.evaluate("JSON.parse(localStorage.getItem('ppd-admin-session-v1')).expiresAt > Date.now()+60000")
                 tab.locator("#logout").click();expect(tab.locator("#login")).to_be_visible()
@@ -339,7 +340,8 @@ try:
                 assert p.evaluate("localStorage.getItem('ppd-admin-session-v1')") is None
                 p.reload(wait_until="networkidle");expect(p.locator("#dash")).to_be_hidden();expect(p.locator("#login")).to_be_visible()
                 print("PASS remembered MFA session, reload, second tab, sign-out propagation and opt-out",flush=True)
-            p.close()
+            if path=="analytics/": p.context.close()
+            else: p.close()
         # Cover the menu breakpoint, tablet, laptop and wide desktop in BOTH languages.
         # All writes and external network traffic remain mocked by new_page.
         for width in (320,360,375,380,381,760,761,768,1024,1920):
