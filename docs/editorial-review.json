@@ -1120,6 +1120,44 @@
         }
       ],
       "note": "Année exacte de formation non confirmée ; activité attestée depuis 2023 par la discographie et en 2026 par le single et l’entretien. Premier LP annoncé en préparation en septembre 2026, sortie non confirmée. Titre recommandé distinct de l’EP. Proposition de Ben. Photographie de presse distante vérifiée, crédit Sophie Barrott ; autorisation de réutilisation non documentée."
+    },
+    "cure-for-youth-los-angeles": {
+      "checkedOn": "2027-01-02",
+      "reviewed": {
+        "name": "Cure For Youth",
+        "date": "2027-01-02",
+        "city": "Los Angeles",
+        "country": "États-Unis",
+        "genres": [
+          "Post-punk",
+          "New wave"
+        ],
+        "desc": "À Los Angeles, Cure For Youth renoue avec les fondamentaux du post-punk : basses tendues, guitares réverbérées, synthétiseurs et mélodies nerveuses. Synthetic World est paru le 30 octobre 2026 chez à La Carte Records. À écouter : Strange Desires.",
+        "whatsappMessage": "*Cure For Youth*\nÀ Los Angeles, Cure For Youth renoue avec les fondamentaux du post-punk : basses tendues, guitares réverbérées, synthétiseurs et mélodies nerveuses. Synthetic World est paru le 30 octobre 2026 chez à La Carte Records. À écouter : Strange Desires.\nhttps://cureforyouth.bandcamp.com/album/synthetic-world",
+        "source": "https://cureforyouth.bandcamp.com/album/synthetic-world",
+        "bandcamp": "https://cureforyouth.bandcamp.com/album/synthetic-world",
+        "youtubeId": null,
+        "albumUrl": "https://cureforyouth.bandcamp.com/album/synthetic-world",
+        "infoUrl": null
+      },
+      "sources": [
+        {
+          "url": "https://cureforyouth.bandcamp.com/album/synthetic-world",
+          "type": "primary",
+          "supports": "Album et identité"
+        },
+        {
+          "url": "https://cureforyouth.bandcamp.com/track/strange-desires",
+          "type": "primary",
+          "supports": "Morceau recommandé"
+        },
+        {
+          "url": "https://alacarterecords.com/products/cure-for-youth-synthetic-world",
+          "type": "primary",
+          "supports": "Label et sortie"
+        }
+      ],
+      "note": "Formation et crédit photographique non confirmés. Photo sélectionnée par l’éditeur."
     }
   }
 }

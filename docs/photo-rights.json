@@ -507,5 +507,15 @@
     "reviewed_on": "2027-01-01",
     "permission_evidence": null,
     "note": "Décision explicite de l’éditeur du 21/12/2026 : affichage externe autorisé par l’éditeur en attendant l’accord de la photographe ; aucune copie locale ni licence présumée. Crédit Sophie Barrott, source Musomuso."
+  },
+  {
+    "artist": "cure-for-youth-los-angeles",
+    "url": "https://f4.bcbits.com/img/0046162370_10.jpg",
+    "source": "https://cureforyouth.bandcamp.com/album/synthetic-world",
+    "credit": "Cure For Youth / Bandcamp — photographe non confirmé",
+    "note": "Décision explicite de l’éditeur du 21/12/2026 — lien distant uniquement, autorisation non confirmée.",
+    "status": "pending_editor_approved",
+    "reviewed_on": "2027-01-02",
+    "permission_evidence": null
   }
 ]
