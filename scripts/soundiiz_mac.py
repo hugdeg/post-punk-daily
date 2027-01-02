@@ -6,7 +6,7 @@ import sys
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.request import urlopen
-from sync_playlists import catalogue, track_title, norm, START
+from sync_playlists import catalogue, track_title, norm, START, SELECTIONS
 
 HOME = "https://soundiiz.com/webapp/home"
 PLAYLISTS = {
@@ -75,6 +75,53 @@ def reconcile(page, platform, band):
     return "ajout_verifie" if present(page, band["name"], title) else "ajout_non_confirme"
 
 
+def refresh_selections():
+    """The deployed catalogue and its editorial playlist selection must agree."""
+    with urlopen(SITE + "data/playlist-selections.json", timeout=20) as response:
+        raw = response.read(200_001)
+    if len(raw) > 200_000:
+        raise ValueError("playlist selection limit")
+    incoming = json.loads(raw)
+    if not isinstance(incoming, dict) or len(incoming) > 1000:
+        raise ValueError("playlist selection format")
+    for aid, selection in incoming.items():
+        if not isinstance(aid, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", aid) or not isinstance(selection, dict):
+            raise ValueError("playlist selection identity")
+        title = selection.get("title")
+        if not isinstance(title, str) or not title.strip() or len(title) > 300:
+            raise ValueError("playlist selection title")
+    SELECTIONS.clear()
+    SELECTIONS.update(incoming)
+
+
+CONFIRMED = ("ajout_verifie", "titre_deja_present")
+
+
+def recover_row(band, old, today, attempt):
+    """Retry only missing destinations, at most three times per day and title.
+
+    A change of editorial title invalidates earlier evidence. Reconciliation
+    always reopens the actual playlist before it attempts a write.
+    """
+    title = track_title(band)
+    same_title = old.get("track") == title
+    same_day = same_title and old.get("checked_date") == str(today)
+    row = {"id": band["id"], "name": band["name"], "track": title,
+           "checked_date": str(today), "attempts": {}}
+    for platform in PLAYLISTS:
+        count = old.get("attempts", {}).get(platform, 0) if same_day else 0
+        if same_day and (old.get(platform) in CONFIRMED or count >= 3):
+            row[platform] = old[platform]
+            row["attempts"][platform] = count
+            continue
+        row["attempts"][platform] = count + 1
+        try:
+            row[platform] = attempt(platform, band)
+        except Exception:
+            row[platform] = "session_ou_service_indisponible"
+    return row
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--login", action="store_true", help="open a private local browser for the owner to connect")
@@ -106,6 +153,9 @@ def main():
                 local = STATE / "published.html"
                 local.write_bytes(data)
                 bands = catalogue(local)
+                # Refuse writes when the live editorial selection cannot be read;
+                # a stale installed copy must not add the wrong track.
+                refresh_selections()
                 today = datetime.now(timezone.utc).date()
                 # Retry recent titles daily; older entries are not silently backfilled.
                 cutoff = max(START, (today - timedelta(days=7)).isoformat())
@@ -116,15 +166,7 @@ def main():
                 results = []
                 for b in sorted(selected, key=lambda x:x["date"]):
                     old = prior.get(b["id"], {})
-                    if old.get("checked_date") == str(today):
-                        results.append(old)
-                        continue
-                    row = {"id":b["id"], "name":b["name"], "track":track_title(b), "checked_date":str(today)}
-                    for platform in PLAYLISTS:
-                        try:
-                            row[platform] = reconcile(page, platform, b)
-                        except Exception:
-                            row[platform] = "session_ou_service_indisponible"
+                    row = recover_row(b, old, today, lambda platform, band: reconcile(page, platform, band))
                     results.append(row)
                     log.write_text(json.dumps({"rows":results}, ensure_ascii=False, indent=2))
                 print(json.dumps(results, ensure_ascii=False))

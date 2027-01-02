@@ -129,6 +129,30 @@ class LocalWorker(unittest.TestCase):
         self.assertFalse(exact_option("Select : British Rail Class 170 Turbostar (live), Static Caravan", "Static Caravan", "British Rail Class 170 Turbostar"))
         self.assertFalse(exact_option("Select : British Rail Class 170 Turbostar, Other Artist", "Static Caravan", "British Rail Class 170 Turbostar"))
 
+class LocalRecovery(unittest.TestCase):
+    def test_only_failed_destination_retried_and_budget_limited(self):
+        from soundiiz_mac import recover_row
+        old = {"track": TRACK["title"], "checked_date":"2027-01-02", "deezer":"titre_deja_present", "youtube":"session_ou_service_indisponible", "attempts":{"deezer":1,"youtube":2}}
+        result = recover_row(B, old, "2027-01-02", lambda platform, b: "ajout_non_confirme")
+        self.assertEqual(result["deezer"], "titre_deja_present")
+        self.assertEqual(result["attempts"], {"deezer":1,"youtube":3})
+        called = []
+        again = recover_row(B, result, "2027-01-02", lambda platform,b: called.append(platform))
+        self.assertEqual(called, [])
+        self.assertEqual(again["youtube"], "ajout_non_confirme")
+
+    def test_edited_title_invalidates_prior_local_attempts(self):
+        from soundiiz_mac import recover_row
+        old = {"track":"Old song", "checked_date":"2027-01-02", "deezer":"titre_deja_present", "youtube":"titre_deja_present", "attempts":{"deezer":3,"youtube":3}}
+        called = []
+        def check(platform, band):
+            called.append(platform)
+            return "titre_deja_present"
+        result = recover_row(B, old, "2027-01-02", check)
+        self.assertEqual(called, ["deezer","youtube"])
+        self.assertEqual(result["track"], TRACK["title"])
+        self.assertEqual(result["attempts"], {"deezer":1,"youtube":1})
+
 class TargetedPublication(unittest.TestCase):
     def test_only_published_artist(self):
         other = {**B, "id": "other"}

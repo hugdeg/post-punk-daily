@@ -54,9 +54,7 @@ Le programme facultatif utilise exclusivement l'interface web Soundiiz, dans un 
 Chromium local séparé et privé. Une connexion initiale doit être effectuée par le
 propriétaire ; aucun cookie n'est exporté ou envoyé à GitHub. Le programme contrôle
 le catalogue publié, les titres présents, les correspondances exactes ; il n'ouvre
-jamais les lecteurs. Les cas ambigus restent à vérifier. Les vérifications locales
-sont faites au premier passage de chaque jour et dès qu'un nouvel ID apparaît, sur
-les sept derniers jours. La playlist native Soundiiz reste également synchronisée
+jamais les lecteurs. Les cas ambigus restent à vérifier. Les vérifications locales sont faites sur les sept derniers jours, dès qu’un ID ou le titre éditorial change, et au maximum trois tentatives par destination non confirmée et par jour. Le worker recharge les choix de titres publiés avant toute opération. La playlist native Soundiiz reste également synchronisée
 le soir. Attention : les changements d'interface ou une session expirée peuvent
 interrompre le programme. Il n'a pas été exécuté sur le Mac du propriétaire.
 
