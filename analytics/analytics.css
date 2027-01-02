@@ -101,3 +101,5 @@
  #project .project-task-body .project-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:350px){.action-row{align-items:flex-start}.action-domain{font-size:11px}.action-details{font-size:11px;padding:7px}.action-focus-heading{gap:6px}#project .project-task-body .project-controls{grid-template-columns:minmax(0,1fr)}}
+
+.login .remember-session{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:13px}.login .remember-session input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--red)}

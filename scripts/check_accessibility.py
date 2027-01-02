@@ -28,11 +28,14 @@ def mock(route):
         if "/ppd-community" in req.url:
             data={"results":[{"artist_id":ids[0],"likes":1,"mixed":0,"dislikes":0}],"comments":[],"votes":[]}
         elif "/auth/v1/token" in req.url:
-            data={"access_token":"synthetic-fixture-not-a-real-token"}
+            if "grant_type=refresh_token" in req.url:
+                assert body["refresh_token"]=="synthetic-refresh"
+                data={"access_token":"synthetic-mfa-fixture","refresh_token":"synthetic-refresh","expires_in":3600}
+            else: data={"access_token":"synthetic-fixture-not-a-real-token"}
         elif "/challenge" in req.url:
             data={"id":fixture_id}
         elif "/verify" in req.url:
-            data={"access_token":"synthetic-mfa-fixture"}
+            data={"access_token":"synthetic-mfa-fixture","refresh_token":"synthetic-refresh","expires_in":3600}
         elif "/ppd-analytics-admin" in req.url:
             action=body.get("action")
             if action=="auth-status":
@@ -209,6 +212,7 @@ try:
                 p.locator("#email").fill("fixture@example.invalid");p.locator("#password").fill("synthetic-not-a-password")
                 p.locator("#loginForm button").click();expect(p.locator("#mfaCode")).to_be_visible()
                 focused(p,"#mfaCode");axe(p,"administration MFA simulée")
+                assert p.evaluate("localStorage.getItem('ppd-admin-session-v1')") is None
                 p.locator("#mfaCode").fill("123456");p.locator("#mfaForm button").click()
                 expect(p.locator("#dash")).to_be_visible();focused(p,"#dash h1")
                 expect(p.locator("#suggestionList")).to_contain_text("PunkFan")
@@ -312,6 +316,29 @@ try:
                 expect(short).to_have_value("Valider le test")
                 expect(save).to_be_disabled()
                 reflow(p,"administration tableau de bord");axe(p,"administration tableau de bord simulé")
+                stored=p.evaluate("JSON.parse(localStorage.getItem('ppd-admin-session-v1'))")
+                assert stored["refresh_token"]=="synthetic-refresh" and "password" not in stored and "code" not in stored
+                p.reload(wait_until="networkidle")
+                expect(p.locator("#dash")).to_be_visible()
+                expect(p.locator("#myActionList")).to_contain_text("Valider le test")
+                tab=p.context.new_page();tab.route("https://**/*",mock);tab.goto(base+"analytics/",wait_until="networkidle")
+                expect(tab.locator("#dash")).to_be_visible()
+                expect(tab.locator("#login")).to_be_hidden()
+                tab.evaluate("const s=JSON.parse(localStorage.getItem('ppd-admin-session-v1'));s.expiresAt=Date.now()-1;localStorage.setItem('ppd-admin-session-v1',JSON.stringify(s))")
+                tab.reload(wait_until="networkidle");expect(tab.locator("#dash")).to_be_visible()
+                assert tab.evaluate("JSON.parse(localStorage.getItem('ppd-admin-session-v1')).expiresAt > Date.now()+60000")
+                tab.locator("#logout").click();expect(tab.locator("#login")).to_be_visible()
+                expect(p.locator("#login")).to_be_visible();expect(p.locator("#dash")).to_be_hidden()
+                assert p.evaluate("localStorage.getItem('ppd-admin-session-v1')") is None
+                tab.close()
+                p.reload(wait_until="networkidle");expect(p.locator("#login")).to_be_visible()
+                p.locator("#rememberSession").uncheck()
+                p.locator("#email").fill("fixture@example.invalid");p.locator("#password").fill("synthetic-not-a-password")
+                p.locator("#loginForm button").click();expect(p.locator("#mfaCode")).to_be_visible()
+                p.locator("#mfaCode").fill("123456");p.locator("#mfaForm button").click();expect(p.locator("#dash")).to_be_visible()
+                assert p.evaluate("localStorage.getItem('ppd-admin-session-v1')") is None
+                p.reload(wait_until="networkidle");expect(p.locator("#dash")).to_be_hidden();expect(p.locator("#login")).to_be_visible()
+                print("PASS remembered MFA session, reload, second tab, sign-out propagation and opt-out",flush=True)
             p.close()
         # Cover the menu breakpoint, tablet, laptop and wide desktop in BOTH languages.
         # All writes and external network traffic remain mocked by new_page.

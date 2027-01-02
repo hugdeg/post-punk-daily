@@ -25,3 +25,10 @@ Pour créer ou maintenir une tâche privée dans ppd_project_tasks :
 L'administration permet de modifier le responsable, le résumé, le statut,
 la priorité et l'échéance avec validation explicite et contrôle de concurrence.
 Le statut, la priorité et l'échéance conservent leur historique existant.
+
+## Connexion sur un appareil personnel
+
+- Option « Rester connecté » proposée par défaut : la session Supabase confirmée MFA est conservée dans le stockage local du navigateur pour 7 jours maximum côté interface (ou moins si Supabase la révoque). Aucun mot de passe, code TOTP ou secret d’enrôlement n’est conservé.
+- Les onglets de même origine et même profil partagent la session, avec rotation sous Web Locks. La session et le niveau MFA sont vérifiés par le serveur avant l’ouverture et à chaque nouveau jeton. L’accès privé et les politiques MFA/RLS restent inchangés.
+- Déconnexion : suppression de la session locale, notification aux autres onglets et révocation Supabase de la session courante. Sur un appareil partagé, décocher l’option. Un navigateur séparé, une application web installée isolée ou la suppression des données du site peuvent nécessiter une nouvelle authentification.
+- En cas d’indisponibilité réseau temporaire, la session mémorisée est conservée et peut être revérifiée. Si stockage local ou Web Locks indisponibles, seule la page ouverte conserve la connexion.

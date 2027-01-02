@@ -3,19 +3,58 @@ let token=null,meta=[],report=null,epoch=0,authRound=0,factorId=null;
 const el=(tag,txt="",cls="")=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e};
 const n=x=>Number(x)||0,fmt=x=>n(x).toLocaleString("fr-FR"),date=d=>d.toISOString().slice(0,10),title=x=>meta.find(m=>m.id===x)?.name||x;
 const names={whatsapp:"WhatsApp",facebook:"Facebook",x:"X",direct:"Accès direct",external:"Site externe",partage:"Partage natif",copie:"Lien copié",mobile:"Smartphone",tablet:"Tablette",desktop:"Ordinateur",bc:"Bandcamp",yt:"YouTube",spotify:"Spotify",deezer:"Deezer",qobuz:"Qobuz",ig:"Instagram",fb:"Facebook",wa:"WhatsApp",sc:"SoundCloud",apple:"Apple Music",tt:"TikTok",bsky:"Bluesky",web:"Site officiel",links:"Liens",native:"Autres",all:"Découvertes",albums:"Albums",concerts:"Concerts",genre:"Genre",country:"Pays",date:"Date",sort:"Tri",q:"Recherche"};
-async function request(path,body,access,method="POST"){const r=await fetch(base+path,{method,cache:"no-store",headers:{apikey:key,"Content-Type":"application/json",...(access?{Authorization:"Bearer "+access}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});let j;try{j=await r.json()}catch{j={}}if(!r.ok){const e=Error(j.error_description||j.msg||j.error||"HTTP "+r.status);e.status=r.status;throw e}return j}
-async function api(body){if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-analytics-admin",body,token)}
+async function request(path,body,access,method="POST"){const r=await fetch(base+path,{method,cache:"no-store",...(path.startsWith("/auth/v1/")||body?.action==="auth-status"?{signal:AbortSignal.timeout(20000)}:{}),headers:{apikey:key,"Content-Type":"application/json",...(access?{Authorization:"Bearer "+access}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{})});let j;try{j=await r.json()}catch{j={}}if(!r.ok){const e=Error(j.error_description||j.msg||j.error||"HTTP "+r.status);e.status=r.status;throw e}return j}
+const adminSession=window.PPDAdminSession.create({request,storage:(()=>{try{return window.localStorage}catch{return null}})(),locks:navigator.locks});
+async function freshAccess(){
+ const round=authRound;
+ if(!token||!adminSession.hasSession())throw Error("Connexion nécessaire");
+ try{const t=await adminSession.fresh();if(round!==authRound)throw Error("Connexion interrompue");token=t;return t}
+ catch(e){if(round===authRound&&e.sessionExpired)logout("Session expirée ou accès non autorisé.");throw e}
+}
+async function privateRequest(path,body,method="POST"){
+ const round=authRound,t=await freshAccess();if(round!==authRound)throw Error("Connexion interrompue");
+ try{return await request(path,body,t,method)}catch(e){if(e.status===401&&round===authRound){await adminSession.invalidate();if(round===authRound)logout("Session expirée ou accès non autorisé.")}throw e}
+}
+async function api(body){if(body.action==="auth-status")return request("/functions/v1/ppd-analytics-admin",body,token);return privateRequest("/functions/v1/ppd-analytics-admin",body)}
+
 const uuid=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
 function clearMfa(){factorId=null;$("mfaCode").value="";$("mfaSecret").value="";$("mfaQr").removeAttribute("src");$("mfaQr").hidden=true;$("mfaDetails").hidden=true;$("mfaSetup").hidden=true;$("mfaForm").hidden=true;$("mfaFactor").replaceChildren();$("mfaFactor").hidden=true;$("mfaFactorLabel").hidden=true;$("mfaEnroll").hidden=false;$("mfaStatus").textContent=""}
-function logout(msg=""){clearReliability();clearVivier();clearPhotoRights();token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if(typeof window!=="undefined")window.PPDContinuity?.reset();if($("backupStatus"))$("backupStatus").textContent="";if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("projectSearch").value="";$("projectAreaFilter").replaceChildren();$("projectStatusFilter").value="active";$("projectPriorityFilter").value="";$("projectOwnerFilter").value="";$("myActionStatus").textContent="";projectLoadRound++;$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","myActionCounts","myActionList","myPlannedActions","insights"])$(id).replaceChildren()}
-async function revokeAndLogout(msg="Déconnecté."){const t=token;logout(msg);if(t)request("/auth/v1/logout?scope=local",{},t).catch(()=>{})}
+function logout(msg=""){adminSession.reset();clearReliability();clearVivier();clearPhotoRights();token=null;report=null;epoch++;discoveryRound++;discoveryHasPending=false;clearRss();if(typeof window!=="undefined")window.PPDContinuity?.reset();if($("backupStatus"))$("backupStatus").textContent="";if($("discoveryStatus")){$("discoveryStatus").textContent="";$("discoveryJson").value="";$("discoveryRuns").replaceChildren()}$("publicationStatus").textContent="";$("projectStatus").textContent="";$("projectFilterCount").textContent="";$("projectSearch").value="";$("projectAreaFilter").replaceChildren();$("projectStatusFilter").value="active";$("projectPriorityFilter").value="";$("projectOwnerFilter").value="";$("myActionStatus").textContent="";projectLoadRound++;$("suggestionBadge").textContent="";$("suggestionStatus").textContent="";authRound++;clearMfa();$("password").value="";$("mfaPanel").hidden=true;$("dash").hidden=true;$("login").hidden=false;$("logout").hidden=true;$("authStatus").textContent=msg;$("email").focus();for(const id of ["kpis","timeline","sources","devices","platforms","shares","navigation","filterStats","artistRows","commentList","suggestionList","publicationList","publicationNetworkSummary","projectTasks","projectSummary","myActionCounts","myActionList","myPlannedActions","insights"])$(id).replaceChildren()}
+async function revokeAndLogout(msg="Déconnecté."){
+ const t=token;const ending=adminSession.end(t);
+ // Hide private data immediately. Do not reset the manager before its locked
+ // logout has read and removed the last rotated pair.
+ const round=++authRound;token=null;clearMfa();$("dash").hidden=true;$("mfaPanel").hidden=true;$("login").hidden=false;$("logout").hidden=true;
+ $("authStatus").textContent="Déconnexion…";$("loginForm").querySelectorAll("button").forEach(b=>b.disabled=true);
+ try{await ending;if(round===authRound)logout(msg)}catch{if(round===authRound)logout("Déconnecté de cette page ; révocation serveur non confirmée.")}
+ finally{$("loginForm").querySelectorAll("button").forEach(b=>b.disabled=false)}
+}
+async function confirmSession(j,round){
+ const persisted=await adminSession.start(j,$("rememberSession").checked);
+ if(round!==authRound)return;
+ if($("rememberSession").checked&&!persisted)$("loginHint").textContent="Le navigateur ne permet pas de garder cette connexion entre les pages.";
+ try{await openDashboard(round)}catch(e){if(round!==authRound)return;
+  token=null;clearMfa();$("mfaPanel").hidden=true;$("login").hidden=false;$("dash").hidden=true;
+  $("authStatus").textContent="Connexion vérifiée, mais le tableau de bord est momentanément indisponible.";$("restoreSession").hidden=false}
+}
+async function restoreAdmin(){
+ const round=++authRound,buttons=$("loginForm").querySelectorAll("button");
+ buttons.forEach(b=>b.disabled=true);$("restoreSession").hidden=true;
+ $("authStatus").textContent="Vérification de la connexion…";
+ try{const t=await adminSession.restore();if(round!==authRound)return;if(!t){$("authStatus").textContent="";return}token=t;await openDashboard(round)}
+ catch(e){if(round!==authRound)return;if(e.sessionExpired){logout("Session expirée. Reconnecte-toi.");return}
+ // A temporary network error must not discard a remembered session.
+ token=null;$("authStatus").textContent="Connexion enregistrée, mais vérification momentanément impossible.";$("restoreSession").hidden=false}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
 async function openDashboard(round){if(round!==authRound)return;await loadReport(true);if(round!==authRound)return;try{localStorage.setItem("ppd-audience",JSON.stringify({value:"no",version:3,at:Date.now()}))}catch{}clearMfa();$("mfaPanel").hidden=true;$("login").hidden=true;$("dash").hidden=false;$("logout").hidden=false;$("authStatus").textContent="";$("dash").querySelector("h1").setAttribute("tabindex","-1");$("dash").querySelector("h1").focus();await loadProject();if(round!==authRound)return;await loadComments();await loadSuggestions();await loadPublications();await loadDiscoveryJobs();loadReliability();if(round===authRound){loadRss();loadPhotoRights();loadVivier();refreshVivierRun();if(typeof window!=="undefined"&&window.location.hash==="#vivier")$("vivier")?.scrollIntoView?.()}}
 function showMfa(status){clearMfa();$("login").hidden=true;$("dash").hidden=true;$("logout").hidden=true;$("mfaPanel").hidden=false;const factors=(status.factors||[]).filter(f=>uuid(f.id)&&f.factor_type==="totp");if(factors.length){$("mfaMessage").textContent="Saisis le code affiché dans ton application d’authentification.";$("mfaForm").hidden=false;for(const f of factors){const option=el("option",f.friendly_name||"Post-Punk Daily");option.value=f.id;$("mfaFactor").append(option)}factorId=factors[0].id;$("mfaFactor").hidden=factors.length<2;$("mfaFactorLabel").hidden=factors.length<2;$("mfaCode").focus()}else{$("mfaMessage").textContent="Configure cette protection une seule fois pour accéder au tableau de bord.";$("mfaSetup").hidden=false;$("mfaEnroll").focus()}}
-async function login(){const email=$("email").value.trim(),password=$("password").value;if(!$("email").checkValidity()||!password){$("authStatus").textContent="Renseigne ton adresse et ton mot de passe.";return}const round=++authRound,buttons=$("loginForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("authStatus").textContent="Connexion…";try{const j=await request("/auth/v1/token?grant_type=password",{email,password});if(round!==authRound)return;if(!j.access_token)throw Error("Session absente");token=j.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2===true)await openDashboard(round);else showMfa(status)}catch(e){if(round===authRound)await revokeAndLogout("Connexion impossible : "+e.message)}finally{$("password").value="";buttons.forEach(b=>b.disabled=false)}}
+async function login(){const email=$("email").value.trim(),password=$("password").value;if(!$("email").checkValidity()||!password){$("authStatus").textContent="Renseigne ton adresse et ton mot de passe.";return}adminSession.reset();$("restoreSession").hidden=true;const round=++authRound,buttons=$("loginForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("authStatus").textContent="Connexion…";try{const j=await request("/auth/v1/token?grant_type=password",{email,password});if(round!==authRound)return;if(!j.access_token)throw Error("Session absente");token=j.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2===true)await confirmSession(j,round);else showMfa(status)}catch(e){if(round===authRound)await revokeAndLogout("Connexion impossible : "+e.message)}finally{$("password").value="";buttons.forEach(b=>b.disabled=false)}}
 $("mfaEnroll").onclick=async()=>{if(!token)return;const round=authRound;const button=$("mfaEnroll");button.disabled=true;$("mfaStatus").textContent="Préparation…";try{const r=await request("/auth/v1/factors",{factor_type:"totp",friendly_name:"Post-Punk Daily "+new Date().toISOString().slice(0,19),issuer:"Post-Punk Daily"},token);if(round!==authRound)return;if(!uuid(r.id)||!r.totp||typeof r.totp.secret!=="string")throw Error("Configuration indisponible");factorId=r.id;const qr=r.totp.qr_code;if(typeof qr==="string"&&qr.startsWith("<svg")){$("mfaQr").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr);$("mfaQr").hidden=false}$("mfaSecret").value=r.totp.secret;$("mfaDetails").hidden=false;$("mfaForm").hidden=false;button.hidden=true;$("mfaStatus").textContent="Ajoute la clé à ton application, puis saisis son code.";$("mfaSecret").focus()}catch(e){if(round===authRound)$("mfaStatus").textContent="Configuration impossible : "+e.message}finally{button.disabled=false}};
 $("mfaFactor").onchange=()=>{factorId=$("mfaFactor").value};
-$("mfaForm").onsubmit=async e=>{e.preventDefault();if(!token||!uuid(factorId))return;const code=$("mfaCode").value.trim();if(!/^\d{6}$/.test(code))return;const round=authRound,buttons=$("mfaForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("mfaStatus").textContent="Vérification…";try{const path="/auth/v1/factors/"+encodeURIComponent(factorId);const challenge=await request(path+"/challenge",{},token);if(round!==authRound)return;if(!uuid(challenge.id))throw Error("Vérification indisponible");const result=await request(path+"/verify",{challenge_id:challenge.id,code},token);if(round!==authRound)return;if(!result.access_token)throw Error("Session de vérification absente");token=result.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2!==true)throw Error("Double authentification non confirmée");await openDashboard(round)}catch(e){if(round===authRound)$("mfaStatus").textContent="Vérification impossible. Vérifie le code ou reconnecte-toi."}finally{$("mfaCode").value="";buttons.forEach(b=>b.disabled=false)}};
-$("loginForm").onsubmit=e=>{e.preventDefault();login()};$("mfaCancel").onclick=()=>revokeAndLogout();$("logout").onclick=()=>revokeAndLogout();
+$("mfaForm").onsubmit=async e=>{e.preventDefault();if(!token||!uuid(factorId))return;const code=$("mfaCode").value.trim();if(!/^\d{6}$/.test(code))return;const round=authRound,buttons=$("mfaForm").querySelectorAll("button");buttons.forEach(b=>b.disabled=true);$("mfaStatus").textContent="Vérification…";try{const path="/auth/v1/factors/"+encodeURIComponent(factorId);const challenge=await request(path+"/challenge",{},token);if(round!==authRound)return;if(!uuid(challenge.id))throw Error("Vérification indisponible");const result=await request(path+"/verify",{challenge_id:challenge.id,code},token);if(round!==authRound)return;if(!result.access_token)throw Error("Session de vérification absente");token=result.access_token;const status=await api({action:"auth-status"});if(round!==authRound)return;if(status.aal2!==true)throw Error("Double authentification non confirmée");await confirmSession(result,round)}catch(e){if(round===authRound)$("mfaStatus").textContent="Vérification impossible. Vérifie le code ou reconnecte-toi."}finally{$("mfaCode").value="";buttons.forEach(b=>b.disabled=false)}};
+$("loginForm").onsubmit=e=>{e.preventDefault();login()};$("mfaCancel").onclick=()=>revokeAndLogout();$("logout").onclick=()=>revokeAndLogout();$("restoreSession").onclick=restoreAdmin;
+if(!adminSession.canRemember){$("rememberSession").checked=false;$("rememberSession").disabled=true;$("loginHint").textContent="Ce navigateur ne permet pas de mémoriser la connexion."}
 function preset(days){let end=new Date(),start=new Date(end);start.setUTCDate(end.getUTCDate()-days+1);$("from").value=date(start);$("to").value=date(end);document.querySelectorAll("[data-days]").forEach(b=>{const selected=Number(b.dataset.days)===days;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected))})}
 preset(30);
 async function loadMeta(){const r=await fetch("../data/artists-meta.json",{cache:"no-cache"});if(!r.ok)throw Error("Catalogue indisponible");meta=await r.json();const add=(id,items)=>{for(const [v,t] of items){const o=el("option",t);o.value=v;$(id).append(o)}};add("artist",meta.map(x=>[x.id,x.name]).sort((a,b)=>a[1].localeCompare(b[1])));for(const [id,values] of [["genre",meta.flatMap(x=>x.genres)],["country",meta.map(x=>x.country)]])add(id,[...new Set(values.filter(Boolean))].sort().map(x=>[x,x]))}
@@ -119,8 +158,8 @@ async function loadReliability(){
  status.textContent="Actualisation…";
  try{
   const [queue,rows]=await Promise.all([
-   request("/rest/v1/ppd_publication_queue?select=artist_id,state,attempts,next_attempt_at,commit_sha,code,updated_at,verified_at&order=updated_at.desc&limit=50",undefined,t,"GET"),
-   request("/rest/v1/ppd_playlist_status?select=artist_id,discovery_date,track,deezer,youtube,soundiiz,checked_at,deezer_last_present_at,youtube_last_present_at&order=discovery_date.desc&limit=50",undefined,t,"GET")]);
+   privateRequest("/rest/v1/ppd_publication_queue?select=artist_id,state,attempts,next_attempt_at,commit_sha,code,updated_at,verified_at&order=updated_at.desc&limit=50",undefined,"GET"),
+   privateRequest("/rest/v1/ppd_playlist_status?select=artist_id,discovery_date,track,deezer,youtube,soundiiz,checked_at,deezer_last_present_at,youtube_last_present_at&order=discovery_date.desc&limit=50",undefined,"GET")]);
   if(!token||authRound!==round||serial!==reliabilityRound)return;
   out.replaceChildren();play.replaceChildren();
   status.textContent=queue.length?queue.filter(x=>x.state==="awaiting_approval").length+" proposition(s) à valider · "+queue.filter(x=>["prepared","committed","blocked"].includes(x.state)).length+" publication(s) en attente ou bloquée(s) · "+queue.filter(x=>x.state==="verified").length+" page(s) vérifiée(s)":"Aucune fiche inscrite dans la nouvelle file.";
@@ -311,7 +350,7 @@ const projectOwners={human:"À ma charge",system:"Système / IA",unclassified:"R
 const projectDomains={"Veille musicale":"Identification","Publication automatique":"Publication","Fiches artistes":"Fiches artistes","Multiréseaux":"Réseaux sociaux","Sécurité RGPD":"Sécurité / droits","Socle web":"Site web","Qualité éditoriale":"Éditorial","Pilotage":"Administration","Refonte visuelle":"Design","Participation":"Contributions","Identité et nom":"Identité","Playlists":"Playlists","Communication":"Communication","Statistiques":"Statistiques","SEO":"SEO"};
 const projectOpen=t=>["a_faire","en_cours","a_verifier"].includes(t.status);
 const projectNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const projectHeaders=()=>({apikey:key,Authorization:"Bearer "+token});
+const projectHeaders=async()=>({apikey:key,Authorization:"Bearer "+await freshAccess()});
 const projectDate=x=>x?new Date(x+"T12:00:00Z").toLocaleDateString("fr-FR"):"Non définie";
 const projectToday=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});
 let projectLoadRound=0;
@@ -346,13 +385,13 @@ function projectStateBadge(t){
  return el("span",projectLabels[t.status]||t.status,"project-state "+(Object.hasOwn(projectLabels,t.status)?t.status:"other"));
 }
 async function projectGet(path){
- const r=await fetch(base+"/rest/v1/"+path,{headers:projectHeaders(),cache:"no-store"});
+ const r=await fetch(base+"/rest/v1/"+path,{headers:await projectHeaders(),cache:"no-store"});
  if(!r.ok)throw Error("HTTP "+r.status);
  return r.json();
 }
 async function projectSave(t,changes){
  if(!token||!t.updated_at)throw Error("Actualiser avant de modifier");
- const r=await fetch(base+"/rest/v1/ppd_project_tasks?id=eq."+encodeURIComponent(t.id)+"&updated_at=eq."+encodeURIComponent(t.updated_at),{method:"PATCH",headers:{...projectHeaders(),"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(changes)});
+ const r=await fetch(base+"/rest/v1/ppd_project_tasks?id=eq."+encodeURIComponent(t.id)+"&updated_at=eq."+encodeURIComponent(t.updated_at),{method:"PATCH",headers:{...await projectHeaders(),"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(changes)});
  if(!r.ok)throw Error("HTTP "+r.status);
  const rows=await r.json();if(!Array.isArray(rows)||rows.length!==1)throw Error("Modification non confirmée (action possiblement modifiée ailleurs) : actualiser.");
 }
@@ -508,7 +547,7 @@ $("projectSearch").oninput=applyProjectFilter;
 async function loadBackupStatus(){
  const out=$("backupStatus"),b=$("backupRefresh"),round=authRound;
  if(!token||!out||b.disabled)return;b.disabled=true;out.textContent="Vérification…";
- try{const r=await request("/rest/v1/rpc/ppd_backup_status",{},token);
+ try{const r=await privateRequest("/rest/v1/rpc/ppd_backup_status",{});
  if(!token||round!==authRound)return;
  if(!r||!Number.isInteger(r.count)||r.count<0)throw Error("Réponse inattendue");
  if(!r.count){out.textContent="Aucune copie interne disponible.";return}
@@ -564,20 +603,20 @@ async function loadRss(){
  if(!Number.isFinite(Date.parse(r.generated_at))||!Array.isArray(r.sources)||r.sources.length>100||!r.sources.every(x=>x&&typeof x.status==="string")||!Array.isArray(r.candidates)||r.candidates.length>30||!r.candidates.every(validRssCandidate))throw Error("Rapport invalide");
  if(!token||round!==authRound)return;
  r.candidates=r.candidates.filter(c=>!excludedEditorialSource(c));r.sources=r.sources.filter(c=>!excludedEditorialSource(c));
- let hints=null;try{const result=await request("/rest/v1/rpc/ppd_rss_hints",{p_titles:r.candidates.map(c=>c.title)},token);if(Array.isArray(result)&&result.length===r.candidates.length&&result.every(x=>typeof x==="boolean"))hints=result}catch{}
+ let hints=null;try{const result=await privateRequest("/rest/v1/rpc/ppd_rss_hints",{p_titles:r.candidates.map(c=>c.title)});if(Array.isArray(result)&&result.length===r.candidates.length&&result.every(x=>typeof x==="boolean"))hints=result}catch{}
  if(!token||round!==authRound)return;renderRss(r,hints);
  if($("watchStatus")){
  if(!Array.isArray(r.watch)||r.watch.length>600||!r.watch.every(validWatch)||!Array.isArray(r.watch_sources)||r.watch_sources.length>100||!r.watch_sources.every(x=>x&&typeof x.status==="string")){
  $("watchStatus").textContent="Rapport de veille indisponible ou ancien : attendre la prochaine collecte.";return;
  }
- let matches=null;try{matches=await request("/rest/v1/rpc/ppd_watch_hints",{p_rows:r.watch.map(c=>({kind:c.kind,title:c.title}))},token)}catch{}
+ let matches=null;try{matches=await privateRequest("/rest/v1/rpc/ppd_watch_hints",{p_rows:r.watch.map(c=>({kind:c.kind,title:c.title}))})}catch{}
  if(!token||round!==authRound)return;renderWatch(r,matches);
  }
  }catch(e){if(token&&round===authRound)$("rssStatus").textContent="Collecte indisponible : "+e.message}finally{$("rssRefresh").disabled=false}
 }
 if($("watchRefresh"))$("watchRefresh").onclick=loadRss;
 if($("rssRefresh")){$("rssRefresh").onclick=loadRss;$("rssCopy").onclick=async()=>{if(!token)return;try{await navigator.clipboard.writeText($("rssPrompt").value);$("rssStatus").textContent+=" · Sélection copiée."}catch{$("rssPrompt").focus();$("rssPrompt").select();$("rssStatus").textContent+=" · Copie manuelle : texte sélectionné."}}}
-const discoveryApi=body=>{if(!token)throw Error("Connexion nécessaire");return request("/functions/v1/ppd-discovery-publish",body,token)};
+const discoveryApi=body=>privateRequest("/functions/v1/ppd-discovery-publish",body);
 let discoveryRound=0,discoveryHasPending=false,discoveryFetching=false;
 function discoveryLink(url,label){const a=el("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
 const discoveryStates={dispatching:"Déclenchement en cours",dispatched:"Workflow lancé",failed:"Échec confirmé",uncertain:"À vérifier avant relance",published:"Publication vérifiée"};
@@ -797,7 +836,11 @@ if($("vivierQualify")){
 }
 
 setInterval(()=>{if(token&&!document.hidden&&discoveryHasPending)loadDiscoveryJobs()},30000);
-document.addEventListener("visibilitychange",()=>{if(token&&!document.hidden)loadDiscoveryJobs()});
+document.addEventListener("visibilitychange",()=>{if(token&&!document.hidden&&!$("dash").hidden)loadDiscoveryJobs()});
+window.addEventListener("storage",e=>{if((e.key===window.PPDAdminSession.storageKey||e.key===null)&&adminSession.isSharedChange())logout("Session fermée dans un autre onglet.")});
+window.addEventListener("pageshow",e=>{if(e.persisted&&token&&!$("dash").hidden)freshAccess().catch(()=>{})});
+setInterval(()=>{if(token&&!document.hidden&&!$("dash").hidden)freshAccess().catch(()=>{})},30000);
+restoreAdmin();
 })();
 
 

@@ -29,7 +29,7 @@ const sample=[
  {id:8,task_code:'MR-001',chantier:'Multiréseaux',title:'Facebook — suivre la page officielle de Groupe fictif depuis Post-Punk Daily [FB-FOLLOW:groupe-fictif]',status:'a_faire',priority:'P2'}
 ];
 const patches=[];let conflict=false,historyError=false;
-const ctx=vm.createContext({el,$,document:{createElement:tag=>el(tag)},URL,Date,Map,Set,authRound:1,key:'synthetic',token:'synthetic',base:'https://example.invalid',fetch:async(url,opt)=>({ok:!(historyError&&url.includes('history')),status:503,json:async()=>{if(opt?.method==='PATCH'){patches.push({url,body:JSON.parse(opt.body)});if(conflict)return [];Object.assign(sample[0],JSON.parse(opt.body));return [sample[0]]}return url.includes('history')?[]:sample}})});
+const ctx=vm.createContext({el,$,document:{createElement:tag=>el(tag)},URL,Date,Map,Set,authRound:1,freshAccess:async()=>ctx.token,key:'synthetic',token:'synthetic',base:'https://example.invalid',fetch:async(url,opt)=>({ok:!(historyError&&url.includes('history')),status:503,json:async()=>{if(opt?.method==='PATCH'){patches.push({url,body:JSON.parse(opt.body)});if(conflict)return [];Object.assign(sample[0],JSON.parse(opt.body));return [sample[0]]}return url.includes('history')?[]:sample}})});
 vm.runInContext(section,ctx);
 await vm.runInContext('loadProject()',ctx);
 const visible=()=>nodes.projectTasks.querySelectorAll('.project-task').filter(x=>!x.hidden);

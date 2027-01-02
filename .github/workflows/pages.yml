@@ -119,6 +119,7 @@ jobs:
           node --test tests/vivier-admin.test.mjs tests/vivier-editorial.test.mjs
           node --test tests/photo-rights-admin.test.mjs
           node scripts/check_project_dashboard.mjs
+          node scripts/check_admin_session.mjs
           node scripts/check_social_live.mjs
           node scripts/check_publication_admin.mjs
           node --test tests/reliability_admin.test.mjs
