@@ -33,6 +33,23 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError): github_id_token()
             request.assert_not_called()
 
+    def test_read_only_recovery_retries_transient_errors_never_writes(self):
+        from publish import Transport
+        for action in ("probe", "pending_site"):
+            with patch("facebook_after_site.github_id_token",return_value="test"),patch("facebook_after_site.request",side_effect=[Transport(503),Transport(),{"artists":[]}]) as request,patch("facebook_after_site.time.sleep") as sleep:
+                self.assertEqual(GitHubLedger().call(action),{"artists":[]})
+                self.assertEqual(request.call_count,3)
+                self.assertEqual(sleep.call_count,2)
+        for action in ("prepare", "claim_site", "finish", "pending_site"):
+            status=403 if action=="pending_site" else 503
+            with patch("facebook_after_site.github_id_token",return_value="test"),patch("facebook_after_site.request",side_effect=Transport(status)) as request,patch("facebook_after_site.time.sleep") as sleep:
+                with self.assertRaises(Transport): GitHubLedger().call(action)
+                self.assertEqual(request.call_count,1)
+                sleep.assert_not_called()
+        with patch("facebook_after_site.github_id_token",return_value="test"),patch("facebook_after_site.request",side_effect=Transport(503)) as request,patch("facebook_after_site.time.sleep"):
+            with self.assertRaises(Transport): GitHubLedger().call("pending_site")
+            self.assertEqual(request.call_count,3)
+
     def test_explicit_recovery_after_day_boundary(self):
         message="Approve rights\n\nPPD-Facebook-Artist: example\n"
         self.assertEqual(push_explicit_artist(message),"example")

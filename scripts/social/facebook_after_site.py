@@ -9,7 +9,7 @@ from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit, urljoin
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from catalog import BASE, catalog
-from publish import request, required, meta_id, WORKER
+from publish import request, required, meta_id, WORKER, Transport
 from facebook_pythies_once import confirm_photo
 from facebook_static_caravan_once import PAGE, read_graph, run
 from publish import publish_facebook, OPENER, GRAPH
@@ -34,7 +34,18 @@ def github_id_token():
 
 class GitHubLedger:
     def call(self,action,**kw):
-        return request(WORKER,dict(action=action,**kw),extra={"X-PPD-OIDC":github_id_token()})
+        # Only read-only calls can safely retry an unavailable upstream.
+        # Claims and writes must never be replayed automatically.
+        attempts = 3 if action in ("probe", "pending_site") else 1
+        for attempt in range(attempts):
+            try:
+                return request(WORKER,dict(action=action,**kw),extra={"X-PPD-OIDC":github_id_token()})
+            except Transport as exc:
+                transient = exc.status is None or exc.status in (408,429) or 500 <= exc.status < 600
+                if not transient or attempt+1 == attempts:
+                    raise
+                print("Facebook recovery: retrying read-only " + action)
+                time.sleep(2**attempt)
 
 def push_explicit_artist(message):
     # A narrowly scoped one-off request from the authorized main-branch commit.
