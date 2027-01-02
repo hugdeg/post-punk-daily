@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T12:50:13.808735+00:00",
+  "generated_at": "2027-01-02T11:29:43.366912+00:00",
   "window_days": 14,
   "sources": [
     {
@@ -66,7 +66,7 @@
       "status": "ok",
       "entries": 10,
       "undated": 0,
-      "matches": 0
+      "matches": 1
     },
     {
       "source": "DIY",
@@ -107,6 +107,17 @@
         "new wave"
       ],
       "score": 3,
+      "published_catalogue_hint": []
+    },
+    {
+      "title": "The Effigies – Fire. Aim. Ready.",
+      "url": "https://auralaggravation.com/2027/01/01/the-effigies-fire-aim-ready/",
+      "source": "Aural Aggravation",
+      "published": "2027-01-01T23:09:12+00:00",
+      "genres_signals": [
+        "punk"
+      ],
+      "score": 1,
       "published_catalogue_hint": []
     },
     {
@@ -159,6 +170,22 @@
     }
   ],
   "watch": [
+    {
+      "kind": "album",
+      "title": "The Effigies – Fire. Aim. Ready.",
+      "url": "https://auralaggravation.com/2027/01/01/the-effigies-fire-aim-ready/",
+      "source": "Aural Aggravation",
+      "published": "2027-01-01T23:09:12+00:00",
+      "evidence": "press"
+    },
+    {
+      "kind": "album",
+      "title": "Watch: ‘One on One’ by Strawberry Lake",
+      "url": "https://auralaggravation.com/2027/01/01/watch-one-on-one-by-strawberry-lake/",
+      "source": "Aural Aggravation",
+      "published": "2027-01-01T21:45:28+00:00",
+      "evidence": "press"
+    },
     {
       "kind": "album",
       "title": "Vous et Nous by Brigitte Fontaine & Areski Belkacem at 50",
@@ -261,22 +288,6 @@
       "url": "https://auralaggravation.com/2026/12/23/watch-blood-clay-feat-nate-lowery-of-backslide-by-ritual-killer/",
       "source": "Aural Aggravation",
       "published": "2026-12-23T21:47:06+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Pythies – Suck It",
-      "url": "https://auralaggravation.com/2026/12/23/pythies-suck-it/",
-      "source": "Aural Aggravation",
-      "published": "2026-12-23T00:08:10+00:00",
-      "evidence": "press"
-    },
-    {
-      "kind": "album",
-      "title": "Listen: ‘Rule Number One’ by Sea Fever",
-      "url": "https://auralaggravation.com/2026/12/22/listen-rule-number-one-by-sea-fever/",
-      "source": "Aural Aggravation",
-      "published": "2026-12-22T22:50:33+00:00",
       "evidence": "press"
     },
     {
@@ -1145,206 +1156,6 @@
     },
     {
       "kind": "concert",
-      "title": "Pas de fachos sur le dancefloor ni ailleurs ! Tables rondes sur l’extrême-droite en Bretagne Habibitch Electro samedi 23 janvier 2027 Grande Salle • 17h00 TARIF prix libre",
-      "url": "https://bonjour-minuit.fr/evenement/23janv27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "SBRBS release party Atoem Sarakiniko DJ Cup of Tea Electro Pop Rock samedi 30 janvier 2027 Grande Salle • 20h30 TARIFS 5 € 12 € 18 € 25 €",
-      "url": "https://bonjour-minuit.fr/evenement/sbrbs-30janv27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Récif Supergloss GOTIS hybrid live Zebulon live POLSND Electro samedi 06 février 2027 Grande Salle • 21h30 TARIFS 5€ / 12€ / 18€ / 25€",
-      "url": "https://bonjour-minuit.fr/evenement/recif-06fev27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Novö Data Barre à Mine Electro Rock vendredi 12 février 2027 Club • 20h30 TARIFS 3€ / 5€ / 12€ / 14€",
-      "url": "https://bonjour-minuit.fr/evenement/novodata-12fev27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Gildaa Tout le monde s'appelle clara Chanson samedi 20 février 2027 Grande Salle • 20h30 TARIFS 5€ / 12€ / 18€ / 25€",
-      "url": "https://bonjour-minuit.fr/evenement/gildaa-20fev27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "NeS Suz Rap samedi 27 février 2027 Grande Salle • 20h30 TARIFS 5 € 14 € 22 € 30 €",
-      "url": "https://bonjour-minuit.fr/evenement/nes-27fev27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Vague Froide Gwendoline Model Collapse Teethpark Cold wave samedi 06 mars 2027 Grande Salle • 20h30 TARIFS 5 € 14 € 22 € 30 €",
-      "url": "https://bonjour-minuit.fr/evenement/vaguefroide-06mars27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "La Jungle DOPPLeR Noise Rock samedi 13 mars 2027 Grande Salle • 20h30 TARIFS 5 € 12 € 18 € 25 €",
-      "url": "https://bonjour-minuit.fr/evenement/lajungle-13mars27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Championne Cheval Jospin Folk Rock vendredi 19 mars 2027 Club • 20h30 TARIFS 3€ / 5€ / 12€ / 14€",
-      "url": "https://bonjour-minuit.fr/evenement/championne-19mars27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Suzy LeVoid (Miët) & Harry Hadler « Cœur Gruyère » Conte musical mercredi 24 mars 2027 Grande Salle • 10h00 TARIF Enfant -16 ans : 3 € / Adulte Mini ou Réduit : 5 € / Adulte Prévente ou Sur place : 10 €",
-      "url": "https://bonjour-minuit.fr/evenement/coeurgruyere-24mars27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Re-Bonjour ! Ko Shin Moon brunch-concert @ Totem Baie de Saint-Brieuc Folk Psyché dimanche 28 mars 2027 Totem Baie de Saint-Brieuc • 10h30 TARIFS 24 € 30 € 33 € : pas de billetterie sur place. Fermeture de la billetterie le 21.03.",
-      "url": "https://bonjour-minuit.fr/evenement/koshinmoon-28mars27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "MAQUINA. HaHa Laughing Noise Rock vendredi 28 mai 2027 Grande Salle • 20h30 TARIFS 5€ / 10€ / 14€ / 18€",
-      "url": "https://bonjour-minuit.fr/evenement/maquina-28mai27/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Studios de répétition",
-      "url": "https://bonjour-minuit.fr/accompagnement/studios/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Mécénat et privatisation",
-      "url": "https://bonjour-minuit.fr/mecenat-privatisation/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Action culturelle",
-      "url": "https://bonjour-minuit.fr/action-culturelle/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Accompagnement",
-      "url": "https://bonjour-minuit.fr/accompagnement/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Pratique",
-      "url": "https://bonjour-minuit.fr/pratique/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Major Tom",
-      "url": "https://bonjour-minuit.fr/major-tom/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "L'équipe",
-      "url": "https://bonjour-minuit.fr/pratique/presentation/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Comment venir",
-      "url": "https://bonjour-minuit.fr/pratique/comment-venir/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Partenaires",
-      "url": "https://bonjour-minuit.fr/partenaires",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Espace médias",
-      "url": "https://bonjour-minuit.fr/espace-medias/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Politique de confidentialité",
-      "url": "https://bonjour-minuit.fr/politique-de-confidentialite/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Mentions légales",
-      "url": "https://bonjour-minuit.fr/mentions-legales/",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
-      "title": "Inscription newsletter",
-      "url": "https://bonjour-minuit.fr/inscription-newsletter",
-      "source": "Bonjour Minuit – Saint-Brieuc",
-      "published": null,
-      "evidence": "venue"
-    },
-    {
-      "kind": "concert",
       "title": "Band de Brestoazzz : Neev + Sleep Hurts + Breztones + (…) 15 01 27 Concert",
       "url": "https://www.lacarene.fr/band-de-brestoazzz-neev-sleep-hurts-breztones-the-fennels-carla-de-la-vega.html",
       "source": "La Carène – Brest",
@@ -1846,8 +1657,8 @@
     {
       "source": "Bonjour Minuit – Saint-Brieuc",
       "site": "https://bonjour-minuit.fr/agenda/",
-      "status": "ok",
-      "matches": 25
+      "status": "unavailable",
+      "error": "URLError"
     },
     {
       "source": "La Carène – Brest",
@@ -1868,7 +1679,7 @@
       "site": "https://musicbrainz.org/",
       "status": "unavailable",
       "checked": 0,
-      "planned": 24,
+      "planned": 25,
       "matches": 0
     }
   ],
